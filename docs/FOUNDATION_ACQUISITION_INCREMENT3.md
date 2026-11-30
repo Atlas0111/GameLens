@@ -1,0 +1,7 @@
+# Foundation closure increment 3 — acquisition and identity fixture
+
+PR #11 merged at 6970e9f; pre-merge CI 46470516487 passed. Agent fixture 300 accounts, 45 days: mean active days 7.8467 / 7.6067, order invariance confirmed. Post-merge run 46479387325 was in progress at review. This increment is F02/F03 closure work, not formal Phase 1 entry.
+
+Fixed DEV registration target 5,000 over the 731-day calendar, with registered-channel mixture and geometric nonconversion installs. Paid acquisition cost is a separate exogenous daily budget per channel/campaign/market; not calculated from realized installs. One baseline campaign per channel; S12 intervention and acquisition quality differences pending. Initial installs precede verified registration/link on same UTC day. Reinstall is same account and identity; cross-platform install creates another identity and verified link, not another account. As-of projection excludes future event/ingestion and keeps anonymous history; secondary device does not change primary registration platform. Identity conflict/orphan tests, exact replay duplicates, schema and contract keys checked. Seven relation candidates, partial field-level mapping in separate registry. Raw rows stay in memory; aggregate evidence only.
+
+All channel mix, conversion, budget and cross-device probabilities hypothetical; no causal marketing response, profile-change SCD history, canonical gameplay, full acquisition SQL, LTV or ROAS claim. No scenario treatment, production release or freeze. Existing phase acceptance snapshot unchanged.
