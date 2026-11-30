@@ -13,7 +13,7 @@ def power(n1,n2,x):
     sd=math.sqrt(x['baseline_or_sd']*(1-x['baseline_or_sd'])) if x['outcome_type']=='binary' else x['baseline_or_sd']
     z=x['mde']/(sd*math.sqrt(1/n1+1/n2)); c=NORM.inv_cdf(1-x['alpha']/2)
     return NORM.cdf(z-c)+NORM.cdf(-z-c)
-def run(profile,seed):
+def run(profile,seed,*,candidate=False):
     t=time.perf_counter(); game=load('config/game.json'); cfg=load('config/pilot.json'); exps=load('contracts/experiments.json'); n=game['profiles'][profile]
     start=date.fromisoformat(game['start']); days=(date.fromisoformat(game['end'])-start).days+1
     rng=np.random.default_rng(seed); weights=np.array([cfg['registration_weights'][(start+timedelta(days=i)).year*12+(start+timedelta(days=i)).month-start.year*12-start.month] for i in range(days)])
@@ -21,6 +21,9 @@ def run(profile,seed):
     server=rng.integers(game['servers'],size=n); consent=rng.random(n)<cfg['consent_probability']; low=rng.random(n)<cfg['low_device_share']
     last=np.full(n,-999); last_store=last.copy(); level=np.ones(n,dtype=np.int16); ever_paid=np.zeros(n,bool); guild=np.zeros(n,bool); activated=np.zeros(n,bool)
     eligible={e['id']:np.zeros(n,bool) for e in exps}; expwindows={e['id']:((date.fromisoformat(e['enrollment_start'])-start).days,(date.fromisoformat(e['enrollment_end'])-start).days) for e in exps}
+    if candidate:
+        a,_=expwindows["E01"]; expwindows["E01"]=(a,(date(2024,3,29)-start).days)
+    last_enrolled={eid:np.full(n,-999,dtype=np.int16) for eid in ("E04","E05","E06")}
     activity_days=0; payer_days=0; retention={k:[0,0] for k in (1,7,30)}; peak=0
     for d in range(days):
         registered=reg<=d; age=np.maximum(0,d-reg); new=reg==d; recent=(d-last)<=7
@@ -29,7 +32,16 @@ def run(profile,seed):
         # All recruitment predicates use pre-treatment/pre-update state. Same-day new registration is pre-tutorial.
         masks={'E01':new,'E02':registered&prev_active&(level==3),'E03':registered&prev_active&~ever_paid,'E04':registered&((d-last_store)<=7),'E05':registered&prev_active,'E06':registered&prev_active&(level>=5),'E07':registered&prev_active,'E08':registered&prev_active&(level<10),'E09':registered&dormant&consent,'E10':registered&prev_active&~guild&(level>=5),'E11':registered&prev_active&low,'E12':registered&prev_active}
         for eid,(a,b) in expwindows.items():
-            if a<=d<=b: eligible[eid]|=masks[eid]
+            if a<=d<=b:
+                mask=masks[eid]
+                if candidate:
+                    if eid=="E02": mask=mask & ~eligible["E01"] & (age<=30)
+                    if eid=="E05": mask=mask & ~ever_paid & ((d-last_enrolled["E04"])>30)
+                    if eid=="E06": mask=mask & ((d-last_enrolled["E04"])>30) & ((d-last_enrolled["E05"])>14)
+                    if eid=="E05": mask=mask & ((d-last_enrolled["E06"])>30)
+                    if eid in last_enrolled:
+                        last_enrolled[eid][mask & ~eligible[eid]]=d
+                eligible[eid]|=mask
         win=active&(rng.random(n)<logistic(cfg['level_win_logit_intercept']+skill-.025*level)); level=np.minimum(game['level_cap'],level+win); activated|=win
         store=active&(level>=3)&(rng.random(n)<cfg['store_visit_probability']); last_store[store]=d
         pay=store&(rng.random(n)<np.minimum(.5,cfg['purchase_daily_active_probability']*np.exp(.5*spend))); ever_paid|=pay; guild|=active&(level>=5)&(rng.random(n)<cfg['guild_join_daily_active_probability']); last[active]=d

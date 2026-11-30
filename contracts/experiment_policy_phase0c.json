@@ -1,0 +1,378 @@
+{
+  "status": "candidate_not_approved",
+  "salt": "gamelens-assignment-v1",
+  "enrollment_override": {
+    "E01": {
+      "end": "2024-03-29",
+      "reason": "prospective two-week recruitment candidate; original protocol unchanged"
+    }
+  },
+  "rules": {
+    "ftue": "permanent exclusion of prior assignments in E01/E02 for both arms (carryover)",
+    "commerce_season": "same player cannot enroll while earlier experiment follow-up is open; priority by UTC day then experiment ID; residual carryover remains a risk",
+    "world": "server-level same-layer exclusion through follow-up",
+    "other": "cross-layer overlaps require explicit interaction review; schedule currently nonoverlapping outside declared layer pairs"
+  },
+  "protocols": [
+    {
+      "id": "E01",
+      "unit": "player",
+      "layer": "ftue",
+      "eligibility": "New registration before first tutorial.",
+      "primary_metric": "d7_retention",
+      "outcome": "Qualified activity on assignment UTC day +7; all mature assigned accounts, zero for no activity, null for missing telemetry.",
+      "followup_days": 7,
+      "maturity": "UTC assignment day + followup_days must be complete; elapsed windows closed-open; missing outcome is not zero",
+      "allocation": [
+        0.5,
+        0.5
+      ],
+      "guardrails": [
+        {
+          "metric_id": "tutorial_completion_rate",
+          "max_adverse_change": -0.02,
+          "adverse_bound": "lower",
+          "status": "margin retained; estimator and guardrail power pending"
+        },
+        {
+          "metric_id": "crash_free_player_rate",
+          "max_adverse_change": -0.005,
+          "adverse_bound": "lower",
+          "status": "margin retained; estimator and guardrail power pending"
+        }
+      ],
+      "inference": "assigned player ITT; binary risk difference or Welch mean difference; E11 observation estimand unresolved",
+      "status": "candidate"
+    },
+    {
+      "id": "E02",
+      "unit": "player",
+      "layer": "ftue",
+      "eligibility": "First level-3 entry for new accounts; candidate proxy uses registration age <=30 UTC days and no prior E01; age threshold requires review.",
+      "primary_metric": "d7_retention",
+      "outcome": "Qualified activity on assignment UTC day +7; not registration retention.",
+      "followup_days": 7,
+      "maturity": "UTC assignment day + followup_days must be complete; elapsed windows closed-open; missing outcome is not zero",
+      "allocation": [
+        0.5,
+        0.5
+      ],
+      "guardrails": [
+        {
+          "metric_id": "content_exhaustion_rate",
+          "max_adverse_change": 0.03,
+          "adverse_bound": "upper",
+          "status": "margin retained; estimator and guardrail power pending"
+        },
+        {
+          "metric_id": "level_win_rate",
+          "max_adverse_change": 0.15,
+          "adverse_bound": "upper",
+          "status": "margin retained; estimator and guardrail power pending"
+        }
+      ],
+      "inference": "assigned player ITT; binary risk difference or Welch mean difference; E11 observation estimand unresolved",
+      "status": "candidate"
+    },
+    {
+      "id": "E03",
+      "unit": "player",
+      "layer": "commerce_season",
+      "eligibility": "Qualified activity in prior seven complete UTC days; no settled order before assignment.",
+      "primary_metric": "experiment_net_receipts_per_eligible",
+      "outcome": "Signed USD net receipts in [assignment, assignment+14d), per assigned eligible account; convert cents to USD.",
+      "followup_days": 14,
+      "maturity": "UTC assignment day + followup_days must be complete; elapsed windows closed-open; missing outcome is not zero",
+      "allocation": [
+        0.5,
+        0.5
+      ],
+      "guardrails": [
+        {
+          "metric_id": "d7_retention",
+          "max_adverse_change": -0.02,
+          "adverse_bound": "lower",
+          "status": "margin retained; estimator and guardrail power pending"
+        },
+        {
+          "metric_id": "refund_order_rate",
+          "max_adverse_change": 0.01,
+          "adverse_bound": "upper",
+          "status": "margin retained; estimator and guardrail power pending"
+        }
+      ],
+      "inference": "assigned player ITT; binary risk difference or Welch mean difference; E11 observation estimand unresolved",
+      "status": "candidate"
+    },
+    {
+      "id": "E04",
+      "unit": "player",
+      "layer": "commerce_season",
+      "eligibility": "Store visited in prior seven complete UTC days; before new exposure.",
+      "primary_metric": "experiment_net_receipts_per_eligible",
+      "outcome": "Signed USD net receipts in [assignment, assignment+30d), per assigned eligible account; convert cents to USD.",
+      "followup_days": 30,
+      "maturity": "UTC assignment day + followup_days must be complete; elapsed windows closed-open; missing outcome is not zero",
+      "allocation": [
+        0.5,
+        0.5
+      ],
+      "guardrails": [
+        {
+          "metric_id": "d7_retention",
+          "max_adverse_change": -0.02,
+          "adverse_bound": "lower",
+          "status": "margin retained; estimator and guardrail power pending"
+        },
+        {
+          "metric_id": "refund_order_rate",
+          "max_adverse_change": 0.01,
+          "adverse_bound": "upper",
+          "status": "margin retained; estimator and guardrail power pending"
+        }
+      ],
+      "inference": "assigned player ITT; binary risk difference or Welch mean difference; E11 observation estimand unresolved",
+      "status": "candidate"
+    },
+    {
+      "id": "E05",
+      "unit": "player",
+      "layer": "commerce_season",
+      "eligibility": "Qualified activity in prior seven complete UTC days, no prior settled order, before store entry.",
+      "primary_metric": "first_purchase_d14",
+      "outcome": "First settled order in [assignment, assignment+14d), among frozen never-payers; not registration-anchored D14 purchase.",
+      "followup_days": 14,
+      "maturity": "UTC assignment day + followup_days must be complete; elapsed windows closed-open; missing outcome is not zero",
+      "allocation": [
+        0.5,
+        0.5
+      ],
+      "guardrails": [
+        {
+          "metric_id": "checkout_success_rate",
+          "max_adverse_change": -0.01,
+          "adverse_bound": "lower",
+          "status": "margin retained; estimator and guardrail power pending"
+        },
+        {
+          "metric_id": "d7_retention",
+          "max_adverse_change": -0.02,
+          "adverse_bound": "lower",
+          "status": "margin retained; estimator and guardrail power pending"
+        }
+      ],
+      "inference": "assigned player ITT; binary risk difference or Welch mean difference; E11 observation estimand unresolved",
+      "status": "candidate"
+    },
+    {
+      "id": "E06",
+      "unit": "player",
+      "layer": "commerce_season",
+      "eligibility": "Season eligible and recently active; eligibility from pre-treatment level and season configuration.",
+      "primary_metric": "experiment_net_receipts_per_eligible",
+      "outcome": "Signed USD net receipts in [assignment, assignment+30d), per assigned eligible account; convert cents to USD.",
+      "followup_days": 30,
+      "maturity": "UTC assignment day + followup_days must be complete; elapsed windows closed-open; missing outcome is not zero",
+      "allocation": [
+        0.5,
+        0.5
+      ],
+      "guardrails": [
+        {
+          "metric_id": "source_sink_ratio",
+          "max_adverse_change": 0.15,
+          "adverse_bound": "upper",
+          "status": "margin retained; estimator and guardrail power pending"
+        },
+        {
+          "metric_id": "d7_retention",
+          "max_adverse_change": -0.02,
+          "adverse_bound": "lower",
+          "status": "margin retained; estimator and guardrail power pending"
+        }
+      ],
+      "inference": "assigned player ITT; binary risk difference or Welch mean difference; E11 observation estimand unresolved",
+      "status": "candidate"
+    },
+    {
+      "id": "E07",
+      "unit": "server",
+      "layer": "world",
+      "eligibility": "Freeze eligible player membership per server before event opens.",
+      "primary_metric": "experiment_net_receipts_per_eligible",
+      "outcome": "Signed USD net receipts over 28 days per frozen eligible player, including nonbuyers; estimate player-weighted arm means using server clusters as randomized units.",
+      "followup_days": 28,
+      "maturity": "UTC assignment day + followup_days must be complete; elapsed windows closed-open; missing outcome is not zero",
+      "allocation": [
+        0.5,
+        0.5
+      ],
+      "guardrails": [
+        {
+          "metric_id": "experiment_active_days",
+          "max_adverse_change": -0.3,
+          "adverse_bound": "lower",
+          "status": "margin retained; estimator and guardrail power pending"
+        },
+        {
+          "metric_id": "non_event_receipt_delta",
+          "max_adverse_change": -0.5,
+          "adverse_bound": "lower",
+          "status": "margin retained; estimator and guardrail power pending"
+        }
+      ],
+      "inference": "player-weighted cluster ITT candidate; cluster robust CI/randomization inference not yet implemented",
+      "status": "candidate"
+    },
+    {
+      "id": "E08",
+      "unit": "player",
+      "layer": "economy",
+      "eligibility": "Recently active, level below 10 before assignment.",
+      "primary_metric": "progression_milestone_d14",
+      "outcome": "Level 10 attained within 14 elapsed days after assignment among frozen below-level-10 accounts.",
+      "followup_days": 14,
+      "maturity": "UTC assignment day + followup_days must be complete; elapsed windows closed-open; missing outcome is not zero",
+      "allocation": [
+        0.5,
+        0.5
+      ],
+      "guardrails": [
+        {
+          "metric_id": "currency_balance_p90",
+          "max_adverse_change": 500,
+          "adverse_bound": "upper",
+          "status": "margin retained; estimator and guardrail power pending"
+        },
+        {
+          "metric_id": "d7_retention",
+          "max_adverse_change": -0.02,
+          "adverse_bound": "lower",
+          "status": "margin retained; estimator and guardrail power pending"
+        }
+      ],
+      "inference": "assigned player ITT; binary risk difference or Welch mean difference; E11 observation estimand unresolved",
+      "status": "candidate"
+    },
+    {
+      "id": "E09",
+      "unit": "player",
+      "layer": "crm",
+      "eligibility": "Previously activated, inactive 7–29 days, consented at assignment.",
+      "primary_metric": "reactivation_rate",
+      "outcome": "Any qualified return during 14 elapsed days after assignment among frozen consented dormant accounts.",
+      "followup_days": 14,
+      "maturity": "UTC assignment day + followup_days must be complete; elapsed windows closed-open; missing outcome is not zero",
+      "allocation": [
+        0.5,
+        0.5
+      ],
+      "guardrails": [
+        {
+          "metric_id": "experiment_optout_rate",
+          "max_adverse_change": 0.01,
+          "adverse_bound": "upper",
+          "status": "margin retained; estimator and guardrail power pending"
+        },
+        {
+          "metric_id": "experiment_active_days",
+          "max_adverse_change": -0.2,
+          "adverse_bound": "lower",
+          "status": "margin retained; estimator and guardrail power pending"
+        }
+      ],
+      "inference": "assigned player ITT; binary risk difference or Welch mean difference; E11 observation estimand unresolved",
+      "status": "candidate"
+    },
+    {
+      "id": "E10",
+      "unit": "server",
+      "layer": "world",
+      "eligibility": "Freeze eligible nonmember membership per server before directory rollout.",
+      "primary_metric": "experiment_active_days",
+      "outcome": "Distinct qualified UTC active days in 14-day window per frozen eligible player; cluster-level inference.",
+      "followup_days": 14,
+      "maturity": "UTC assignment day + followup_days must be complete; elapsed windows closed-open; missing outcome is not zero",
+      "allocation": [
+        0.5,
+        0.5
+      ],
+      "guardrails": [
+        {
+          "metric_id": "d7_retention",
+          "max_adverse_change": -0.02,
+          "adverse_bound": "lower",
+          "status": "margin retained; estimator and guardrail power pending"
+        },
+        {
+          "metric_id": "support_ticket_rate",
+          "max_adverse_change": 0.01,
+          "adverse_bound": "upper",
+          "status": "margin retained; estimator and guardrail power pending"
+        }
+      ],
+      "inference": "player-weighted cluster ITT candidate; cluster robust CI/randomization inference not yet implemented",
+      "status": "candidate"
+    },
+    {
+      "id": "E11",
+      "unit": "player",
+      "layer": "technical",
+      "eligibility": "Eligible low device tier before session; capture session availability and telemetry loss.",
+      "primary_metric": "crash_free_player_rate",
+      "outcome": "Crash-free player proportion among assigned eligible players with valid observed session in 7-day window; differential activity/observation is a potential post-assignment selection bias; primary estimand unresolved, no ship claim.",
+      "followup_days": 7,
+      "maturity": "UTC assignment day + followup_days must be complete; elapsed windows closed-open; missing outcome is not zero",
+      "allocation": [
+        0.5,
+        0.5
+      ],
+      "guardrails": [
+        {
+          "metric_id": "latency_p95",
+          "max_adverse_change": 20,
+          "adverse_bound": "upper",
+          "status": "margin retained; estimator and guardrail power pending"
+        },
+        {
+          "metric_id": "d7_retention",
+          "max_adverse_change": -0.02,
+          "adverse_bound": "lower",
+          "status": "margin retained; estimator and guardrail power pending"
+        }
+      ],
+      "inference": "assigned player ITT; binary risk difference or Welch mean difference; E11 observation estimand unresolved",
+      "status": "candidate"
+    },
+    {
+      "id": "E12",
+      "unit": "server",
+      "layer": "world",
+      "eligibility": "Freeze eligible player membership per server before content rollout.",
+      "primary_metric": "experiment_active_days",
+      "outcome": "Distinct qualified UTC active days in 28-day window per frozen eligible player; cluster-level inference.",
+      "followup_days": 28,
+      "maturity": "UTC assignment day + followup_days must be complete; elapsed windows closed-open; missing outcome is not zero",
+      "allocation": [
+        0.5,
+        0.5
+      ],
+      "guardrails": [
+        {
+          "metric_id": "content_exhaustion_rate",
+          "max_adverse_change": 0.03,
+          "adverse_bound": "upper",
+          "status": "margin retained; estimator and guardrail power pending"
+        },
+        {
+          "metric_id": "d7_retention",
+          "max_adverse_change": -0.02,
+          "adverse_bound": "lower",
+          "status": "margin retained; estimator and guardrail power pending"
+        }
+      ],
+      "inference": "player-weighted cluster ITT candidate; cluster robust CI/randomization inference not yet implemented",
+      "status": "candidate"
+    }
+  ]
+}
