@@ -4,7 +4,9 @@
     "trigger": "server account committed",
     "required_payload": [
       "registration_source",
-      "account_type"
+      "account_type",
+      "server_id",
+      "consent"
     ]
   },
   {
@@ -19,7 +21,8 @@
     "trigger": "verified account-device link",
     "required_payload": [
       "identity_id",
-      "platform_id"
+      "platform_id",
+      "install_id"
     ]
   },
   {
@@ -62,7 +65,8 @@
     "trigger": "foreground active heartbeat",
     "required_payload": [
       "session_id",
-      "active_seconds"
+      "active_seconds",
+      "interval_start"
     ]
   },
   {
@@ -77,7 +81,8 @@
     "trigger": "step attempt starts",
     "required_payload": [
       "step_attempt_id",
-      "step_id"
+      "step_id",
+      "tutorial_version"
     ]
   },
   {
@@ -259,7 +264,9 @@
     "required_payload": [
       "payment_event_id",
       "order_id",
-      "sku_id"
+      "sku_id",
+      "payment_attempt_id",
+      "offer_exposure_id"
     ]
   },
   {
@@ -272,7 +279,9 @@
       "gross_minor",
       "tax_minor",
       "fee_minor",
-      "currency_code"
+      "currency_code",
+      "payment_attempt_id",
+      "offer_exposure_id"
     ]
   },
   {
@@ -284,7 +293,8 @@
       "refund_minor",
       "tax_reversal_minor",
       "fee_reversal_minor",
-      "currency_code"
+      "currency_code",
+      "refund_id"
     ]
   },
   {
@@ -294,7 +304,8 @@
       "payment_event_id",
       "order_id",
       "fee_minor",
-      "currency_code"
+      "currency_code",
+      "fee_adjustment_id"
     ]
   },
   {
@@ -303,7 +314,8 @@
     "required_payload": [
       "payment_event_id",
       "order_id",
-      "error_code"
+      "error_code",
+      "payment_attempt_id"
     ]
   },
   {
@@ -336,7 +348,9 @@
     "required_payload": [
       "claim_id",
       "reward_id",
-      "reference_id"
+      "reference_id",
+      "entitlement_id",
+      "reference_type"
     ]
   },
   {
@@ -345,7 +359,8 @@
     "required_payload": [
       "pass_txn_id",
       "season_id",
-      "xp_delta"
+      "xp_delta",
+      "tier_after"
     ]
   },
   {
@@ -392,7 +407,8 @@
     "required_payload": [
       "interaction_id",
       "party_id",
-      "level_id"
+      "level_id",
+      "mission_id"
     ]
   },
   {
@@ -439,7 +455,8 @@
       "exposure_id",
       "experiment_id",
       "unit_id",
-      "variant"
+      "variant",
+      "protocol_version"
     ]
   },
   {
@@ -476,7 +493,9 @@
     "trigger": "feedback recorded",
     "required_payload": [
       "feedback_id",
-      "rating"
+      "rating",
+      "invitation_id",
+      "survey_id"
     ]
   },
   {
@@ -500,7 +519,8 @@
     "name": "survey_invited",
     "trigger": "survey shown",
     "required_payload": [
-      "survey_id"
+      "survey_id",
+      "invitation_id"
     ]
   },
   {
@@ -516,7 +536,9 @@
     "trigger": "reward earned",
     "required_payload": [
       "reward_id",
-      "reference_id"
+      "reference_id",
+      "entitlement_id",
+      "reference_type"
     ]
   }
 ]

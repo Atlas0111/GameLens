@@ -25,4 +25,5 @@ jobs:
       - run: python scripts/validate_phase0b.py
       - run: python scripts/validate_phase0c_slice.py
       - run: python scripts/validate_measurement_edges.py
+      - run: python scripts/validate_phase0c_core.py
       - run: python pilot/recruitment.py --profile SMOKE

@@ -20,20 +20,23 @@
       {
         "name": "year",
         "type": "INTEGER",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "month",
         "type": "INTEGER",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "weekday",
         "type": "INTEGER",
-        "nullable": true
+        "nullable": false
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [],
+    "source": "calendar configuration",
+    "semantic_rule": "unique primary key; required fields from declared source; preserve universe isolation"
   },
   {
     "name": "dim_player",
@@ -56,30 +59,56 @@
       {
         "name": "registered_at",
         "type": "TIMESTAMPTZ",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "registration_region_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "registration_platform_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "server_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "account_type",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [
+      {
+        "columns": [
+          "universe_id",
+          "registration_region_id"
+        ],
+        "references": "dim_region",
+        "reference_columns": [
+          "universe_id",
+          "region_id"
+        ]
+      },
+      {
+        "columns": [
+          "universe_id",
+          "registration_platform_id"
+        ],
+        "references": "dim_platform",
+        "reference_columns": [
+          "universe_id",
+          "platform_id"
+        ]
+      }
+    ],
+    "source": "account_created",
+    "semantic_rule": "unique primary key; required fields from declared source; preserve universe isolation"
   },
   {
     "name": "dim_player_history",
@@ -113,25 +142,62 @@
       {
         "name": "region_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "platform_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "consent",
         "type": "BOOLEAN",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "server_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [
+      {
+        "columns": [
+          "universe_id",
+          "player_id"
+        ],
+        "references": "dim_player",
+        "reference_columns": [
+          "universe_id",
+          "player_id"
+        ]
+      },
+      {
+        "columns": [
+          "universe_id",
+          "region_id"
+        ],
+        "references": "dim_region",
+        "reference_columns": [
+          "universe_id",
+          "region_id"
+        ]
+      },
+      {
+        "columns": [
+          "universe_id",
+          "platform_id"
+        ],
+        "references": "dim_platform",
+        "reference_columns": [
+          "universe_id",
+          "platform_id"
+        ]
+      }
+    ],
+    "source": "dim_player; account_linked; profile_changed",
+    "semantic_rule": "nonoverlapping half-open per player; open end null"
   },
   {
     "name": "dim_identity",
@@ -170,10 +236,36 @@
       {
         "name": "platform_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [
+      {
+        "columns": [
+          "universe_id",
+          "player_id"
+        ],
+        "references": "dim_player",
+        "reference_columns": [
+          "universe_id",
+          "player_id"
+        ]
+      },
+      {
+        "columns": [
+          "universe_id",
+          "platform_id"
+        ],
+        "references": "dim_platform",
+        "reference_columns": [
+          "universe_id",
+          "platform_id"
+        ]
+      }
+    ],
+    "source": "dim_player; account_linked; install_attributed",
+    "semantic_rule": "nonoverlapping half-open per identity; verified link; pre-link player null"
   },
   {
     "name": "dim_platform",
@@ -196,7 +288,7 @@
       {
         "name": "platform_name",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "device_tier",
@@ -204,7 +296,10 @@
         "nullable": true
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [],
+    "source": "game config",
+    "semantic_rule": "unique primary key; required fields from declared source; preserve universe isolation"
   },
   {
     "name": "dim_region",
@@ -227,10 +322,13 @@
       {
         "name": "region_name",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [],
+    "source": "game config",
+    "semantic_rule": "unique primary key; required fields from declared source; preserve universe isolation"
   },
   {
     "name": "dim_channel",
@@ -253,15 +351,18 @@
       {
         "name": "channel_name",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "paid",
         "type": "BOOLEAN",
-        "nullable": true
+        "nullable": false
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [],
+    "source": "acquisition config",
+    "semantic_rule": "unique primary key; required fields from declared source; preserve universe isolation"
   },
   {
     "name": "dim_campaign",
@@ -284,12 +385,12 @@
       {
         "name": "channel_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "valid_from",
         "type": "TIMESTAMPTZ",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "valid_to",
@@ -297,7 +398,22 @@
         "nullable": true
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [
+      {
+        "columns": [
+          "universe_id",
+          "channel_id"
+        ],
+        "references": "dim_channel",
+        "reference_columns": [
+          "universe_id",
+          "channel_id"
+        ]
+      }
+    ],
+    "source": "acquisition config",
+    "semantic_rule": "unique primary key; required fields from declared source; preserve universe isolation"
   },
   {
     "name": "dim_game_version",
@@ -326,7 +442,7 @@
       {
         "name": "released_at",
         "type": "TIMESTAMPTZ",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "retired_at",
@@ -334,7 +450,22 @@
         "nullable": true
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [
+      {
+        "columns": [
+          "universe_id",
+          "platform_id"
+        ],
+        "references": "dim_platform",
+        "reference_columns": [
+          "universe_id",
+          "platform_id"
+        ]
+      }
+    ],
+    "source": "calendar config",
+    "semantic_rule": "unique primary key; required fields from declared source; preserve universe isolation"
   },
   {
     "name": "dim_level",
@@ -363,15 +494,18 @@
       {
         "name": "difficulty",
         "type": "DOUBLE",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "available_from",
         "type": "TIMESTAMPTZ",
-        "nullable": true
+        "nullable": false
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [],
+    "source": "game config",
+    "semantic_rule": "unique primary key; required fields from declared source; preserve universe isolation"
   },
   {
     "name": "dim_feature",
@@ -400,15 +534,18 @@
       {
         "name": "min_level",
         "type": "INTEGER",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "available_from",
         "type": "TIMESTAMPTZ",
-        "nullable": true
+        "nullable": false
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [],
+    "source": "game config",
+    "semantic_rule": "unique primary key; required fields from declared source; preserve universe isolation"
   },
   {
     "name": "dim_item",
@@ -431,15 +568,18 @@
       {
         "name": "item_type",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "item_name",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [],
+    "source": "economy config",
+    "semantic_rule": "unique primary key; required fields from declared source; preserve universe isolation"
   },
   {
     "name": "dim_currency",
@@ -462,10 +602,13 @@
       {
         "name": "currency_name",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [],
+    "source": "economy config",
+    "semantic_rule": "unique primary key; required fields from declared source; preserve universe isolation"
   },
   {
     "name": "dim_sku",
@@ -511,20 +654,62 @@
       {
         "name": "price_minor",
         "type": "BIGINT",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "sku_type",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "currency_code",
         "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "season_id",
+        "type": "VARCHAR",
         "nullable": true
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [
+      {
+        "columns": [
+          "universe_id",
+          "region_id"
+        ],
+        "references": "dim_region",
+        "reference_columns": [
+          "universe_id",
+          "region_id"
+        ]
+      },
+      {
+        "columns": [
+          "universe_id",
+          "platform_id"
+        ],
+        "references": "dim_platform",
+        "reference_columns": [
+          "universe_id",
+          "platform_id"
+        ]
+      },
+      {
+        "columns": [
+          "universe_id",
+          "season_id"
+        ],
+        "references": "dim_season",
+        "reference_columns": [
+          "universe_id",
+          "season_id"
+        ]
+      }
+    ],
+    "source": "commerce config",
+    "semantic_rule": "as-of settlement exact SKU/region/platform validity; one matching version"
   },
   {
     "name": "dim_offer",
@@ -558,15 +743,18 @@
       {
         "name": "sku_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "eligibility_rule_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [],
+    "source": "commerce config",
+    "semantic_rule": "as-of exposure exact offer validity"
   },
   {
     "name": "dim_liveops_event",
@@ -589,20 +777,23 @@
       {
         "name": "starts_at",
         "type": "TIMESTAMPTZ",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "ends_at",
         "type": "TIMESTAMPTZ",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "eligibility_rule_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [],
+    "source": "calendar config",
+    "semantic_rule": "unique primary key; required fields from declared source; preserve universe isolation"
   },
   {
     "name": "dim_season",
@@ -625,20 +816,23 @@
       {
         "name": "starts_at",
         "type": "TIMESTAMPTZ",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "ends_at",
         "type": "TIMESTAMPTZ",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "tier_count",
         "type": "INTEGER",
-        "nullable": true
+        "nullable": false
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [],
+    "source": "calendar config",
+    "semantic_rule": "unique primary key; required fields from declared source; preserve universe isolation"
   },
   {
     "name": "dim_experiment",
@@ -667,20 +861,23 @@
       {
         "name": "randomization_unit",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "starts_at",
         "type": "TIMESTAMPTZ",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "ends_at",
         "type": "TIMESTAMPTZ",
-        "nullable": true
+        "nullable": false
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [],
+    "source": "experiment registry",
+    "semantic_rule": "unique primary key; required fields from declared source; preserve universe isolation"
   },
   {
     "name": "dim_guild",
@@ -703,15 +900,18 @@
       {
         "name": "server_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "created_at",
         "type": "TIMESTAMPTZ",
-        "nullable": true
+        "nullable": false
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [],
+    "source": "guild_created",
+    "semantic_rule": "unique primary key; required fields from declared source; preserve universe isolation"
   },
   {
     "name": "fact_player_event",
@@ -734,17 +934,17 @@
       {
         "name": "event_name",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "schema_version",
         "type": "INTEGER",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "scenario_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "player_id",
@@ -759,12 +959,12 @@
       {
         "name": "event_timestamp",
         "type": "TIMESTAMPTZ",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "ingested_at",
         "type": "TIMESTAMPTZ",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "platform",
@@ -784,10 +984,13 @@
       {
         "name": "properties",
         "type": "JSON",
-        "nullable": true
+        "nullable": false
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [],
+    "source": "raw events",
+    "semantic_rule": "server assignment and pre-account install may have null player; all other events require player"
   },
   {
     "name": "fact_session",
@@ -810,12 +1013,12 @@
       {
         "name": "player_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "started_at",
         "type": "TIMESTAMPTZ",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "ended_at",
@@ -825,35 +1028,61 @@
       {
         "name": "active_seconds",
         "type": "BIGINT",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "qualified_activity",
         "type": "BOOLEAN",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "platform_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "version_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "device_tier",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "crashed",
         "type": "BOOLEAN",
-        "nullable": true
+        "nullable": false
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [
+      {
+        "columns": [
+          "universe_id",
+          "player_id"
+        ],
+        "references": "dim_player",
+        "reference_columns": [
+          "universe_id",
+          "player_id"
+        ]
+      },
+      {
+        "columns": [
+          "universe_id",
+          "platform_id"
+        ],
+        "references": "dim_platform",
+        "reference_columns": [
+          "universe_id",
+          "platform_id"
+        ]
+      }
+    ],
+    "source": "session_start; session_end; heartbeat",
+    "semantic_rule": "end may be open; session start/end and nonoverlap heartbeat intervals; split by UTC day"
   },
   {
     "name": "fact_install",
@@ -876,7 +1105,7 @@
       {
         "name": "identity_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "player_id",
@@ -886,30 +1115,83 @@
       {
         "name": "installed_at",
         "type": "TIMESTAMPTZ",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "channel_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "campaign_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "region_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "attribution_type",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
+      },
+      {
+        "name": "is_initial_attribution",
+        "type": "BOOLEAN",
+        "nullable": false
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [
+      {
+        "columns": [
+          "universe_id",
+          "player_id"
+        ],
+        "references": "dim_player",
+        "reference_columns": [
+          "universe_id",
+          "player_id"
+        ]
+      },
+      {
+        "columns": [
+          "universe_id",
+          "channel_id"
+        ],
+        "references": "dim_channel",
+        "reference_columns": [
+          "universe_id",
+          "channel_id"
+        ]
+      },
+      {
+        "columns": [
+          "universe_id",
+          "campaign_id"
+        ],
+        "references": "dim_campaign",
+        "reference_columns": [
+          "universe_id",
+          "campaign_id"
+        ]
+      },
+      {
+        "columns": [
+          "universe_id",
+          "region_id"
+        ],
+        "references": "dim_region",
+        "reference_columns": [
+          "universe_id",
+          "region_id"
+        ]
+      }
+    ],
+    "source": "install_attributed",
+    "semantic_rule": "unique initial verified install per player; reinstall never overwrites acquisition"
   },
   {
     "name": "fact_level_attempt",
@@ -932,27 +1214,27 @@
       {
         "name": "player_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "session_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "level_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "version_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "started_at",
         "type": "TIMESTAMPTZ",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "ended_at",
@@ -970,7 +1252,33 @@
         "nullable": true
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [
+      {
+        "columns": [
+          "universe_id",
+          "player_id"
+        ],
+        "references": "dim_player",
+        "reference_columns": [
+          "universe_id",
+          "player_id"
+        ]
+      },
+      {
+        "columns": [
+          "universe_id",
+          "session_id"
+        ],
+        "references": "fact_session",
+        "reference_columns": [
+          "universe_id",
+          "session_id"
+        ]
+      }
+    ],
+    "source": "level_started; level_completed; level_failed; level_abandoned",
+    "semantic_rule": "level/version composite reference; at most one terminal event; end/outcome/duration null together before terminal"
   },
   {
     "name": "fact_tutorial_step",
@@ -993,17 +1301,17 @@
       {
         "name": "player_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "step_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "started_at",
         "type": "TIMESTAMPTZ",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "ended_at",
@@ -1018,10 +1326,25 @@
       {
         "name": "tutorial_version",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [
+      {
+        "columns": [
+          "universe_id",
+          "player_id"
+        ],
+        "references": "dim_player",
+        "reference_columns": [
+          "universe_id",
+          "player_id"
+        ]
+      }
+    ],
+    "source": "tutorial_started; tutorial_step_completed; tutorial_skipped; tutorial_step_started",
+    "semantic_rule": "one terminal outcome per attempt; tutorial completion derived from configured required ordered steps, configuration pending"
   },
   {
     "name": "fact_progression",
@@ -1044,17 +1367,17 @@
       {
         "name": "player_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "occurred_at",
         "type": "TIMESTAMPTZ",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "progression_type",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "xp_delta",
@@ -1082,7 +1405,33 @@
         "nullable": true
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [
+      {
+        "columns": [
+          "universe_id",
+          "player_id"
+        ],
+        "references": "dim_player",
+        "reference_columns": [
+          "universe_id",
+          "player_id"
+        ]
+      },
+      {
+        "columns": [
+          "universe_id",
+          "item_id"
+        ],
+        "references": "dim_item",
+        "reference_columns": [
+          "universe_id",
+          "item_id"
+        ]
+      }
+    ],
+    "source": "xp_earned; player_level_up; equipment_upgraded",
+    "semantic_rule": "type-specific fields: xp delta for XP; old/new level for level change; item/upgrade level for upgrade"
   },
   {
     "name": "fact_currency_transaction",
@@ -1105,35 +1454,61 @@
       {
         "name": "player_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "occurred_at",
         "type": "TIMESTAMPTZ",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "currency_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "signed_amount",
         "type": "BIGINT",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "reason",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "reference_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [
+      {
+        "columns": [
+          "universe_id",
+          "player_id"
+        ],
+        "references": "dim_player",
+        "reference_columns": [
+          "universe_id",
+          "player_id"
+        ]
+      },
+      {
+        "columns": [
+          "universe_id",
+          "currency_id"
+        ],
+        "references": "dim_currency",
+        "reference_columns": [
+          "universe_id",
+          "currency_id"
+        ]
+      }
+    ],
+    "source": "currency_earned; currency_spent; currency_adjusted",
+    "semantic_rule": "unique primary key; required fields from declared source; preserve universe isolation"
   },
   {
     "name": "fact_inventory_transaction",
@@ -1156,35 +1531,61 @@
       {
         "name": "player_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "occurred_at",
         "type": "TIMESTAMPTZ",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "item_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "signed_quantity",
         "type": "BIGINT",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "reason",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "reference_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [
+      {
+        "columns": [
+          "universe_id",
+          "player_id"
+        ],
+        "references": "dim_player",
+        "reference_columns": [
+          "universe_id",
+          "player_id"
+        ]
+      },
+      {
+        "columns": [
+          "universe_id",
+          "item_id"
+        ],
+        "references": "dim_item",
+        "reference_columns": [
+          "universe_id",
+          "item_id"
+        ]
+      }
+    ],
+    "source": "item_acquired; item_consumed",
+    "semantic_rule": "unique primary key; required fields from declared source; preserve universe isolation"
   },
   {
     "name": "fact_purchase",
@@ -1207,50 +1608,97 @@
       {
         "name": "player_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "settled_at",
         "type": "TIMESTAMPTZ",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "sku_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "gross_minor",
         "type": "BIGINT",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "tax_minor",
         "type": "BIGINT",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "fee_minor",
         "type": "BIGINT",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "currency_code",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "region_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "platform_id",
         "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "payment_attempt_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "offer_exposure_id",
+        "type": "VARCHAR",
         "nullable": true
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [
+      {
+        "columns": [
+          "universe_id",
+          "player_id"
+        ],
+        "references": "dim_player",
+        "reference_columns": [
+          "universe_id",
+          "player_id"
+        ]
+      },
+      {
+        "columns": [
+          "universe_id",
+          "region_id"
+        ],
+        "references": "dim_region",
+        "reference_columns": [
+          "universe_id",
+          "region_id"
+        ]
+      },
+      {
+        "columns": [
+          "universe_id",
+          "platform_id"
+        ],
+        "references": "dim_platform",
+        "reference_columns": [
+          "universe_id",
+          "platform_id"
+        ]
+      }
+    ],
+    "source": "purchase_completed",
+    "semantic_rule": "one settled order and one settled payment attempt; match SKU validity at settlement; gross/tax/fee USD cents"
   },
   {
     "name": "fact_payment_event",
@@ -1273,22 +1721,22 @@
       {
         "name": "order_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "player_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "occurred_at",
         "type": "TIMESTAMPTZ",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "event_type",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "payment_attempt_id",
@@ -1319,9 +1767,49 @@
         "name": "currency_code",
         "type": "VARCHAR",
         "nullable": true
+      },
+      {
+        "name": "sku_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "offer_exposure_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "refund_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "fee_adjustment_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "error_code",
+        "type": "VARCHAR",
+        "nullable": true
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [
+      {
+        "columns": [
+          "universe_id",
+          "player_id"
+        ],
+        "references": "dim_player",
+        "reference_columns": [
+          "universe_id",
+          "player_id"
+        ]
+      }
+    ],
+    "source": "checkout_started; purchase_completed; purchase_refunded; payment_failed; fee_posted",
+    "semantic_rule": "checkout/failure/settlement require attempt ID; refunds and fee corrections reference settled order, unique refund/correction IDs; pre-settlement order FK not required"
   },
   {
     "name": "fact_ad_impression",
@@ -1344,25 +1832,40 @@
       {
         "name": "player_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "occurred_at",
         "type": "TIMESTAMPTZ",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "ad_placement",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "revenue_minor",
         "type": "BIGINT",
-        "nullable": true
+        "nullable": false
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [
+      {
+        "columns": [
+          "universe_id",
+          "player_id"
+        ],
+        "references": "dim_player",
+        "reference_columns": [
+          "universe_id",
+          "player_id"
+        ]
+      }
+    ],
+    "source": "ad_impression; disabled in canonical configuration",
+    "semantic_rule": "unique primary key; required fields from declared source; preserve universe isolation"
   },
   {
     "name": "fact_offer_exposure",
@@ -1385,25 +1888,40 @@
       {
         "name": "player_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "occurred_at",
         "type": "TIMESTAMPTZ",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "offer_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "sku_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [
+      {
+        "columns": [
+          "universe_id",
+          "player_id"
+        ],
+        "references": "dim_player",
+        "reference_columns": [
+          "universe_id",
+          "player_id"
+        ]
+      }
+    ],
+    "source": "offer_viewed",
+    "semantic_rule": "unique primary key; required fields from declared source; preserve universe isolation"
   },
   {
     "name": "fact_liveops_participation",
@@ -1432,7 +1950,7 @@
       {
         "name": "eligible_at",
         "type": "TIMESTAMPTZ",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "joined_at",
@@ -1447,15 +1965,41 @@
       {
         "name": "eligible_reward_count",
         "type": "INTEGER",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "claimed_reward_count",
         "type": "INTEGER",
-        "nullable": true
+        "nullable": false
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [
+      {
+        "columns": [
+          "universe_id",
+          "player_id"
+        ],
+        "references": "dim_player",
+        "reference_columns": [
+          "universe_id",
+          "player_id"
+        ]
+      },
+      {
+        "columns": [
+          "universe_id",
+          "liveops_id"
+        ],
+        "references": "dim_liveops_event",
+        "reference_columns": [
+          "universe_id",
+          "liveops_id"
+        ]
+      }
+    ],
+    "source": "event_joined; event_mission_completed; reward_claimed",
+    "semantic_rule": "unique primary key; required fields from declared source; preserve universe isolation"
   },
   {
     "name": "fact_battle_pass_progress",
@@ -1478,30 +2022,56 @@
       {
         "name": "player_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "season_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "occurred_at",
         "type": "TIMESTAMPTZ",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "xp_delta",
         "type": "BIGINT",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "tier_after",
         "type": "INTEGER",
-        "nullable": true
+        "nullable": false
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [
+      {
+        "columns": [
+          "universe_id",
+          "player_id"
+        ],
+        "references": "dim_player",
+        "reference_columns": [
+          "universe_id",
+          "player_id"
+        ]
+      },
+      {
+        "columns": [
+          "universe_id",
+          "season_id"
+        ],
+        "references": "dim_season",
+        "reference_columns": [
+          "universe_id",
+          "season_id"
+        ]
+      }
+    ],
+    "source": "pass_progressed; reward_claimed",
+    "semantic_rule": "unique primary key; required fields from declared source; preserve universe isolation"
   },
   {
     "name": "fact_social_interaction",
@@ -1524,17 +2094,17 @@
       {
         "name": "player_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "occurred_at",
         "type": "TIMESTAMPTZ",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "interaction_type",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "other_player_id",
@@ -1557,7 +2127,44 @@
         "nullable": true
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [
+      {
+        "columns": [
+          "universe_id",
+          "player_id"
+        ],
+        "references": "dim_player",
+        "reference_columns": [
+          "universe_id",
+          "player_id"
+        ]
+      },
+      {
+        "columns": [
+          "universe_id",
+          "other_player_id"
+        ],
+        "references": "dim_player",
+        "reference_columns": [
+          "universe_id",
+          "player_id"
+        ]
+      },
+      {
+        "columns": [
+          "universe_id",
+          "guild_id"
+        ],
+        "references": "dim_guild",
+        "reference_columns": [
+          "universe_id",
+          "guild_id"
+        ]
+      }
+    ],
+    "source": "friend_added; party_created; coop_completed; guild_joined",
+    "semantic_rule": "unique primary key; required fields from declared source; preserve universe isolation"
   },
   {
     "name": "fact_guild_membership",
@@ -1595,7 +2202,33 @@
         "nullable": true
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [
+      {
+        "columns": [
+          "universe_id",
+          "player_id"
+        ],
+        "references": "dim_player",
+        "reference_columns": [
+          "universe_id",
+          "player_id"
+        ]
+      },
+      {
+        "columns": [
+          "universe_id",
+          "guild_id"
+        ],
+        "references": "dim_guild",
+        "reference_columns": [
+          "universe_id",
+          "guild_id"
+        ]
+      }
+    ],
+    "source": "guild_joined; guild_left",
+    "semantic_rule": "half-open intervals; no overlapping guild memberships per player"
   },
   {
     "name": "fact_technical_event",
@@ -1618,7 +2251,7 @@
       {
         "name": "player_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "session_id",
@@ -1628,12 +2261,12 @@
       {
         "name": "occurred_at",
         "type": "TIMESTAMPTZ",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "event_type",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "error_code",
@@ -1651,7 +2284,33 @@
         "nullable": true
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [
+      {
+        "columns": [
+          "universe_id",
+          "player_id"
+        ],
+        "references": "dim_player",
+        "reference_columns": [
+          "universe_id",
+          "player_id"
+        ]
+      },
+      {
+        "columns": [
+          "universe_id",
+          "session_id"
+        ],
+        "references": "fact_session",
+        "reference_columns": [
+          "universe_id",
+          "session_id"
+        ]
+      }
+    ],
+    "source": "game_crashed; network_error; payment_failed; performance_sampled",
+    "semantic_rule": "unique primary key; required fields from declared source; preserve universe isolation"
   },
   {
     "name": "fact_marketing_spend",
@@ -1692,10 +2351,47 @@
       {
         "name": "spend_minor",
         "type": "BIGINT",
-        "nullable": true
+        "nullable": false
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [
+      {
+        "columns": [
+          "universe_id",
+          "channel_id"
+        ],
+        "references": "dim_channel",
+        "reference_columns": [
+          "universe_id",
+          "channel_id"
+        ]
+      },
+      {
+        "columns": [
+          "universe_id",
+          "campaign_id"
+        ],
+        "references": "dim_campaign",
+        "reference_columns": [
+          "universe_id",
+          "campaign_id"
+        ]
+      },
+      {
+        "columns": [
+          "universe_id",
+          "region_id"
+        ],
+        "references": "dim_region",
+        "reference_columns": [
+          "universe_id",
+          "region_id"
+        ]
+      }
+    ],
+    "source": "daily marketing ledger",
+    "semantic_rule": "unique primary key; required fields from declared source; preserve universe isolation"
   },
   {
     "name": "fact_experiment_assignment",
@@ -1724,30 +2420,33 @@
       {
         "name": "unit_type",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "protocol_version",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "variant",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "assigned_at",
         "type": "TIMESTAMPTZ",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "stratum_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [],
+    "source": "experiment_assigned",
+    "semantic_rule": "experiment/protocol composite FK; player or server unit conditional; frozen immutable variant"
   },
   {
     "name": "fact_experiment_exposure",
@@ -1770,30 +2469,50 @@
       {
         "name": "experiment_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "unit_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "player_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "occurred_at",
         "type": "TIMESTAMPTZ",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "variant",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
+      },
+      {
+        "name": "protocol_version",
+        "type": "VARCHAR",
+        "nullable": false
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [
+      {
+        "columns": [
+          "universe_id",
+          "player_id"
+        ],
+        "references": "dim_player",
+        "reference_columns": [
+          "universe_id",
+          "player_id"
+        ]
+      }
+    ],
+    "source": "experiment_exposed",
+    "semantic_rule": "composite experiment/unit FK to assignment, protocol/variant match; actual player membership as-of assignment"
   },
   {
     "name": "fact_player_feedback",
@@ -1816,17 +2535,17 @@
       {
         "name": "player_id",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "occurred_at",
         "type": "TIMESTAMPTZ",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "feedback_type",
         "type": "VARCHAR",
-        "nullable": true
+        "nullable": false
       },
       {
         "name": "rating",
@@ -1837,8 +2556,33 @@
         "name": "category",
         "type": "VARCHAR",
         "nullable": true
+      },
+      {
+        "name": "invitation_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "survey_id",
+        "type": "VARCHAR",
+        "nullable": true
       }
     ],
-    "status": "candidate; non-key nullability, FK and source transformations require review"
+    "status": "candidate; source mapping and physical execution pending",
+    "foreign_keys": [
+      {
+        "columns": [
+          "universe_id",
+          "player_id"
+        ],
+        "references": "dim_player",
+        "reference_columns": [
+          "universe_id",
+          "player_id"
+        ]
+      }
+    ],
+    "source": "survey_submitted; support_ticket_created",
+    "semantic_rule": "survey response requires invitation/survey/rating; support ticket requires category; join invitation by player/survey/invitation"
   }
 ]

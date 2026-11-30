@@ -1,0 +1,837 @@
+[
+  {
+    "event_name": "account_created",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "dim_player"
+    ],
+    "payload": [
+      "registration_source",
+      "account_type",
+      "server_id",
+      "consent"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "login",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event"
+    ],
+    "payload": [
+      "auth_method"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "account_linked",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "dim_player_history",
+      "dim_identity"
+    ],
+    "payload": [
+      "identity_id",
+      "platform_id",
+      "install_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "profile_changed",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "dim_player_history"
+    ],
+    "payload": [
+      "attribute",
+      "new_value"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "install_attributed",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "dim_identity",
+      "fact_install"
+    ],
+    "payload": [
+      "install_id",
+      "identity_id",
+      "channel_id",
+      "campaign_id",
+      "attribution_type"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "session_start",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_session"
+    ],
+    "payload": [
+      "session_id",
+      "device_tier"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "session_end",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_session"
+    ],
+    "payload": [
+      "session_id",
+      "end_reason"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "heartbeat",
+    "authority": "client_observation",
+    "targets": [
+      "fact_player_event",
+      "fact_session"
+    ],
+    "payload": [
+      "session_id",
+      "active_seconds",
+      "interval_start"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "tutorial_started",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_tutorial_step"
+    ],
+    "payload": [
+      "tutorial_version"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "tutorial_step_started",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_tutorial_step"
+    ],
+    "payload": [
+      "step_attempt_id",
+      "step_id",
+      "tutorial_version"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "tutorial_step_completed",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_tutorial_step"
+    ],
+    "payload": [
+      "step_attempt_id",
+      "step_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "tutorial_skipped",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_tutorial_step"
+    ],
+    "payload": [
+      "step_attempt_id",
+      "step_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "level_started",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_level_attempt"
+    ],
+    "payload": [
+      "attempt_id",
+      "level_id",
+      "difficulty"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "level_completed",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_level_attempt"
+    ],
+    "payload": [
+      "attempt_id",
+      "level_id",
+      "duration_seconds"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "level_failed",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_level_attempt"
+    ],
+    "payload": [
+      "attempt_id",
+      "level_id",
+      "duration_seconds",
+      "reason"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "level_abandoned",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_level_attempt"
+    ],
+    "payload": [
+      "attempt_id",
+      "level_id",
+      "duration_seconds"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "xp_earned",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_progression"
+    ],
+    "payload": [
+      "progression_id",
+      "xp_delta",
+      "source_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "player_level_up",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_progression"
+    ],
+    "payload": [
+      "progression_id",
+      "old_level",
+      "new_level"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "equipment_upgraded",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_progression"
+    ],
+    "payload": [
+      "progression_id",
+      "item_id",
+      "upgrade_level"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "item_acquired",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_inventory_transaction"
+    ],
+    "payload": [
+      "inventory_txn_id",
+      "item_id",
+      "quantity",
+      "reason",
+      "reference_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "item_consumed",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_inventory_transaction"
+    ],
+    "payload": [
+      "inventory_txn_id",
+      "item_id",
+      "quantity",
+      "reason",
+      "reference_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "item_equipped",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event"
+    ],
+    "payload": [
+      "item_id",
+      "slot_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "currency_earned",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_currency_transaction"
+    ],
+    "payload": [
+      "currency_txn_id",
+      "currency_id",
+      "amount",
+      "reason",
+      "reference_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "currency_spent",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_currency_transaction"
+    ],
+    "payload": [
+      "currency_txn_id",
+      "currency_id",
+      "amount",
+      "reason",
+      "reference_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "currency_adjusted",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_currency_transaction"
+    ],
+    "payload": [
+      "currency_txn_id",
+      "currency_id",
+      "amount",
+      "reason",
+      "reference_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "feature_unlocked",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event"
+    ],
+    "payload": [
+      "feature_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "feature_used",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event"
+    ],
+    "payload": [
+      "feature_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "store_viewed",
+    "authority": "client_observation",
+    "targets": [
+      "fact_player_event"
+    ],
+    "payload": [
+      "surface_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "offer_viewed",
+    "authority": "client_observation",
+    "targets": [
+      "fact_player_event",
+      "fact_offer_exposure"
+    ],
+    "payload": [
+      "exposure_id",
+      "offer_id",
+      "sku_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "checkout_started",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_payment_event"
+    ],
+    "payload": [
+      "payment_event_id",
+      "order_id",
+      "sku_id",
+      "payment_attempt_id",
+      "offer_exposure_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "purchase_completed",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_purchase",
+      "fact_payment_event"
+    ],
+    "payload": [
+      "payment_event_id",
+      "order_id",
+      "sku_id",
+      "gross_minor",
+      "tax_minor",
+      "fee_minor",
+      "currency_code",
+      "payment_attempt_id",
+      "offer_exposure_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "purchase_refunded",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_payment_event"
+    ],
+    "payload": [
+      "payment_event_id",
+      "order_id",
+      "refund_minor",
+      "tax_reversal_minor",
+      "fee_reversal_minor",
+      "currency_code",
+      "refund_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "fee_posted",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_payment_event"
+    ],
+    "payload": [
+      "payment_event_id",
+      "order_id",
+      "fee_minor",
+      "currency_code",
+      "fee_adjustment_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "payment_failed",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_payment_event",
+      "fact_technical_event"
+    ],
+    "payload": [
+      "payment_event_id",
+      "order_id",
+      "error_code",
+      "payment_attempt_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "ad_impression",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_ad_impression"
+    ],
+    "payload": [
+      "impression_id",
+      "ad_placement",
+      "revenue_minor"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "event_joined",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_liveops_participation"
+    ],
+    "payload": [
+      "liveops_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "event_mission_completed",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_liveops_participation"
+    ],
+    "payload": [
+      "liveops_id",
+      "mission_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "reward_claimed",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_liveops_participation",
+      "fact_battle_pass_progress"
+    ],
+    "payload": [
+      "claim_id",
+      "reward_id",
+      "reference_id",
+      "entitlement_id",
+      "reference_type"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "pass_progressed",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_battle_pass_progress"
+    ],
+    "payload": [
+      "pass_txn_id",
+      "season_id",
+      "xp_delta",
+      "tier_after"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "friend_added",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_social_interaction"
+    ],
+    "payload": [
+      "interaction_id",
+      "other_player_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "guild_created",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "dim_guild"
+    ],
+    "payload": [
+      "guild_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "guild_joined",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_social_interaction",
+      "fact_guild_membership"
+    ],
+    "payload": [
+      "interaction_id",
+      "guild_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "guild_left",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_guild_membership"
+    ],
+    "payload": [
+      "guild_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "party_created",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_social_interaction"
+    ],
+    "payload": [
+      "interaction_id",
+      "party_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "coop_completed",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_social_interaction"
+    ],
+    "payload": [
+      "interaction_id",
+      "party_id",
+      "level_id",
+      "mission_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "game_crashed",
+    "authority": "client_observation",
+    "targets": [
+      "fact_player_event",
+      "fact_technical_event"
+    ],
+    "payload": [
+      "crash_id",
+      "error_code",
+      "device_tier"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "network_error",
+    "authority": "client_observation",
+    "targets": [
+      "fact_player_event",
+      "fact_technical_event"
+    ],
+    "payload": [
+      "error_code",
+      "latency_ms"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "performance_sampled",
+    "authority": "client_observation",
+    "targets": [
+      "fact_player_event",
+      "fact_technical_event"
+    ],
+    "payload": [
+      "latency_ms",
+      "device_tier"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "experiment_assigned",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_experiment_assignment"
+    ],
+    "payload": [
+      "experiment_id",
+      "unit_id",
+      "variant",
+      "protocol_version",
+      "unit_type",
+      "stratum_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "experiment_exposed",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_experiment_exposure"
+    ],
+    "payload": [
+      "exposure_id",
+      "experiment_id",
+      "unit_id",
+      "variant",
+      "protocol_version"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "campaign_clicked",
+    "authority": "client_observation",
+    "targets": [
+      "fact_player_event"
+    ],
+    "payload": [
+      "campaign_id",
+      "channel_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "reactivation_opened",
+    "authority": "client_observation",
+    "targets": [
+      "fact_player_event"
+    ],
+    "payload": [
+      "campaign_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "notification_sent",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event"
+    ],
+    "payload": [
+      "campaign_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "notification_opted_out",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event"
+    ],
+    "payload": [
+      "campaign_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "survey_submitted",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_player_feedback"
+    ],
+    "payload": [
+      "feedback_id",
+      "rating",
+      "invitation_id",
+      "survey_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "support_ticket_created",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event",
+      "fact_player_feedback"
+    ],
+    "payload": [
+      "feedback_id",
+      "category"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "upgrade_requested",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event"
+    ],
+    "payload": [
+      "request_id",
+      "item_id",
+      "outcome"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "survey_invited",
+    "authority": "client_observation",
+    "targets": [
+      "fact_player_event"
+    ],
+    "payload": [
+      "survey_id",
+      "invitation_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "mission_completed",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event"
+    ],
+    "payload": [
+      "mission_id",
+      "party_id"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  },
+  {
+    "event_name": "reward_entitled",
+    "authority": "server_or_verified_source",
+    "targets": [
+      "fact_player_event"
+    ],
+    "payload": [
+      "reward_id",
+      "reference_id",
+      "entitlement_id",
+      "reference_type"
+    ],
+    "status": "candidate; direct target list from existing source registry, private derived inputs require mappings"
+  }
+]
