@@ -1,0 +1,168 @@
+{
+  "contract_version": "0.1.0-pilot",
+  "status": "isolated_pilot_only",
+  "universe": "aether-phase0c-pilot-v1",
+  "as_of": "2024-02-21",
+  "start": "2024-02-01",
+  "timezone": "UTC",
+  "currency": "USD",
+  "money_storage": "integer minor units; ARPDAU fractional minor units; display divide by 100",
+  "publication": "private CI artifact only; not approved for deployment",
+  "filter_policy": "exact exported query and slice only; no combining rows for a new metric, period or population",
+  "null_policy": "undefined or immature values null; genuine zero only for observed complete eligible scope",
+  "queries": [
+    {
+      "id": "executive_daily",
+      "grain": [
+        "date"
+      ],
+      "filters": {},
+      "metrics": [
+        "dau",
+        "gross_bookings",
+        "refunds",
+        "net_receipts",
+        "arpdau"
+      ],
+      "source": "mart_executive_kpi"
+    },
+    {
+      "id": "activity_daily",
+      "grain": [
+        "date",
+        "registration_region"
+      ],
+      "filters": {
+        "registration_region": [
+          "ALL",
+          "NA",
+          "EU",
+          "APAC",
+          "LATAM"
+        ]
+      },
+      "metrics": [
+        "dau",
+        "sessions",
+        "playtime_minutes"
+      ],
+      "source": "mart_player_daily"
+    },
+    {
+      "id": "activity_period",
+      "grain": [
+        "start",
+        "end",
+        "registration_region"
+      ],
+      "filters": {
+        "registration_region": [
+          "ALL",
+          "NA",
+          "EU",
+          "APAC",
+          "LATAM"
+        ],
+        "period": [
+          "2024-02-01/2024-02-07",
+          "2024-02-08/2024-02-14",
+          "2024-02-15/2024-02-21",
+          "2024-02-01/2024-02-21"
+        ]
+      },
+      "metrics": [
+        "sessions",
+        "playtime_minutes",
+        "minutes_per_active",
+        "active_days_per_player"
+      ],
+      "source": "mart_player_daily",
+      "support": [
+        "distinct_active_players",
+        "eligible_players",
+        "active_player_days"
+      ]
+    },
+    {
+      "id": "revenue_daily",
+      "grain": [
+        "date",
+        "market",
+        "platform"
+      ],
+      "filters": {
+        "market": [
+          "ALL",
+          "NA",
+          "EU",
+          "APAC",
+          "LATAM"
+        ],
+        "platform": [
+          "ALL",
+          "iOS",
+          "Android",
+          "PC"
+        ]
+      },
+      "metrics": [
+        "gross_bookings",
+        "refunds",
+        "tax_net",
+        "platform_fees_net",
+        "net_receipts"
+      ],
+      "source": "mart_revenue_daily"
+    },
+    {
+      "id": "retention_cohort",
+      "grain": [
+        "registration_date",
+        "registration_region",
+        "age_day"
+      ],
+      "filters": {
+        "registration_region": [
+          "ALL",
+          "NA",
+          "EU",
+          "APAC",
+          "LATAM"
+        ],
+        "age_day": [
+          1,
+          3,
+          7,
+          14,
+          30
+        ]
+      },
+      "metrics": [
+        "d1_retention",
+        "d3_retention",
+        "d7_retention",
+        "d14_retention",
+        "d30_retention"
+      ],
+      "source": "mart_retention_cohort"
+    }
+  ],
+  "metric_units": {
+    "dau": "count",
+    "gross_bookings": "USD_minor",
+    "refunds": "USD_minor",
+    "net_receipts": "USD_minor",
+    "arpdau": "USD_minor",
+    "sessions": "count",
+    "playtime_minutes": "minutes",
+    "minutes_per_active": "minutes",
+    "active_days_per_player": "days_per_player",
+    "tax_net": "USD_minor",
+    "platform_fees_net": "USD_minor",
+    "d1_retention": "ratio",
+    "d3_retention": "ratio",
+    "d7_retention": "ratio",
+    "d14_retention": "ratio",
+    "d30_retention": "ratio"
+  }
+}
