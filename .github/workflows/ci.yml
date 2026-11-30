@@ -11,15 +11,19 @@ concurrency:
 jobs:
   design:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
-          python-version: '3.12'
-      - run: python -m pip install -r requirements-pilot.txt
+          python-version: '3.12.16'
+      - run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r requirements-phase0c.lock
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+      - run: python scripts/validate_dependency_lock.py
       - run: python scripts/validate_design.py
       - run: python pilot/sql_checks.py
       - run: python scripts/validate_phase0b.py
@@ -28,12 +32,7 @@ jobs:
       - run: python scripts/validate_phase0c_core.py
       - run: python scripts/validate_phase0c_experiments.py
       - run: python pilot/recruitment.py --profile SMOKE
-      - run: python pilot/calibrate_experiments.py --profile STANDARD
-      - run: python pilot/calibrate_e02.py
-      - run: python scripts/validate_event_pilot.py
-      - run: python -m pip install -r requirements-engine.txt
-      - run: python scripts/validate_warehouse_pilot.py
-      - run: python publishing/export_pilot.py
+      - run: python scripts/benchmark_phase0c.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: phase0c-experiment-calibration
@@ -43,6 +42,7 @@ jobs:
             build/phase0c/event_pilot_evidence.json
             build/phase0c/warehouse_pilot_evidence.json
             build/phase0c/bi_export_evidence.json
+            build/phase0c/resource_benchmark.json
           if-no-files-found: error
           retention-days: 14
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
