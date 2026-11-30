@@ -29,9 +29,14 @@ jobs:
       - run: python scripts/validate_phase0c_experiments.py
       - run: python pilot/recruitment.py --profile SMOKE
       - run: python pilot/calibrate_experiments.py --profile STANDARD
+      - run: python pilot/calibrate_e02.py
+      - run: python scripts/validate_event_pilot.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: phase0c-experiment-calibration
-          path: build/phase0c/experiment_calibration.json
+          path: |
+            build/phase0c/experiment_calibration.json
+            build/phase0c/e02_sensitivity.json
+            build/phase0c/event_pilot_evidence.json
           if-no-files-found: error
           retention-days: 14
