@@ -26,4 +26,12 @@ jobs:
       - run: python scripts/validate_phase0c_slice.py
       - run: python scripts/validate_measurement_edges.py
       - run: python scripts/validate_phase0c_core.py
+      - run: python scripts/validate_phase0c_experiments.py
       - run: python pilot/recruitment.py --profile SMOKE
+      - run: python pilot/calibrate_experiments.py --profile STANDARD
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: phase0c-experiment-calibration
+          path: build/phase0c/experiment_calibration.json
+          if-no-files-found: error
+          retention-days: 14
