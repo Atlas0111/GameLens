@@ -1,0 +1,7 @@
+# Foundation closure increment 2 — player state and agent primitives
+
+PR #10 merged at f14d8f0; main CI 46469464020 passed. Candidate dimension compiler generated 731 dates, 90 level-version rows, 13 seasons and 240 SKU validity rows across 12 dimensions. This increment implements private agent primitives under F01/F03; no formal Phase 1 entry or canonical event release.
+
+SP04 drives correlated latent normals, keyed RNG, activity, session budget, combat and optional purchase probability; SP02/SP03 drive XP, rewards, upgrade costs, unlocks, zero-opening ledger and lifecycle thresholds. Candidate coefficients in config/agent_rules.json are hypothetical, not fitted. One-factor correlation structure shares engagement with skill, spend, social and time. No direct spending-to-retention term. Frustration/crash memory decay; gameplay, not login, updates activity.
+
+State primitives validate chronological days, ordered tutorial, campaign locks, session/attempt time, gold postings and upgrades. Latent traits excluded from observed snapshot. Ledger is an in-memory fixture, not production event sourcing. Full calendar and acquisition, multi-session policy, technical crashes, payment settlement, scenarios, actual experiment treatment, event emission and Parquet remain open. The 45-day 300-account test forces tutorial completion on first session purely as a fixture policy. CI tests two fixed seeds and reversed player order, reports aggregate variation only. No calibration thresholds or real-data claims. No raw states or latent data uploaded. 
