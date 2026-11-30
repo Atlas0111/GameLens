@@ -1,0 +1,2313 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "event_name",
+    "schema_version",
+    "universe_id",
+    "scenario_id",
+    "player_id",
+    "session_id",
+    "event_timestamp",
+    "ingested_at",
+    "platform",
+    "game_version",
+    "region",
+    "properties"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string"
+    },
+    "universe_id": {
+      "type": "string"
+    },
+    "scenario_id": {
+      "type": "string"
+    },
+    "player_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "platform": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "game_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "region": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "event_name": {
+      "enum": [
+        "account_created",
+        "login",
+        "account_linked",
+        "profile_changed",
+        "install_attributed",
+        "session_start",
+        "session_end",
+        "heartbeat",
+        "tutorial_started",
+        "tutorial_step_started",
+        "tutorial_step_completed",
+        "tutorial_skipped",
+        "level_started",
+        "level_completed",
+        "level_failed",
+        "level_abandoned",
+        "xp_earned",
+        "player_level_up",
+        "equipment_upgraded",
+        "item_acquired",
+        "item_consumed",
+        "item_equipped",
+        "currency_earned",
+        "currency_spent",
+        "currency_adjusted",
+        "feature_unlocked",
+        "feature_used",
+        "store_viewed",
+        "offer_viewed",
+        "checkout_started",
+        "purchase_completed",
+        "purchase_refunded",
+        "fee_posted",
+        "payment_failed",
+        "ad_impression",
+        "event_joined",
+        "event_mission_completed",
+        "reward_claimed",
+        "pass_progressed",
+        "friend_added",
+        "guild_created",
+        "guild_joined",
+        "guild_left",
+        "party_created",
+        "coop_completed",
+        "game_crashed",
+        "network_error",
+        "performance_sampled",
+        "experiment_assigned",
+        "experiment_exposed",
+        "campaign_clicked",
+        "reactivation_opened",
+        "notification_sent",
+        "notification_opted_out",
+        "survey_submitted",
+        "support_ticket_created",
+        "upgrade_requested",
+        "survey_invited",
+        "mission_completed",
+        "reward_entitled"
+      ]
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "session_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "event_timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ingested_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "properties": {
+      "type": "object"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "account_created"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "registration_source",
+              "account_type"
+            ],
+            "properties": {
+              "registration_source": {
+                "type": "string"
+              },
+              "account_type": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "login"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "auth_method"
+            ],
+            "properties": {
+              "auth_method": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "account_linked"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "identity_id",
+              "platform_id"
+            ],
+            "properties": {
+              "identity_id": {
+                "type": "string"
+              },
+              "platform_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "profile_changed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "attribute",
+              "new_value"
+            ],
+            "properties": {
+              "attribute": {
+                "type": "string"
+              },
+              "new_value": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "install_attributed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "install_id",
+              "identity_id",
+              "channel_id",
+              "campaign_id",
+              "attribution_type"
+            ],
+            "properties": {
+              "install_id": {
+                "type": "string"
+              },
+              "identity_id": {
+                "type": "string"
+              },
+              "channel_id": {
+                "type": "string"
+              },
+              "campaign_id": {
+                "type": "string"
+              },
+              "attribution_type": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "session_start"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "session_id",
+              "device_tier"
+            ],
+            "properties": {
+              "session_id": {
+                "type": "string"
+              },
+              "device_tier": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "session_end"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "session_id",
+              "end_reason"
+            ],
+            "properties": {
+              "session_id": {
+                "type": "string"
+              },
+              "end_reason": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "heartbeat"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "session_id",
+              "active_seconds"
+            ],
+            "properties": {
+              "session_id": {
+                "type": "string"
+              },
+              "active_seconds": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "tutorial_started"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "tutorial_version"
+            ],
+            "properties": {
+              "tutorial_version": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "tutorial_step_started"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "step_attempt_id",
+              "step_id"
+            ],
+            "properties": {
+              "step_attempt_id": {
+                "type": "string"
+              },
+              "step_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "tutorial_step_completed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "step_attempt_id",
+              "step_id"
+            ],
+            "properties": {
+              "step_attempt_id": {
+                "type": "string"
+              },
+              "step_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "tutorial_skipped"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "step_attempt_id",
+              "step_id"
+            ],
+            "properties": {
+              "step_attempt_id": {
+                "type": "string"
+              },
+              "step_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "level_started"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "attempt_id",
+              "level_id",
+              "difficulty"
+            ],
+            "properties": {
+              "attempt_id": {
+                "type": "string"
+              },
+              "level_id": {
+                "type": "string"
+              },
+              "difficulty": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "level_completed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "attempt_id",
+              "level_id",
+              "duration_seconds"
+            ],
+            "properties": {
+              "attempt_id": {
+                "type": "string"
+              },
+              "level_id": {
+                "type": "string"
+              },
+              "duration_seconds": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "level_failed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "attempt_id",
+              "level_id",
+              "duration_seconds",
+              "reason"
+            ],
+            "properties": {
+              "attempt_id": {
+                "type": "string"
+              },
+              "level_id": {
+                "type": "string"
+              },
+              "duration_seconds": {
+                "type": "integer"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "level_abandoned"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "attempt_id",
+              "level_id",
+              "duration_seconds"
+            ],
+            "properties": {
+              "attempt_id": {
+                "type": "string"
+              },
+              "level_id": {
+                "type": "string"
+              },
+              "duration_seconds": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "xp_earned"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "progression_id",
+              "xp_delta",
+              "source_id"
+            ],
+            "properties": {
+              "progression_id": {
+                "type": "string"
+              },
+              "xp_delta": {
+                "type": "integer"
+              },
+              "source_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "player_level_up"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "progression_id",
+              "old_level",
+              "new_level"
+            ],
+            "properties": {
+              "progression_id": {
+                "type": "string"
+              },
+              "old_level": {
+                "type": "integer"
+              },
+              "new_level": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "equipment_upgraded"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "progression_id",
+              "item_id",
+              "upgrade_level"
+            ],
+            "properties": {
+              "progression_id": {
+                "type": "string"
+              },
+              "item_id": {
+                "type": "string"
+              },
+              "upgrade_level": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "item_acquired"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "inventory_txn_id",
+              "item_id",
+              "quantity",
+              "reason",
+              "reference_id"
+            ],
+            "properties": {
+              "inventory_txn_id": {
+                "type": "string"
+              },
+              "item_id": {
+                "type": "string"
+              },
+              "quantity": {
+                "type": "integer"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "reference_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "item_consumed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "inventory_txn_id",
+              "item_id",
+              "quantity",
+              "reason",
+              "reference_id"
+            ],
+            "properties": {
+              "inventory_txn_id": {
+                "type": "string"
+              },
+              "item_id": {
+                "type": "string"
+              },
+              "quantity": {
+                "type": "integer"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "reference_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "item_equipped"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "item_id",
+              "slot_id"
+            ],
+            "properties": {
+              "item_id": {
+                "type": "string"
+              },
+              "slot_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "currency_earned"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "currency_txn_id",
+              "currency_id",
+              "amount",
+              "reason",
+              "reference_id"
+            ],
+            "properties": {
+              "currency_txn_id": {
+                "type": "string"
+              },
+              "currency_id": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "integer"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "reference_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "currency_spent"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "currency_txn_id",
+              "currency_id",
+              "amount",
+              "reason",
+              "reference_id"
+            ],
+            "properties": {
+              "currency_txn_id": {
+                "type": "string"
+              },
+              "currency_id": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "integer"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "reference_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "currency_adjusted"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "currency_txn_id",
+              "currency_id",
+              "amount",
+              "reason",
+              "reference_id"
+            ],
+            "properties": {
+              "currency_txn_id": {
+                "type": "string"
+              },
+              "currency_id": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "integer"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "reference_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "feature_unlocked"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "feature_id"
+            ],
+            "properties": {
+              "feature_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "feature_used"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "feature_id"
+            ],
+            "properties": {
+              "feature_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "store_viewed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "surface_id"
+            ],
+            "properties": {
+              "surface_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "offer_viewed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "exposure_id",
+              "offer_id",
+              "sku_id"
+            ],
+            "properties": {
+              "exposure_id": {
+                "type": "string"
+              },
+              "offer_id": {
+                "type": "string"
+              },
+              "sku_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "checkout_started"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "payment_event_id",
+              "order_id",
+              "sku_id"
+            ],
+            "properties": {
+              "payment_event_id": {
+                "type": "string"
+              },
+              "order_id": {
+                "type": "string"
+              },
+              "sku_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "purchase_completed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "payment_event_id",
+              "order_id",
+              "sku_id",
+              "gross_minor",
+              "tax_minor",
+              "fee_minor",
+              "currency_code"
+            ],
+            "properties": {
+              "payment_event_id": {
+                "type": "string"
+              },
+              "order_id": {
+                "type": "string"
+              },
+              "sku_id": {
+                "type": "string"
+              },
+              "gross_minor": {
+                "type": "integer"
+              },
+              "tax_minor": {
+                "type": "integer"
+              },
+              "fee_minor": {
+                "type": "integer"
+              },
+              "currency_code": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "purchase_refunded"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "payment_event_id",
+              "order_id",
+              "refund_minor",
+              "tax_reversal_minor",
+              "fee_reversal_minor",
+              "currency_code"
+            ],
+            "properties": {
+              "payment_event_id": {
+                "type": "string"
+              },
+              "order_id": {
+                "type": "string"
+              },
+              "refund_minor": {
+                "type": "integer"
+              },
+              "tax_reversal_minor": {
+                "type": "integer"
+              },
+              "fee_reversal_minor": {
+                "type": "integer"
+              },
+              "currency_code": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "fee_posted"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "payment_event_id",
+              "order_id",
+              "fee_minor",
+              "currency_code"
+            ],
+            "properties": {
+              "payment_event_id": {
+                "type": "string"
+              },
+              "order_id": {
+                "type": "string"
+              },
+              "fee_minor": {
+                "type": "integer"
+              },
+              "currency_code": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "payment_failed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "payment_event_id",
+              "order_id",
+              "error_code"
+            ],
+            "properties": {
+              "payment_event_id": {
+                "type": "string"
+              },
+              "order_id": {
+                "type": "string"
+              },
+              "error_code": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "ad_impression"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "impression_id",
+              "ad_placement",
+              "revenue_minor"
+            ],
+            "properties": {
+              "impression_id": {
+                "type": "string"
+              },
+              "ad_placement": {
+                "type": "string"
+              },
+              "revenue_minor": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "event_joined"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "liveops_id"
+            ],
+            "properties": {
+              "liveops_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "event_mission_completed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "liveops_id",
+              "mission_id"
+            ],
+            "properties": {
+              "liveops_id": {
+                "type": "string"
+              },
+              "mission_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "reward_claimed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "claim_id",
+              "reward_id",
+              "reference_id"
+            ],
+            "properties": {
+              "claim_id": {
+                "type": "string"
+              },
+              "reward_id": {
+                "type": "string"
+              },
+              "reference_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "pass_progressed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "pass_txn_id",
+              "season_id",
+              "xp_delta"
+            ],
+            "properties": {
+              "pass_txn_id": {
+                "type": "string"
+              },
+              "season_id": {
+                "type": "string"
+              },
+              "xp_delta": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "friend_added"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "interaction_id",
+              "other_player_id"
+            ],
+            "properties": {
+              "interaction_id": {
+                "type": "string"
+              },
+              "other_player_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "guild_created"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "guild_id"
+            ],
+            "properties": {
+              "guild_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "guild_joined"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "interaction_id",
+              "guild_id"
+            ],
+            "properties": {
+              "interaction_id": {
+                "type": "string"
+              },
+              "guild_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "guild_left"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "guild_id"
+            ],
+            "properties": {
+              "guild_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "party_created"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "interaction_id",
+              "party_id"
+            ],
+            "properties": {
+              "interaction_id": {
+                "type": "string"
+              },
+              "party_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "coop_completed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "interaction_id",
+              "party_id",
+              "level_id"
+            ],
+            "properties": {
+              "interaction_id": {
+                "type": "string"
+              },
+              "party_id": {
+                "type": "string"
+              },
+              "level_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "game_crashed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "crash_id",
+              "error_code",
+              "device_tier"
+            ],
+            "properties": {
+              "crash_id": {
+                "type": "string"
+              },
+              "error_code": {
+                "type": "string"
+              },
+              "device_tier": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "network_error"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "error_code",
+              "latency_ms"
+            ],
+            "properties": {
+              "error_code": {
+                "type": "string"
+              },
+              "latency_ms": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "performance_sampled"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "latency_ms",
+              "device_tier"
+            ],
+            "properties": {
+              "latency_ms": {
+                "type": "integer"
+              },
+              "device_tier": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "experiment_assigned"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "experiment_id",
+              "unit_id",
+              "variant",
+              "protocol_version",
+              "unit_type",
+              "stratum_id"
+            ],
+            "properties": {
+              "experiment_id": {
+                "type": "string"
+              },
+              "unit_id": {
+                "type": "string"
+              },
+              "variant": {
+                "type": "string"
+              },
+              "protocol_version": {
+                "type": "string"
+              },
+              "unit_type": {
+                "enum": [
+                  "player",
+                  "server"
+                ]
+              },
+              "stratum_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "properties": {
+                  "properties": {
+                    "unit_type": {
+                      "const": "server"
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "player_id": {
+                  "type": "null"
+                },
+                "session_id": {
+                  "type": "null"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "player_id": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "experiment_exposed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "exposure_id",
+              "experiment_id",
+              "unit_id",
+              "variant"
+            ],
+            "properties": {
+              "exposure_id": {
+                "type": "string"
+              },
+              "experiment_id": {
+                "type": "string"
+              },
+              "unit_id": {
+                "type": "string"
+              },
+              "variant": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "campaign_clicked"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "campaign_id",
+              "channel_id"
+            ],
+            "properties": {
+              "campaign_id": {
+                "type": "string"
+              },
+              "channel_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "reactivation_opened"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "campaign_id"
+            ],
+            "properties": {
+              "campaign_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "notification_sent"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "campaign_id"
+            ],
+            "properties": {
+              "campaign_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "notification_opted_out"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "campaign_id"
+            ],
+            "properties": {
+              "campaign_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "survey_submitted"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "feedback_id",
+              "rating"
+            ],
+            "properties": {
+              "feedback_id": {
+                "type": "string"
+              },
+              "rating": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "support_ticket_created"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "feedback_id",
+              "category"
+            ],
+            "properties": {
+              "feedback_id": {
+                "type": "string"
+              },
+              "category": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "upgrade_requested"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "request_id",
+              "item_id",
+              "outcome"
+            ],
+            "properties": {
+              "request_id": {
+                "type": "string"
+              },
+              "item_id": {
+                "type": "string"
+              },
+              "outcome": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "survey_invited"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "survey_id"
+            ],
+            "properties": {
+              "survey_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "mission_completed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "mission_id",
+              "party_id"
+            ],
+            "properties": {
+              "mission_id": {
+                "type": "string"
+              },
+              "party_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_name": {
+            "const": "reward_entitled"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "properties": {
+            "type": "object",
+            "required": [
+              "reward_id",
+              "reference_id"
+            ],
+            "properties": {
+              "reward_id": {
+                "type": "string"
+              },
+              "reference_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "player_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  ]
+}

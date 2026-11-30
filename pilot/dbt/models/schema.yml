@@ -1,0 +1,6 @@
+version: 2
+models:
+  - name: pilot_check
+    columns:
+      - name: id
+        tests: [unique, not_null]

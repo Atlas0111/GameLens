@@ -1,0 +1,16 @@
+{
+  "status": "uncalibrated feasibility assumptions, not industry benchmarks",
+  "registration_weights": [1.25,1.15,1.1,1,1,1,1,1,1,1,1,1.2,1,1,1,1,1.15,1,1.2,1.2,1.2,1,1,1],
+  "initial_activity_probability": 0.85,
+  "activity_logit_intercept": -1.5,
+  "activity_trait_coefficient": 0.85,
+  "recent_activity_boost": 1.4,
+  "age_log_coefficient": -0.42,
+  "level_win_logit_intercept": 0.3,
+  "purchase_daily_active_probability": 0.025,
+  "store_visit_probability": 0.30,
+  "consent_probability": 0.70,
+  "guild_join_daily_active_probability": 0.015,
+  "low_device_share": 0.30,
+  "cluster_icc_grid": [0.005,0.02,0.05]
+}

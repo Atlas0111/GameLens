@@ -1,0 +1,329 @@
+[
+  {
+    "id": "M01",
+    "title": "Executive Intelligence",
+    "marts": [
+      "mart_executive_kpi"
+    ],
+    "cases": [
+      "C01",
+      "C08"
+    ],
+    "decision": "Business performance and incident triage",
+    "visuals": "KPI cards; daily trends; revenue bridge; incident annotations",
+    "filters": "date, region, platform",
+    "metrics": [
+      "dau",
+      "wau",
+      "mau",
+      "new_players",
+      "returning_players",
+      "stickiness",
+      "gross_bookings",
+      "net_receipts",
+      "arpdau"
+    ],
+    "acceptance": "Metric reconciliation, correct supported slice and explicit null/immature state; link case and source definition"
+  },
+  {
+    "id": "M02",
+    "title": "Player Lifecycle",
+    "marts": [
+      "mart_player_daily",
+      "mart_player_lifetime",
+      "mart_retention_cohort"
+    ],
+    "cases": [
+      "C02"
+    ],
+    "decision": "Retention and reactivation",
+    "visuals": "Cohort heatmap; lifecycle state flow; survival curve; activity distribution",
+    "filters": "registration cohort, region, platform",
+    "metrics": [
+      "sessions",
+      "sessions_per_dau",
+      "playtime_minutes",
+      "minutes_per_active",
+      "active_days_per_player",
+      "d1_retention",
+      "d3_retention",
+      "d7_retention",
+      "d14_retention",
+      "d30_retention",
+      "rolling_d7_to_d30",
+      "activation_rate",
+      "dormancy_rate",
+      "churn_proxy_rate",
+      "reactivation_rate",
+      "median_time_to_churn"
+    ],
+    "acceptance": "Metric reconciliation, correct supported slice and explicit null/immature state; link case and source definition"
+  },
+  {
+    "id": "M03",
+    "title": "Product & FTUE",
+    "marts": [
+      "mart_ftue_funnel",
+      "mart_feature_adoption"
+    ],
+    "cases": [
+      "C03"
+    ],
+    "decision": "Activation and feature discovery",
+    "visuals": "Ordered FTUE funnel; feature adoption cohorts; time-to-value distribution",
+    "filters": "tutorial version, feature, cohort",
+    "metrics": [
+      "tutorial_start_rate",
+      "tutorial_completion_rate",
+      "tutorial_step_conversion",
+      "tutorial_skip_rate",
+      "time_to_value_p50",
+      "time_to_value_24h",
+      "feature_eligibles",
+      "feature_adoption_d7",
+      "feature_repeat_rate"
+    ],
+    "acceptance": "Metric reconciliation, correct supported slice and explicit null/immature state; link case and source definition"
+  },
+  {
+    "id": "M04",
+    "title": "Gameplay & Progression",
+    "marts": [
+      "mart_level_performance",
+      "mart_progression_daily"
+    ],
+    "cases": [
+      "C03",
+      "C05"
+    ],
+    "decision": "Difficulty and content pacing",
+    "visuals": "Level heatmap; terminal attempt rates; progression curves",
+    "filters": "level, game version, cohort",
+    "metrics": [
+      "level_attempts",
+      "level_win_rate",
+      "level_fail_rate",
+      "level_abandon_rate",
+      "retry_rate",
+      "level_duration_p50",
+      "attempts_to_first_win",
+      "progression_milestone_d14",
+      "xp_per_active_day",
+      "content_exhaustion_rate"
+    ],
+    "acceptance": "Metric reconciliation, correct supported slice and explicit null/immature state; link case and source definition"
+  },
+  {
+    "id": "M05",
+    "title": "Monetization",
+    "marts": [
+      "mart_revenue_daily",
+      "mart_monetization_sku",
+      "mart_purchase_funnel"
+    ],
+    "cases": [
+      "C01"
+    ],
+    "decision": "Conversion and receipts",
+    "visuals": "Revenue trend; SKU mix; conversion funnel; payer distribution",
+    "filters": "SKU, date, region, platform",
+    "metrics": [
+      "refunds",
+      "tax_net",
+      "platform_fees_net",
+      "paying_players",
+      "payer_rate",
+      "arppu",
+      "orders",
+      "orders_per_payer",
+      "aov",
+      "first_purchase_d14",
+      "repeat_purchase_d30",
+      "store_visit_rate",
+      "offer_checkout_rate",
+      "checkout_success_rate",
+      "refund_order_rate",
+      "top_1pct_payer_share",
+      "sku_revenue_share"
+    ],
+    "acceptance": "Metric reconciliation, correct supported slice and explicit null/immature state; link case and source definition"
+  },
+  {
+    "id": "M06",
+    "title": "Live Operations",
+    "marts": [
+      "mart_liveops_event",
+      "mart_season_performance"
+    ],
+    "cases": [
+      "C04"
+    ],
+    "decision": "Incremental event value",
+    "visuals": "Event cohort; season pass funnel; pre/during/post series",
+    "filters": "season, event, region",
+    "metrics": [
+      "event_participation_rate",
+      "event_completion_rate",
+      "reward_claim_rate",
+      "event_active_days",
+      "pass_purchase_rate",
+      "pass_completion_rate",
+      "pass_gross_bookings",
+      "post_event_active_rate",
+      "event_incremental_receipts",
+      "non_event_receipt_delta"
+    ],
+    "acceptance": "Metric reconciliation, correct supported slice and explicit null/immature state; link case and source definition"
+  },
+  {
+    "id": "M07",
+    "title": "Game Economy",
+    "marts": [
+      "mart_economy_daily"
+    ],
+    "cases": [
+      "C05"
+    ],
+    "decision": "Resource supply and progression",
+    "visuals": "Ledger flow; balance percentiles; source/sink breakdown",
+    "filters": "currency/item, date, tenure",
+    "metrics": [
+      "currency_sources",
+      "currency_sinks",
+      "currency_net_flow",
+      "source_sink_ratio",
+      "currency_balance_total",
+      "currency_balance_p50",
+      "currency_balance_p90",
+      "item_sources",
+      "item_sinks",
+      "resource_shortage_rate"
+    ],
+    "acceptance": "Metric reconciliation, correct supported slice and explicit null/immature state; link case and source definition"
+  },
+  {
+    "id": "M08",
+    "title": "Growth & Acquisition",
+    "marts": [
+      "mart_acquisition_cohort"
+    ],
+    "cases": [
+      "C06"
+    ],
+    "decision": "Channel economics",
+    "visuals": "Channel cohort curves; cost versus LTV; payback table",
+    "filters": "install cohort, channel, campaign, region",
+    "metrics": [
+      "installs",
+      "paid_installs",
+      "marketing_spend",
+      "cpi",
+      "cac",
+      "ltv_d30",
+      "ltv_d90",
+      "roas_d30",
+      "roas_d90",
+      "payback_day"
+    ],
+    "acceptance": "Metric reconciliation, correct supported slice and explicit null/immature state; link case and source definition"
+  },
+  {
+    "id": "M09",
+    "title": "Social & Multiplayer",
+    "marts": [
+      "mart_social_daily"
+    ],
+    "cases": [
+      "C07"
+    ],
+    "decision": "Cooperative engagement",
+    "visuals": "Guild adoption; coop trends; cohort comparisons",
+    "filters": "server cohort, guild status, date",
+    "metrics": [
+      "guild_participation_rate",
+      "guild_join_rate",
+      "coop_participation_rate",
+      "coop_completions",
+      "friend_engagement_rate",
+      "guild_leave_rate"
+    ],
+    "acceptance": "Metric reconciliation, correct supported slice and explicit null/immature state; link case and source definition"
+  },
+  {
+    "id": "M10",
+    "title": "Player Experience",
+    "marts": [
+      "mart_experience_daily"
+    ],
+    "cases": [
+      "C07",
+      "C08"
+    ],
+    "decision": "Reliability and friction",
+    "visuals": "Crash/latency trends; version/device matrix; payment failure funnel",
+    "filters": "platform, device tier, version, date",
+    "metrics": [
+      "crash_free_session_rate",
+      "crash_free_player_rate",
+      "latency_p95",
+      "network_error_rate",
+      "payment_success_rate",
+      "support_ticket_rate",
+      "survey_rating_mean",
+      "survey_response_rate"
+    ],
+    "acceptance": "Metric reconciliation, correct supported slice and explicit null/immature state; link case and source definition"
+  },
+  {
+    "id": "M11",
+    "title": "Forecasting & Planning",
+    "marts": [
+      "mart_forecast_inputs"
+    ],
+    "cases": [
+      "C08",
+      "C06"
+    ],
+    "decision": "Forecast and scenario planning",
+    "visuals": "Actual vs forecast; intervals; backtest comparison; scenario table",
+    "filters": "target, horizon, as-of",
+    "metrics": [
+      "forecast_mae",
+      "forecast_rmse",
+      "forecast_wape",
+      "forecast_bias",
+      "forecast_interval_coverage"
+    ],
+    "acceptance": "Metric reconciliation, correct supported slice and explicit null/immature state; link case and source definition"
+  },
+  {
+    "id": "M12",
+    "title": "Experimentation",
+    "marts": [
+      "mart_experiment_outcomes"
+    ],
+    "cases": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C07"
+    ],
+    "decision": "Valid intervention decisions",
+    "visuals": "Registry; effect and CI plot; assignment checks; guardrail table",
+    "filters": "experiment ID, variant, protocol version",
+    "metrics": [
+      "experiment_itt_effect",
+      "experiment_ci_lower",
+      "experiment_ci_upper",
+      "experiment_srm_p",
+      "experiment_exposure_rate",
+      "experiment_power",
+      "experiment_net_receipts_per_eligible",
+      "experiment_active_days",
+      "experiment_optout_rate"
+    ],
+    "acceptance": "Metric reconciliation, correct supported slice and explicit null/immature state; link case and source definition"
+  }
+]

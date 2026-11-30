@@ -1,0 +1,8 @@
+name: gamelens_pilot
+version: '0.1.0'
+config-version: 2
+profile: gamelens_pilot
+model-paths: [models]
+models:
+  gamelens_pilot:
+    +materialized: table

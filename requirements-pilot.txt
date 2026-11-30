@@ -1,0 +1,2 @@
+# Candidate direct pins, not a complete transitive dependency lock.
+numpy==2.3.5

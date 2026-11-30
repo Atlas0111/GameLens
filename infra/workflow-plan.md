@@ -1,0 +1,2 @@
+# Workflow implementation plan
+Active: ci.yml (static reference checks), release.yml (deliberate fail-closed guard). Planned only: data-pipeline.yml, data-quality.yml, analytics.yml, preview.yml, regression.yml, rollback.yml. See SP15. No fake pass-through jobs or untested production uploads. Resolve action commit SHA and dependency locks before any secrets are exposed; Phase 0 CI uses checkout v4 major tag for bootstrap only. Pin verified immutable SHA before freeze.

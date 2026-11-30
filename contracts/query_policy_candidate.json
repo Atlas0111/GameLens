@@ -1,0 +1,154 @@
+[
+  {
+    "mart": "mart_player_daily",
+    "grain": "player/UTC day including registered inactive days",
+    "slice_policy": "registration_region",
+    "date_policy": "UTC; fixed as_of from release manifest",
+    "allowed_composition": "exact exported slice only; never add precomputed distinct counts, medians, ratios or interval estimates",
+    "status": "candidate; export definitions and physical mart columns pending"
+  },
+  {
+    "mart": "mart_player_lifetime",
+    "grain": "player/as-of date",
+    "slice_policy": "registration_region",
+    "date_policy": "UTC; fixed as_of from release manifest",
+    "allowed_composition": "exact exported slice only; never add precomputed distinct counts, medians, ratios or interval estimates",
+    "status": "candidate; export definitions and physical mart columns pending"
+  },
+  {
+    "mart": "mart_retention_cohort",
+    "grain": "registration date/approved segment/age",
+    "slice_policy": "registration_region",
+    "date_policy": "UTC; fixed as_of from release manifest",
+    "allowed_composition": "exact exported slice only; never add precomputed distinct counts, medians, ratios or interval estimates",
+    "status": "candidate; export definitions and physical mart columns pending"
+  },
+  {
+    "mart": "mart_revenue_daily",
+    "grain": "UTC date/approved commercial dimension",
+    "slice_policy": "domain_native_only",
+    "date_policy": "UTC; fixed as_of from release manifest",
+    "allowed_composition": "exact exported slice only; never add precomputed distinct counts, medians, ratios or interval estimates",
+    "status": "candidate; export definitions and physical mart columns pending"
+  },
+  {
+    "mart": "mart_monetization_sku",
+    "grain": "date/SKU/market/platform",
+    "slice_policy": "domain_native_only",
+    "date_policy": "UTC; fixed as_of from release manifest",
+    "allowed_composition": "exact exported slice only; never add precomputed distinct counts, medians, ratios or interval estimates",
+    "status": "candidate; export definitions and physical mart columns pending"
+  },
+  {
+    "mart": "mart_purchase_funnel",
+    "grain": "eligibility anchor/step/segment",
+    "slice_policy": "registration_region",
+    "date_policy": "UTC; fixed as_of from release manifest",
+    "allowed_composition": "exact exported slice only; never add precomputed distinct counts, medians, ratios or interval estimates",
+    "status": "candidate; export definitions and physical mart columns pending"
+  },
+  {
+    "mart": "mart_ftue_funnel",
+    "grain": "registration cohort/step/segment",
+    "slice_policy": "registration_region",
+    "date_policy": "UTC; fixed as_of from release manifest",
+    "allowed_composition": "exact exported slice only; never add precomputed distinct counts, medians, ratios or interval estimates",
+    "status": "candidate; export definitions and physical mart columns pending"
+  },
+  {
+    "mart": "mart_level_performance",
+    "grain": "date/level/version/segment",
+    "slice_policy": "domain_native_only",
+    "date_policy": "UTC; fixed as_of from release manifest",
+    "allowed_composition": "exact exported slice only; never add precomputed distinct counts, medians, ratios or interval estimates",
+    "status": "candidate; export definitions and physical mart columns pending"
+  },
+  {
+    "mart": "mart_feature_adoption",
+    "grain": "eligibility cohort/feature/age",
+    "slice_policy": "registration_region",
+    "date_policy": "UTC; fixed as_of from release manifest",
+    "allowed_composition": "exact exported slice only; never add precomputed distinct counts, medians, ratios or interval estimates",
+    "status": "candidate; export definitions and physical mart columns pending"
+  },
+  {
+    "mart": "mart_progression_daily",
+    "grain": "player/day",
+    "slice_policy": "registration_region",
+    "date_policy": "UTC; fixed as_of from release manifest",
+    "allowed_composition": "exact exported slice only; never add precomputed distinct counts, medians, ratios or interval estimates",
+    "status": "candidate; export definitions and physical mart columns pending"
+  },
+  {
+    "mart": "mart_economy_daily",
+    "grain": "player/day/currency or item ledger type",
+    "slice_policy": "domain_native_only",
+    "date_policy": "UTC; fixed as_of from release manifest",
+    "allowed_composition": "exact exported slice only; never add precomputed distinct counts, medians, ratios or interval estimates",
+    "status": "candidate; export definitions and physical mart columns pending"
+  },
+  {
+    "mart": "mart_liveops_event",
+    "grain": "player/event instance",
+    "slice_policy": "domain_native_only",
+    "date_policy": "UTC; fixed as_of from release manifest",
+    "allowed_composition": "exact exported slice only; never add precomputed distinct counts, medians, ratios or interval estimates",
+    "status": "candidate; export definitions and physical mart columns pending"
+  },
+  {
+    "mart": "mart_season_performance",
+    "grain": "player/season",
+    "slice_policy": "domain_native_only",
+    "date_policy": "UTC; fixed as_of from release manifest",
+    "allowed_composition": "exact exported slice only; never add precomputed distinct counts, medians, ratios or interval estimates",
+    "status": "candidate; export definitions and physical mart columns pending"
+  },
+  {
+    "mart": "mart_acquisition_cohort",
+    "grain": "install cohort/channel/campaign/market/age",
+    "slice_policy": "domain_native_only",
+    "date_policy": "UTC; fixed as_of from release manifest",
+    "allowed_composition": "exact exported slice only; never add precomputed distinct counts, medians, ratios or interval estimates",
+    "status": "candidate; export definitions and physical mart columns pending"
+  },
+  {
+    "mart": "mart_social_daily",
+    "grain": "player/day",
+    "slice_policy": "registration_region",
+    "date_policy": "UTC; fixed as_of from release manifest",
+    "allowed_composition": "exact exported slice only; never add precomputed distinct counts, medians, ratios or interval estimates",
+    "status": "candidate; export definitions and physical mart columns pending"
+  },
+  {
+    "mart": "mart_experience_daily",
+    "grain": "day/platform/version/device tier",
+    "slice_policy": "domain_native_only",
+    "date_policy": "UTC; fixed as_of from release manifest",
+    "allowed_composition": "exact exported slice only; never add precomputed distinct counts, medians, ratios or interval estimates",
+    "status": "candidate; export definitions and physical mart columns pending"
+  },
+  {
+    "mart": "mart_experiment_outcomes",
+    "grain": "experiment/unit/window",
+    "slice_policy": "all_only",
+    "date_policy": "UTC; fixed as_of from release manifest",
+    "allowed_composition": "exact exported slice only; never add precomputed distinct counts, medians, ratios or interval estimates",
+    "status": "candidate; export definitions and physical mart columns pending"
+  },
+  {
+    "mart": "mart_forecast_inputs",
+    "grain": "UTC date/target series",
+    "slice_policy": "all_only",
+    "date_policy": "UTC; fixed as_of from release manifest",
+    "allowed_composition": "exact exported slice only; never add precomputed distinct counts, medians, ratios or interval estimates",
+    "status": "candidate; export definitions and physical mart columns pending"
+  },
+  {
+    "mart": "mart_executive_kpi",
+    "grain": "date/approved KPI slice",
+    "slice_policy": "all_only",
+    "date_policy": "UTC; fixed as_of from release manifest",
+    "allowed_composition": "exact exported slice only; never add precomputed distinct counts, medians, ratios or interval estimates",
+    "status": "candidate; export definitions and physical mart columns pending"
+  }
+]

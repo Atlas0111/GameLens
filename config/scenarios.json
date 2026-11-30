@@ -1,0 +1,114 @@
+[
+  {
+    "id": "S01",
+    "start": "2024-01-01",
+    "end": "2025-12-31",
+    "event": "launch and evolving acquisition",
+    "mechanism": "acquisition volume and cohort mix"
+  },
+  {
+    "id": "S02",
+    "start": "2024-02-01",
+    "end": "2024-05-31",
+    "event": "tutorial friction",
+    "mechanism": "tutorial completion and frustration"
+  },
+  {
+    "id": "S03",
+    "start": "2024-03-01",
+    "end": "2024-08-31",
+    "event": "early difficulty spike",
+    "mechanism": "level 3–5 win odds"
+  },
+  {
+    "id": "S04",
+    "start": "2024-06-01",
+    "end": "2024-08-31",
+    "event": "starter bundle rollout",
+    "mechanism": "offer visibility and choice"
+  },
+  {
+    "id": "S05",
+    "start": "2024-09-01",
+    "end": "2024-10-31",
+    "event": "cosmetic pricing test",
+    "mechanism": "price-sensitive choice"
+  },
+  {
+    "id": "S06",
+    "start": "2024-11-01",
+    "end": "2024-12-31",
+    "event": "season pass",
+    "mechanism": "pass XP and cosmetics"
+  },
+  {
+    "id": "S07",
+    "start": "2025-01-10",
+    "end": "2025-01-23",
+    "event": "limited event",
+    "mechanism": "event participation and substitute spend"
+  },
+  {
+    "id": "S08",
+    "start": "2025-02-01",
+    "end": "2025-04-30",
+    "event": "reward oversupply",
+    "mechanism": "soft currency source intensity"
+  },
+  {
+    "id": "S09",
+    "start": "2025-05-01",
+    "end": "2025-05-31",
+    "event": "content update",
+    "mechanism": "level availability and feature unlocks"
+  },
+  {
+    "id": "S10",
+    "start": "2025-05-01",
+    "end": "2025-05-21",
+    "event": "client regression",
+    "mechanism": "device-tier crash probability"
+  },
+  {
+    "id": "S11",
+    "start": "2025-06-10",
+    "end": "2025-06-13",
+    "event": "payment service degradation",
+    "mechanism": "payment failure probability"
+  },
+  {
+    "id": "S12",
+    "start": "2025-07-01",
+    "end": "2025-09-30",
+    "event": "marketing mix shift",
+    "mechanism": "channel quality and spend"
+  },
+  {
+    "id": "S13",
+    "start": "2025-08-01",
+    "end": "2025-10-31",
+    "event": "content exhaustion",
+    "mechanism": "progression saturation and engagement"
+  },
+  {
+    "id": "S14",
+    "start": "2025-09-01",
+    "end": "2025-09-30",
+    "event": "recall campaign",
+    "mechanism": "consented dormant player response"
+  },
+  {
+    "id": "S15",
+    "start": "2025-10-01",
+    "end": "2025-11-30",
+    "event": "guild discovery",
+    "mechanism": "social exposure and engagement"
+  },
+  {
+    "id": "S16",
+    "start": "2025-12-01",
+    "end": "2025-12-31",
+    "event": "recovery and stabilization",
+    "mechanism": "restored reliability and release monitoring"
+  }
+]

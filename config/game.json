@@ -1,0 +1,36 @@
+{
+  "universe_id": "aether-v1",
+  "start": "2024-01-01",
+  "end": "2025-12-31",
+  "timezone": "UTC",
+  "currency": "USD",
+  "profiles": {
+    "SMOKE": 300,
+    "DEV": 5000,
+    "STANDARD": 100000,
+    "STRESS": 250000
+  },
+  "master_seed": 202601,
+  "platforms": [
+    "iOS",
+    "Android",
+    "PC"
+  ],
+  "regions": [
+    "NA",
+    "EU",
+    "APAC",
+    "LATAM"
+  ],
+  "servers": 400,
+  "advertising_enabled": false,
+  "trading_enabled": false,
+  "currencies": [
+    "gold",
+    "gems"
+  ],
+  "level_cap": 50,
+  "season_days": 60,
+  "data_status": "synthetic",
+  "design_status": "draft_pending_feasibility"
+}

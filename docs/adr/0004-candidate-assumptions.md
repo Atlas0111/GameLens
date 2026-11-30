@@ -1,0 +1,2 @@
+# ADR-0004 — Proposed implementation assumptions
+Status: pending validation. 2024–25 UTC, USD cents, 400 isolated servers, no trading/ads, five-step tutorial and level 50 cap, Python 3.12, React/TypeScript/Vite, DuckDB/dbt. Rates, prices, baseline parameters, exact dependency versions, cluster counts, resource budgets and physical model columns are design candidates. Pilot and document changes before freeze.

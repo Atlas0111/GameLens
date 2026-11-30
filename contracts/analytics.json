@@ -1,0 +1,56 @@
+[
+  {
+    "id": "A01",
+    "title": "Behavioral Segmentation",
+    "cases": "C02",
+    "marts": "mart_player_daily,mart_player_lifetime",
+    "target": "28-day lookback; standardized activity, progression, purchase features; exclude latent state",
+    "baseline": "RFM rule baseline; clustering optional",
+    "validation": "temporal stability, coverage, profile interpretability"
+  },
+  {
+    "id": "A02",
+    "title": "Survival & Churn Modeling",
+    "cases": "C02",
+    "marts": "mart_player_daily,mart_player_lifetime",
+    "target": "30-day inactivity label with maturity; prediction landmark; exclude future and latent data",
+    "baseline": "tenure/activity rule, logistic regression, optional tree",
+    "validation": "temporal train/validation/test; PR-AUC, Brier, calibration, lift; censor survival separately"
+  },
+  {
+    "id": "A03",
+    "title": "Player LTV Prediction",
+    "cases": "C06",
+    "marts": "mart_player_daily,mart_acquisition_cohort",
+    "target": "first 7-day features predict D90 net receipts including zero spend; only mature labels",
+    "baseline": "cohort mean and two-part regression",
+    "validation": "time split; MAE, bias by channel, interval and rank quality"
+  },
+  {
+    "id": "A04",
+    "title": "DAU & Revenue Forecasting",
+    "cases": "C08",
+    "marts": "mart_forecast_inputs",
+    "target": "7/28-day forecast, known-future calendar; no future outcomes",
+    "baseline": "seasonal naive then ETS/ARIMA candidates",
+    "validation": "rolling origin; MAE, WAPE, bias, empirical coverage"
+  },
+  {
+    "id": "A05",
+    "title": "Anomaly Detection",
+    "cases": "C08",
+    "marts": "mart_executive_kpi,mart_experience_daily",
+    "target": "day-level net receipts, DAU, payment success; robust seasonal residual",
+    "baseline": "weekday median and MAD",
+    "validation": "synthetic incident labels held out; precision/recall, false alarms per month, delay"
+  },
+  {
+    "id": "A06",
+    "title": "Scenario Simulation",
+    "cases": "C05,C06,C08",
+    "marts": "mart_economy_daily,mart_acquisition_cohort,mart_forecast_inputs",
+    "target": "parameter sweeps with paired seeds and budget constraints",
+    "baseline": "status quo scenario",
+    "validation": "sensitivity intervals, ledger invariants, no real-world causal claim"
+  }
+]

@@ -1,0 +1,1844 @@
+[
+  {
+    "name": "dim_date",
+    "grain": "UTC calendar day",
+    "primary_key": [
+      "universe_id",
+      "date_key"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "date_key",
+        "type": "DATE",
+        "nullable": false
+      },
+      {
+        "name": "year",
+        "type": "INTEGER",
+        "nullable": true
+      },
+      {
+        "name": "month",
+        "type": "INTEGER",
+        "nullable": true
+      },
+      {
+        "name": "weekday",
+        "type": "INTEGER",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "dim_player",
+    "grain": "account in universe",
+    "primary_key": [
+      "universe_id",
+      "player_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "player_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "registered_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "registration_region_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "registration_platform_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "server_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "account_type",
+        "type": "VARCHAR",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "dim_player_history",
+    "grain": "account attribute validity interval",
+    "primary_key": [
+      "universe_id",
+      "player_id",
+      "valid_from"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "player_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "valid_from",
+        "type": "TIMESTAMPTZ",
+        "nullable": false
+      },
+      {
+        "name": "valid_to",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "region_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "platform_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "consent",
+        "type": "BOOLEAN",
+        "nullable": true
+      },
+      {
+        "name": "server_id",
+        "type": "VARCHAR",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "dim_identity",
+    "grain": "device/account mapping validity interval",
+    "primary_key": [
+      "universe_id",
+      "identity_id",
+      "valid_from"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "identity_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "valid_from",
+        "type": "TIMESTAMPTZ",
+        "nullable": false
+      },
+      {
+        "name": "valid_to",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "player_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "platform_id",
+        "type": "VARCHAR",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "dim_platform",
+    "grain": "platform and device tier",
+    "primary_key": [
+      "universe_id",
+      "platform_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "platform_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "platform_name",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "device_tier",
+        "type": "VARCHAR",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "dim_region",
+    "grain": "market",
+    "primary_key": [
+      "universe_id",
+      "region_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "region_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "region_name",
+        "type": "VARCHAR",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "dim_channel",
+    "grain": "acquisition source",
+    "primary_key": [
+      "universe_id",
+      "channel_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "channel_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "channel_name",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "paid",
+        "type": "BOOLEAN",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "dim_campaign",
+    "grain": "marketing campaign",
+    "primary_key": [
+      "universe_id",
+      "campaign_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "campaign_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "channel_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "valid_from",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "valid_to",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "dim_game_version",
+    "grain": "version/platform rollout",
+    "primary_key": [
+      "universe_id",
+      "version_id",
+      "platform_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "version_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "platform_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "released_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "retired_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "dim_level",
+    "grain": "level/version",
+    "primary_key": [
+      "universe_id",
+      "level_id",
+      "version_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "level_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "version_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "difficulty",
+        "type": "DOUBLE",
+        "nullable": true
+      },
+      {
+        "name": "available_from",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "dim_feature",
+    "grain": "feature/version",
+    "primary_key": [
+      "universe_id",
+      "feature_id",
+      "version_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "feature_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "version_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "min_level",
+        "type": "INTEGER",
+        "nullable": true
+      },
+      {
+        "name": "available_from",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "dim_item",
+    "grain": "item type",
+    "primary_key": [
+      "universe_id",
+      "item_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "item_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "item_type",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "item_name",
+        "type": "VARCHAR",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "dim_currency",
+    "grain": "currency type",
+    "primary_key": [
+      "universe_id",
+      "currency_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "currency_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "currency_name",
+        "type": "VARCHAR",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "dim_sku",
+    "grain": "SKU/market/platform price validity",
+    "primary_key": [
+      "universe_id",
+      "sku_id",
+      "region_id",
+      "platform_id",
+      "valid_from"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "sku_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "region_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "platform_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "valid_from",
+        "type": "TIMESTAMPTZ",
+        "nullable": false
+      },
+      {
+        "name": "valid_to",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "price_minor",
+        "type": "BIGINT",
+        "nullable": true
+      },
+      {
+        "name": "sku_type",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "currency_code",
+        "type": "VARCHAR",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "dim_offer",
+    "grain": "offer validity interval",
+    "primary_key": [
+      "universe_id",
+      "offer_id",
+      "valid_from"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "offer_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "valid_from",
+        "type": "TIMESTAMPTZ",
+        "nullable": false
+      },
+      {
+        "name": "valid_to",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "sku_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "eligibility_rule_id",
+        "type": "VARCHAR",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "dim_liveops_event",
+    "grain": "event instance",
+    "primary_key": [
+      "universe_id",
+      "liveops_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "liveops_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "starts_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "ends_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "eligibility_rule_id",
+        "type": "VARCHAR",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "dim_season",
+    "grain": "season instance",
+    "primary_key": [
+      "universe_id",
+      "season_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "season_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "starts_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "ends_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "tier_count",
+        "type": "INTEGER",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "dim_experiment",
+    "grain": "experiment protocol version",
+    "primary_key": [
+      "universe_id",
+      "experiment_id",
+      "protocol_version"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "experiment_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "protocol_version",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "randomization_unit",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "starts_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "ends_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "dim_guild",
+    "grain": "guild",
+    "primary_key": [
+      "universe_id",
+      "guild_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "guild_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "server_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "fact_player_event",
+    "grain": "accepted canonical event",
+    "primary_key": [
+      "universe_id",
+      "event_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "event_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "event_name",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "schema_version",
+        "type": "INTEGER",
+        "nullable": true
+      },
+      {
+        "name": "scenario_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "player_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "session_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "event_timestamp",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "ingested_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "platform",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "game_version",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "region",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "properties",
+        "type": "JSON",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "fact_session",
+    "grain": "session",
+    "primary_key": [
+      "universe_id",
+      "session_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "session_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "player_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "started_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "ended_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "active_seconds",
+        "type": "BIGINT",
+        "nullable": true
+      },
+      {
+        "name": "qualified_activity",
+        "type": "BOOLEAN",
+        "nullable": true
+      },
+      {
+        "name": "platform_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "version_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "device_tier",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "crashed",
+        "type": "BOOLEAN",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "fact_install",
+    "grain": "installation",
+    "primary_key": [
+      "universe_id",
+      "install_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "install_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "identity_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "player_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "installed_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "channel_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "campaign_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "region_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "attribution_type",
+        "type": "VARCHAR",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "fact_level_attempt",
+    "grain": "level attempt",
+    "primary_key": [
+      "universe_id",
+      "attempt_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "attempt_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "player_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "session_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "level_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "version_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "started_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "ended_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "outcome",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "duration_seconds",
+        "type": "BIGINT",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "fact_tutorial_step",
+    "grain": "tutorial step attempt",
+    "primary_key": [
+      "universe_id",
+      "step_attempt_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "step_attempt_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "player_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "step_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "started_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "ended_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "outcome",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "tutorial_version",
+        "type": "VARCHAR",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "fact_progression",
+    "grain": "state transition",
+    "primary_key": [
+      "universe_id",
+      "progression_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "progression_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "player_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "occurred_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "progression_type",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "xp_delta",
+        "type": "BIGINT",
+        "nullable": true
+      },
+      {
+        "name": "old_level",
+        "type": "INTEGER",
+        "nullable": true
+      },
+      {
+        "name": "new_level",
+        "type": "INTEGER",
+        "nullable": true
+      },
+      {
+        "name": "item_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "upgrade_level",
+        "type": "INTEGER",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "fact_currency_transaction",
+    "grain": "currency ledger line",
+    "primary_key": [
+      "universe_id",
+      "currency_txn_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "currency_txn_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "player_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "occurred_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "currency_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "signed_amount",
+        "type": "BIGINT",
+        "nullable": true
+      },
+      {
+        "name": "reason",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "reference_id",
+        "type": "VARCHAR",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "fact_inventory_transaction",
+    "grain": "inventory ledger line",
+    "primary_key": [
+      "universe_id",
+      "inventory_txn_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "inventory_txn_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "player_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "occurred_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "item_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "signed_quantity",
+        "type": "BIGINT",
+        "nullable": true
+      },
+      {
+        "name": "reason",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "reference_id",
+        "type": "VARCHAR",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "fact_purchase",
+    "grain": "order",
+    "primary_key": [
+      "universe_id",
+      "order_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "order_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "player_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "settled_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "sku_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "gross_minor",
+        "type": "BIGINT",
+        "nullable": true
+      },
+      {
+        "name": "tax_minor",
+        "type": "BIGINT",
+        "nullable": true
+      },
+      {
+        "name": "fee_minor",
+        "type": "BIGINT",
+        "nullable": true
+      },
+      {
+        "name": "currency_code",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "region_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "platform_id",
+        "type": "VARCHAR",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "fact_payment_event",
+    "grain": "payment state or adjustment",
+    "primary_key": [
+      "universe_id",
+      "payment_event_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "payment_event_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "order_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "player_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "occurred_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "event_type",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "payment_attempt_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "refund_minor",
+        "type": "BIGINT",
+        "nullable": true
+      },
+      {
+        "name": "tax_reversal_minor",
+        "type": "BIGINT",
+        "nullable": true
+      },
+      {
+        "name": "fee_reversal_minor",
+        "type": "BIGINT",
+        "nullable": true
+      },
+      {
+        "name": "fee_adjustment_minor",
+        "type": "BIGINT",
+        "nullable": true
+      },
+      {
+        "name": "currency_code",
+        "type": "VARCHAR",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "fact_ad_impression",
+    "grain": "ad impression",
+    "primary_key": [
+      "universe_id",
+      "impression_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "impression_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "player_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "occurred_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "ad_placement",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "revenue_minor",
+        "type": "BIGINT",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "fact_offer_exposure",
+    "grain": "offer exposure",
+    "primary_key": [
+      "universe_id",
+      "exposure_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "exposure_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "player_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "occurred_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "offer_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "sku_id",
+        "type": "VARCHAR",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "fact_liveops_participation",
+    "grain": "player/event",
+    "primary_key": [
+      "universe_id",
+      "player_id",
+      "liveops_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "player_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "liveops_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "eligible_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "joined_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "completed_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "eligible_reward_count",
+        "type": "INTEGER",
+        "nullable": true
+      },
+      {
+        "name": "claimed_reward_count",
+        "type": "INTEGER",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "fact_battle_pass_progress",
+    "grain": "pass transition",
+    "primary_key": [
+      "universe_id",
+      "pass_txn_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "pass_txn_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "player_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "season_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "occurred_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "xp_delta",
+        "type": "BIGINT",
+        "nullable": true
+      },
+      {
+        "name": "tier_after",
+        "type": "INTEGER",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "fact_social_interaction",
+    "grain": "social interaction",
+    "primary_key": [
+      "universe_id",
+      "interaction_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "interaction_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "player_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "occurred_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "interaction_type",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "other_player_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "party_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "guild_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "mission_id",
+        "type": "VARCHAR",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "fact_guild_membership",
+    "grain": "member validity interval",
+    "primary_key": [
+      "universe_id",
+      "player_id",
+      "guild_id",
+      "valid_from"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "player_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "guild_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "valid_from",
+        "type": "TIMESTAMPTZ",
+        "nullable": false
+      },
+      {
+        "name": "valid_to",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "fact_technical_event",
+    "grain": "technical event",
+    "primary_key": [
+      "universe_id",
+      "event_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "event_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "player_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "session_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "occurred_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "event_type",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "error_code",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "latency_ms",
+        "type": "DOUBLE",
+        "nullable": true
+      },
+      {
+        "name": "device_tier",
+        "type": "VARCHAR",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "fact_marketing_spend",
+    "grain": "day/channel/campaign/market",
+    "primary_key": [
+      "universe_id",
+      "date_key",
+      "channel_id",
+      "campaign_id",
+      "region_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "date_key",
+        "type": "DATE",
+        "nullable": false
+      },
+      {
+        "name": "channel_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "campaign_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "region_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "spend_minor",
+        "type": "BIGINT",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "fact_experiment_assignment",
+    "grain": "experiment/randomization unit",
+    "primary_key": [
+      "universe_id",
+      "experiment_id",
+      "unit_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "experiment_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "unit_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "unit_type",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "protocol_version",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "variant",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "assigned_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "stratum_id",
+        "type": "VARCHAR",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "fact_experiment_exposure",
+    "grain": "experiment exposure",
+    "primary_key": [
+      "universe_id",
+      "exposure_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "exposure_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "experiment_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "unit_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "player_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "occurred_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "variant",
+        "type": "VARCHAR",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  },
+  {
+    "name": "fact_player_feedback",
+    "grain": "feedback record",
+    "primary_key": [
+      "universe_id",
+      "feedback_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "feedback_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "player_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "occurred_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "feedback_type",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "rating",
+        "type": "INTEGER",
+        "nullable": true
+      },
+      {
+        "name": "category",
+        "type": "VARCHAR",
+        "nullable": true
+      }
+    ],
+    "status": "candidate; non-key nullability, FK and source transformations require review"
+  }
+]

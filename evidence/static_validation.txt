@@ -1,0 +1,3 @@
+PASS static design: 12 domains, 8 cases, 12 experiments, 6 analytics, 40 core, 19 marts, 60 events, 119 metrics, 119 trace rows, 15 specs
+LIMITATION: static structure only; semantic coverage, SQL, simulator, power, runtime, UI, cloud release and freeze are not verified.
+PASS Phase 0B static candidate coverage: 40 physical core drafts, 19 mart policies, 119 metric statuses, 13 metric fixture mappings; no production SQL verified.

@@ -1,0 +1,835 @@
+[
+  {
+    "metric_id": "dau",
+    "mart": "mart_player_daily",
+    "status": "bounded_fixture_verified_sqlite",
+    "fixture_id": "day_activity",
+    "production_sql": null
+  },
+  {
+    "metric_id": "wau",
+    "mart": "mart_player_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "mau",
+    "mart": "mart_player_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "new_players",
+    "mart": "mart_player_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "returning_players",
+    "mart": "mart_player_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "stickiness",
+    "mart": "mart_player_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "gross_bookings",
+    "mart": "mart_revenue_daily",
+    "status": "bounded_fixture_verified_sqlite",
+    "fixture_id": "day_revenue",
+    "production_sql": null
+  },
+  {
+    "metric_id": "net_receipts",
+    "mart": "mart_revenue_daily",
+    "status": "bounded_fixture_verified_sqlite",
+    "fixture_id": "revenue_reconciliation",
+    "production_sql": null
+  },
+  {
+    "metric_id": "arpdau",
+    "mart": "mart_executive_kpi",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "sessions",
+    "mart": "mart_player_daily",
+    "status": "bounded_fixture_verified_sqlite",
+    "fixture_id": "day_activity",
+    "production_sql": null
+  },
+  {
+    "metric_id": "sessions_per_dau",
+    "mart": "mart_player_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "playtime_minutes",
+    "mart": "mart_player_daily",
+    "status": "bounded_fixture_verified_sqlite",
+    "fixture_id": "day_activity",
+    "production_sql": null
+  },
+  {
+    "metric_id": "minutes_per_active",
+    "mart": "mart_player_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "active_days_per_player",
+    "mart": "mart_player_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "d1_retention",
+    "mart": "mart_retention_cohort",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "d3_retention",
+    "mart": "mart_retention_cohort",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "d7_retention",
+    "mart": "mart_retention_cohort",
+    "status": "bounded_fixture_verified_sqlite",
+    "fixture_id": "d7_maturity",
+    "production_sql": null
+  },
+  {
+    "metric_id": "d14_retention",
+    "mart": "mart_retention_cohort",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "d30_retention",
+    "mart": "mart_retention_cohort",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "rolling_d7_to_d30",
+    "mart": "mart_retention_cohort",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "activation_rate",
+    "mart": "mart_player_lifetime",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "dormancy_rate",
+    "mart": "mart_player_lifetime",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "churn_proxy_rate",
+    "mart": "mart_player_lifetime",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "reactivation_rate",
+    "mart": "mart_player_lifetime",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "median_time_to_churn",
+    "mart": "mart_player_lifetime",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "tutorial_start_rate",
+    "mart": "mart_ftue_funnel",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "tutorial_completion_rate",
+    "mart": "mart_ftue_funnel",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "tutorial_step_conversion",
+    "mart": "mart_ftue_funnel",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "tutorial_skip_rate",
+    "mart": "mart_ftue_funnel",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "time_to_value_p50",
+    "mart": "mart_ftue_funnel",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "time_to_value_24h",
+    "mart": "mart_ftue_funnel",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "feature_eligibles",
+    "mart": "mart_feature_adoption",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "feature_adoption_d7",
+    "mart": "mart_feature_adoption",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "feature_repeat_rate",
+    "mart": "mart_feature_adoption",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "level_attempts",
+    "mart": "mart_level_performance",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "level_win_rate",
+    "mart": "mart_level_performance",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "level_fail_rate",
+    "mart": "mart_level_performance",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "level_abandon_rate",
+    "mart": "mart_level_performance",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "retry_rate",
+    "mart": "mart_level_performance",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "level_duration_p50",
+    "mart": "mart_level_performance",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "attempts_to_first_win",
+    "mart": "mart_level_performance",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "progression_milestone_d14",
+    "mart": "mart_progression_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "xp_per_active_day",
+    "mart": "mart_progression_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "content_exhaustion_rate",
+    "mart": "mart_progression_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "refunds",
+    "mart": "mart_revenue_daily",
+    "status": "bounded_fixture_verified_sqlite",
+    "fixture_id": "refund_only_day",
+    "production_sql": null
+  },
+  {
+    "metric_id": "tax_net",
+    "mart": "mart_revenue_daily",
+    "status": "bounded_fixture_verified_sqlite",
+    "fixture_id": "refund_only_day",
+    "production_sql": null
+  },
+  {
+    "metric_id": "platform_fees_net",
+    "mart": "mart_revenue_daily",
+    "status": "bounded_fixture_verified_sqlite",
+    "fixture_id": "refund_only_day",
+    "production_sql": null
+  },
+  {
+    "metric_id": "paying_players",
+    "mart": "mart_monetization_sku",
+    "status": "bounded_fixture_verified_sqlite",
+    "fixture_id": "payer_metrics",
+    "production_sql": null
+  },
+  {
+    "metric_id": "payer_rate",
+    "mart": "mart_player_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "arppu",
+    "mart": "mart_monetization_sku",
+    "status": "bounded_fixture_verified_sqlite",
+    "fixture_id": "payer_metrics",
+    "production_sql": null
+  },
+  {
+    "metric_id": "orders",
+    "mart": "mart_monetization_sku",
+    "status": "bounded_fixture_verified_sqlite",
+    "fixture_id": "payer_metrics",
+    "production_sql": null
+  },
+  {
+    "metric_id": "orders_per_payer",
+    "mart": "mart_monetization_sku",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "aov",
+    "mart": "mart_monetization_sku",
+    "status": "bounded_fixture_verified_sqlite",
+    "fixture_id": "payer_metrics",
+    "production_sql": null
+  },
+  {
+    "metric_id": "first_purchase_d14",
+    "mart": "mart_purchase_funnel",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "repeat_purchase_d30",
+    "mart": "mart_purchase_funnel",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "store_visit_rate",
+    "mart": "mart_purchase_funnel",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "offer_checkout_rate",
+    "mart": "mart_purchase_funnel",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "checkout_success_rate",
+    "mart": "mart_purchase_funnel",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "refund_order_rate",
+    "mart": "mart_monetization_sku",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "top_1pct_payer_share",
+    "mart": "mart_monetization_sku",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "sku_revenue_share",
+    "mart": "mart_monetization_sku",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "event_participation_rate",
+    "mart": "mart_liveops_event",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "event_completion_rate",
+    "mart": "mart_liveops_event",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "reward_claim_rate",
+    "mart": "mart_liveops_event",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "event_active_days",
+    "mart": "mart_liveops_event",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "pass_purchase_rate",
+    "mart": "mart_season_performance",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "pass_completion_rate",
+    "mart": "mart_season_performance",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "pass_gross_bookings",
+    "mart": "mart_season_performance",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "post_event_active_rate",
+    "mart": "mart_liveops_event",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "event_incremental_receipts",
+    "mart": "mart_experiment_outcomes",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "non_event_receipt_delta",
+    "mart": "mart_experiment_outcomes",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "currency_sources",
+    "mart": "mart_economy_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "currency_sinks",
+    "mart": "mart_economy_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "currency_net_flow",
+    "mart": "mart_economy_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "source_sink_ratio",
+    "mart": "mart_economy_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "currency_balance_total",
+    "mart": "mart_economy_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "currency_balance_p50",
+    "mart": "mart_economy_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "currency_balance_p90",
+    "mart": "mart_economy_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "item_sources",
+    "mart": "mart_economy_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "item_sinks",
+    "mart": "mart_economy_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "resource_shortage_rate",
+    "mart": "mart_economy_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "installs",
+    "mart": "mart_acquisition_cohort",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "paid_installs",
+    "mart": "mart_acquisition_cohort",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "marketing_spend",
+    "mart": "mart_acquisition_cohort",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "cpi",
+    "mart": "mart_acquisition_cohort",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "cac",
+    "mart": "mart_acquisition_cohort",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "ltv_d30",
+    "mart": "mart_acquisition_cohort",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "ltv_d90",
+    "mart": "mart_acquisition_cohort",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "roas_d30",
+    "mart": "mart_acquisition_cohort",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "roas_d90",
+    "mart": "mart_acquisition_cohort",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "payback_day",
+    "mart": "mart_acquisition_cohort",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "guild_participation_rate",
+    "mart": "mart_social_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "guild_join_rate",
+    "mart": "mart_social_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "coop_participation_rate",
+    "mart": "mart_social_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "coop_completions",
+    "mart": "mart_social_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "friend_engagement_rate",
+    "mart": "mart_social_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "guild_leave_rate",
+    "mart": "mart_social_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "crash_free_session_rate",
+    "mart": "mart_experience_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "crash_free_player_rate",
+    "mart": "mart_experience_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "latency_p95",
+    "mart": "mart_experience_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "network_error_rate",
+    "mart": "mart_experience_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "payment_success_rate",
+    "mart": "mart_experience_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "support_ticket_rate",
+    "mart": "mart_experience_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "survey_rating_mean",
+    "mart": "mart_experience_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "survey_response_rate",
+    "mart": "mart_experience_daily",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "forecast_mae",
+    "mart": "mart_forecast_inputs",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "forecast_rmse",
+    "mart": "mart_forecast_inputs",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "forecast_wape",
+    "mart": "mart_forecast_inputs",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "forecast_bias",
+    "mart": "mart_forecast_inputs",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "forecast_interval_coverage",
+    "mart": "mart_forecast_inputs",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "experiment_itt_effect",
+    "mart": "mart_experiment_outcomes",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "experiment_ci_lower",
+    "mart": "mart_experiment_outcomes",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "experiment_ci_upper",
+    "mart": "mart_experiment_outcomes",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "experiment_srm_p",
+    "mart": "mart_experiment_outcomes",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "experiment_exposure_rate",
+    "mart": "mart_experiment_outcomes",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "experiment_power",
+    "mart": "mart_experiment_outcomes",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "experiment_net_receipts_per_eligible",
+    "mart": "mart_experiment_outcomes",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "experiment_active_days",
+    "mart": "mart_experiment_outcomes",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  },
+  {
+    "metric_id": "experiment_optout_rate",
+    "mart": "mart_experiment_outcomes",
+    "status": "definition_only_pending_sql",
+    "fixture_id": null,
+    "production_sql": null
+  }
+]

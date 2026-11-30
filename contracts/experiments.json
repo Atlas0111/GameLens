@@ -1,0 +1,564 @@
+[
+  {
+    "id": "E01",
+    "title": "Simplified tutorial",
+    "cases": [
+      "C02",
+      "C03"
+    ],
+    "eligibility": "new accounts before tutorial",
+    "unit": "player",
+    "control": "current tutorial",
+    "treatment": "remove redundant tutorial step",
+    "primary_metric": "d7_retention",
+    "outcome_type": "binary",
+    "baseline_or_sd": 0.24,
+    "mde": 0.03,
+    "followup_days": 7,
+    "guardrails": [
+      {
+        "metric_id": "tutorial_completion_rate",
+        "max_adverse_change": -0.02
+      },
+      {
+        "metric_id": "crash_free_player_rate",
+        "max_adverse_change": -0.005
+      }
+    ],
+    "layer": "independent FTUE layer",
+    "alpha": 0.05,
+    "power": 0.8,
+    "allocation": [
+      0.5,
+      0.5
+    ],
+    "iid_n_per_arm": 3313,
+    "planning_inputs_are_assumptions": true,
+    "status": "preregistered_draft",
+    "window": "assignment time through followup_days; day outcomes defined relative to assignment, not registration",
+    "estimator": "ITT risk difference",
+    "decision_rule": "Ship only if 95% CI lower bound > 0, point estimate meets MDE and all adverse guardrail bounds pass; invalid or underpowered = inconclusive; negative harm = rollback; otherwise iterate or hold.",
+    "srm_threshold": 0.001,
+    "peeking": "fixed horizon, no unplanned interim efficacy decisions; stop for safety with documented rule",
+    "guardrail_inference": "one-sided simultaneous Holm-adjusted bounds; if bound inconclusive, hold",
+    "assignment": "stable salted hash of experiment and unit; stratify by region/device or server size; freeze eligible set before assignment",
+    "enrollment_start": "2024-02-01",
+    "enrollment_end": "2024-03-15"
+  },
+  {
+    "id": "E02",
+    "title": "Early level difficulty",
+    "cases": [
+      "C03"
+    ],
+    "eligibility": "new accounts reaching level 3 before assignment",
+    "unit": "player",
+    "control": "baseline level difficulty",
+    "treatment": "reduce level 3–5 difficulty",
+    "primary_metric": "d7_retention",
+    "outcome_type": "binary",
+    "baseline_or_sd": 0.3,
+    "mde": 0.035,
+    "followup_days": 7,
+    "guardrails": [
+      {
+        "metric_id": "content_exhaustion_rate",
+        "max_adverse_change": 0.03
+      },
+      {
+        "metric_id": "level_win_rate",
+        "max_adverse_change": 0.15
+      }
+    ],
+    "layer": "FTUE layer mutually exclusive E01",
+    "alpha": 0.05,
+    "power": 0.8,
+    "allocation": [
+      0.5,
+      0.5
+    ],
+    "iid_n_per_arm": 2776,
+    "planning_inputs_are_assumptions": true,
+    "status": "preregistered_draft",
+    "window": "assignment time through followup_days; day outcomes defined relative to assignment, not registration",
+    "estimator": "ITT risk difference",
+    "decision_rule": "Ship only if 95% CI lower bound > 0, point estimate meets MDE and all adverse guardrail bounds pass; invalid or underpowered = inconclusive; negative harm = rollback; otherwise iterate or hold.",
+    "srm_threshold": 0.001,
+    "peeking": "fixed horizon, no unplanned interim efficacy decisions; stop for safety with documented rule",
+    "guardrail_inference": "one-sided simultaneous Holm-adjusted bounds; if bound inconclusive, hold",
+    "assignment": "stable salted hash of experiment and unit; stratify by region/device or server size; freeze eligible set before assignment",
+    "enrollment_start": "2024-04-01",
+    "enrollment_end": "2024-05-15"
+  },
+  {
+    "id": "E03",
+    "title": "First purchase bundle",
+    "cases": [
+      "C01"
+    ],
+    "eligibility": "active never-payers before offer",
+    "unit": "player",
+    "control": "existing store catalog",
+    "treatment": "optional transparent starter bundle",
+    "primary_metric": "experiment_net_receipts_per_eligible",
+    "outcome_type": "mean",
+    "baseline_or_sd": 5.0,
+    "mde": 0.4,
+    "followup_days": 14,
+    "guardrails": [
+      {
+        "metric_id": "d7_retention",
+        "max_adverse_change": -0.02
+      },
+      {
+        "metric_id": "refund_order_rate",
+        "max_adverse_change": 0.01
+      }
+    ],
+    "layer": "commerce layer",
+    "alpha": 0.05,
+    "power": 0.8,
+    "allocation": [
+      0.5,
+      0.5
+    ],
+    "iid_n_per_arm": 2453,
+    "planning_inputs_are_assumptions": true,
+    "status": "preregistered_draft",
+    "window": "assignment time through followup_days; day outcomes defined relative to assignment, not registration",
+    "estimator": "ITT mean difference with Welch/cluster-free unit bootstrap",
+    "decision_rule": "Ship only if 95% CI lower bound > 0, point estimate meets MDE and all adverse guardrail bounds pass; invalid or underpowered = inconclusive; negative harm = rollback; otherwise iterate or hold.",
+    "srm_threshold": 0.001,
+    "peeking": "fixed horizon, no unplanned interim efficacy decisions; stop for safety with documented rule",
+    "guardrail_inference": "one-sided simultaneous Holm-adjusted bounds; if bound inconclusive, hold",
+    "assignment": "stable salted hash of experiment and unit; stratify by region/device or server size; freeze eligible set before assignment",
+    "enrollment_start": "2024-06-01",
+    "enrollment_end": "2024-07-15"
+  },
+  {
+    "id": "E04",
+    "title": "Store SKU pricing",
+    "cases": [
+      "C01"
+    ],
+    "eligibility": "eligible store users before exposure",
+    "unit": "player",
+    "control": "standard cosmetic price",
+    "treatment": "lower fixed cosmetic price",
+    "primary_metric": "experiment_net_receipts_per_eligible",
+    "outcome_type": "mean",
+    "baseline_or_sd": 10.0,
+    "mde": 0.65,
+    "followup_days": 30,
+    "guardrails": [
+      {
+        "metric_id": "d7_retention",
+        "max_adverse_change": -0.02
+      },
+      {
+        "metric_id": "refund_order_rate",
+        "max_adverse_change": 0.01
+      }
+    ],
+    "layer": "commerce layer mutually exclusive E03/E05",
+    "alpha": 0.05,
+    "power": 0.8,
+    "allocation": [
+      0.5,
+      0.5
+    ],
+    "iid_n_per_arm": 3716,
+    "planning_inputs_are_assumptions": true,
+    "status": "preregistered_draft",
+    "window": "assignment time through followup_days; day outcomes defined relative to assignment, not registration",
+    "estimator": "ITT mean difference with Welch/cluster-free unit bootstrap",
+    "decision_rule": "Ship only if 95% CI lower bound > 0, point estimate meets MDE and all adverse guardrail bounds pass; invalid or underpowered = inconclusive; negative harm = rollback; otherwise iterate or hold.",
+    "srm_threshold": 0.001,
+    "peeking": "fixed horizon, no unplanned interim efficacy decisions; stop for safety with documented rule",
+    "guardrail_inference": "one-sided simultaneous Holm-adjusted bounds; if bound inconclusive, hold",
+    "assignment": "stable salted hash of experiment and unit; stratify by region/device or server size; freeze eligible set before assignment",
+    "enrollment_start": "2024-09-01",
+    "enrollment_end": "2024-09-30"
+  },
+  {
+    "id": "E05",
+    "title": "Store navigation",
+    "cases": [
+      "C01"
+    ],
+    "eligibility": "eligible active users before store entry",
+    "unit": "player",
+    "control": "current navigation",
+    "treatment": "simplified catalog categories",
+    "primary_metric": "first_purchase_d14",
+    "outcome_type": "binary",
+    "baseline_or_sd": 0.05,
+    "mde": 0.012,
+    "followup_days": 14,
+    "guardrails": [
+      {
+        "metric_id": "checkout_success_rate",
+        "max_adverse_change": -0.01
+      },
+      {
+        "metric_id": "d7_retention",
+        "max_adverse_change": -0.02
+      }
+    ],
+    "layer": "commerce layer, never-payers only",
+    "alpha": 0.05,
+    "power": 0.8,
+    "allocation": [
+      0.5,
+      0.5
+    ],
+    "iid_n_per_arm": 5762,
+    "planning_inputs_are_assumptions": true,
+    "status": "preregistered_draft",
+    "window": "assignment time through followup_days; day outcomes defined relative to assignment, not registration",
+    "estimator": "ITT risk difference",
+    "decision_rule": "Ship only if 95% CI lower bound > 0, point estimate meets MDE and all adverse guardrail bounds pass; invalid or underpowered = inconclusive; negative harm = rollback; otherwise iterate or hold.",
+    "srm_threshold": 0.001,
+    "peeking": "fixed horizon, no unplanned interim efficacy decisions; stop for safety with documented rule",
+    "guardrail_inference": "one-sided simultaneous Holm-adjusted bounds; if bound inconclusive, hold",
+    "assignment": "stable salted hash of experiment and unit; stratify by region/device or server size; freeze eligible set before assignment",
+    "enrollment_start": "2024-10-15",
+    "enrollment_end": "2024-11-15"
+  },
+  {
+    "id": "E06",
+    "title": "Battle pass reward design",
+    "cases": [
+      "C04"
+    ],
+    "eligibility": "season-eligible active accounts",
+    "unit": "player",
+    "control": "standard reward ladder",
+    "treatment": "cosmetic reward ladder revision",
+    "primary_metric": "experiment_net_receipts_per_eligible",
+    "outcome_type": "mean",
+    "baseline_or_sd": 12.0,
+    "mde": 0.8,
+    "followup_days": 30,
+    "guardrails": [
+      {
+        "metric_id": "source_sink_ratio",
+        "max_adverse_change": 0.15
+      },
+      {
+        "metric_id": "d7_retention",
+        "max_adverse_change": -0.02
+      }
+    ],
+    "layer": "season layer; no shared reward spillover",
+    "alpha": 0.05,
+    "power": 0.8,
+    "allocation": [
+      0.5,
+      0.5
+    ],
+    "iid_n_per_arm": 3532,
+    "planning_inputs_are_assumptions": true,
+    "status": "preregistered_draft",
+    "window": "assignment time through followup_days; day outcomes defined relative to assignment, not registration",
+    "estimator": "ITT mean difference with Welch/cluster-free unit bootstrap",
+    "decision_rule": "Ship only if 95% CI lower bound > 0, point estimate meets MDE and all adverse guardrail bounds pass; invalid or underpowered = inconclusive; negative harm = rollback; otherwise iterate or hold.",
+    "srm_threshold": 0.001,
+    "peeking": "fixed horizon, no unplanned interim efficacy decisions; stop for safety with documented rule",
+    "guardrail_inference": "one-sided simultaneous Holm-adjusted bounds; if bound inconclusive, hold",
+    "assignment": "stable salted hash of experiment and unit; stratify by region/device or server size; freeze eligible set before assignment",
+    "enrollment_start": "2024-11-01",
+    "enrollment_end": "2024-11-30"
+  },
+  {
+    "id": "E07",
+    "title": "Event incrementality",
+    "cases": [
+      "C04"
+    ],
+    "eligibility": "pre-event eligible server populations",
+    "unit": "server",
+    "control": "no optional event",
+    "treatment": "optional event available",
+    "primary_metric": "experiment_net_receipts_per_eligible",
+    "outcome_type": "cluster_mean",
+    "baseline_or_sd": 10.0,
+    "mde": 0.75,
+    "followup_days": 28,
+    "guardrails": [
+      {
+        "metric_id": "experiment_active_days",
+        "max_adverse_change": -0.3
+      },
+      {
+        "metric_id": "non_event_receipt_delta",
+        "max_adverse_change": -0.5
+      }
+    ],
+    "layer": "world layer; event 14d + post 14d",
+    "alpha": 0.05,
+    "power": 0.8,
+    "allocation": [
+      0.5,
+      0.5
+    ],
+    "iid_n_per_arm": 2791,
+    "planning_inputs_are_assumptions": true,
+    "cluster_plan": {
+      "mean_eligible_per_server": 100,
+      "icc_assumption": 0.02,
+      "design_effect": 2.98,
+      "minimum_servers_per_arm": 84,
+      "method": "cluster randomization, server-level weighted ITT; randomization inference and cluster-robust CI; revise power with actual eligible sizes and ICC"
+    },
+    "status": "preregistered_draft",
+    "window": "assignment time through followup_days; day outcomes defined relative to assignment, not registration",
+    "estimator": "ITT mean difference with cluster-level inference",
+    "decision_rule": "Ship only if 95% CI lower bound > 0, point estimate meets MDE and all adverse guardrail bounds pass; invalid or underpowered = inconclusive; negative harm = rollback; otherwise iterate or hold.",
+    "srm_threshold": 0.001,
+    "peeking": "fixed horizon, no unplanned interim efficacy decisions; stop for safety with documented rule",
+    "guardrail_inference": "one-sided simultaneous Holm-adjusted bounds; if bound inconclusive, hold",
+    "assignment": "stable salted hash of experiment and unit; stratify by region/device or server size; freeze eligible set before assignment",
+    "enrollment_start": "2025-01-10",
+    "enrollment_end": "2025-01-10"
+  },
+  {
+    "id": "E08",
+    "title": "Currency reward tuning",
+    "cases": [
+      "C05"
+    ],
+    "eligibility": "eligible players below level 10",
+    "unit": "player",
+    "control": "baseline quest reward",
+    "treatment": "increase soft currency quest reward by 10%",
+    "primary_metric": "progression_milestone_d14",
+    "outcome_type": "binary",
+    "baseline_or_sd": 0.35,
+    "mde": 0.04,
+    "followup_days": 14,
+    "guardrails": [
+      {
+        "metric_id": "currency_balance_p90",
+        "max_adverse_change": 500.0
+      },
+      {
+        "metric_id": "d7_retention",
+        "max_adverse_change": -0.02
+      }
+    ],
+    "layer": "economy layer; personal nontradeable resources",
+    "alpha": 0.05,
+    "power": 0.8,
+    "allocation": [
+      0.5,
+      0.5
+    ],
+    "iid_n_per_arm": 2286,
+    "planning_inputs_are_assumptions": true,
+    "status": "preregistered_draft",
+    "window": "assignment time through followup_days; day outcomes defined relative to assignment, not registration",
+    "estimator": "ITT risk difference",
+    "decision_rule": "Ship only if 95% CI lower bound > 0, point estimate meets MDE and all adverse guardrail bounds pass; invalid or underpowered = inconclusive; negative harm = rollback; otherwise iterate or hold.",
+    "srm_threshold": 0.001,
+    "peeking": "fixed horizon, no unplanned interim efficacy decisions; stop for safety with documented rule",
+    "guardrail_inference": "one-sided simultaneous Holm-adjusted bounds; if bound inconclusive, hold",
+    "assignment": "stable salted hash of experiment and unit; stratify by region/device or server size; freeze eligible set before assignment",
+    "enrollment_start": "2025-02-01",
+    "enrollment_end": "2025-03-15"
+  },
+  {
+    "id": "E09",
+    "title": "Reactivation notification",
+    "cases": [
+      "C02"
+    ],
+    "eligibility": "consented dormant accounts before campaign",
+    "unit": "player",
+    "control": "no message",
+    "treatment": "single opt-in return message",
+    "primary_metric": "reactivation_rate",
+    "outcome_type": "binary",
+    "baseline_or_sd": 0.08,
+    "mde": 0.02,
+    "followup_days": 14,
+    "guardrails": [
+      {
+        "metric_id": "experiment_optout_rate",
+        "max_adverse_change": 0.01
+      },
+      {
+        "metric_id": "experiment_active_days",
+        "max_adverse_change": -0.2
+      }
+    ],
+    "layer": "CRM layer; no coercive rewards",
+    "alpha": 0.05,
+    "power": 0.8,
+    "allocation": [
+      0.5,
+      0.5
+    ],
+    "iid_n_per_arm": 3213,
+    "planning_inputs_are_assumptions": true,
+    "status": "preregistered_draft",
+    "window": "assignment time through followup_days; day outcomes defined relative to assignment, not registration",
+    "estimator": "ITT risk difference",
+    "decision_rule": "Ship only if 95% CI lower bound > 0, point estimate meets MDE and all adverse guardrail bounds pass; invalid or underpowered = inconclusive; negative harm = rollback; otherwise iterate or hold.",
+    "srm_threshold": 0.001,
+    "peeking": "fixed horizon, no unplanned interim efficacy decisions; stop for safety with documented rule",
+    "guardrail_inference": "one-sided simultaneous Holm-adjusted bounds; if bound inconclusive, hold",
+    "assignment": "stable salted hash of experiment and unit; stratify by region/device or server size; freeze eligible set before assignment",
+    "enrollment_start": "2025-09-01",
+    "enrollment_end": "2025-09-15"
+  },
+  {
+    "id": "E10",
+    "title": "Guild discovery",
+    "cases": [
+      "C07"
+    ],
+    "eligibility": "eligible nonmembers in preassigned servers",
+    "unit": "server",
+    "control": "existing guild directory",
+    "treatment": "guild discovery recommendations",
+    "primary_metric": "experiment_active_days",
+    "outcome_type": "cluster_mean",
+    "baseline_or_sd": 3.0,
+    "mde": 0.4,
+    "followup_days": 14,
+    "guardrails": [
+      {
+        "metric_id": "d7_retention",
+        "max_adverse_change": -0.02
+      },
+      {
+        "metric_id": "support_ticket_rate",
+        "max_adverse_change": 0.01
+      }
+    ],
+    "layer": "world layer; server-isolated guilds",
+    "alpha": 0.05,
+    "power": 0.8,
+    "allocation": [
+      0.5,
+      0.5
+    ],
+    "iid_n_per_arm": 883,
+    "planning_inputs_are_assumptions": true,
+    "cluster_plan": {
+      "mean_eligible_per_server": 100,
+      "icc_assumption": 0.02,
+      "design_effect": 2.98,
+      "minimum_servers_per_arm": 27,
+      "method": "cluster randomization, server-level weighted ITT; randomization inference and cluster-robust CI; revise power with actual eligible sizes and ICC"
+    },
+    "status": "preregistered_draft",
+    "window": "assignment time through followup_days; day outcomes defined relative to assignment, not registration",
+    "estimator": "ITT mean difference with cluster-level inference",
+    "decision_rule": "Ship only if 95% CI lower bound > 0, point estimate meets MDE and all adverse guardrail bounds pass; invalid or underpowered = inconclusive; negative harm = rollback; otherwise iterate or hold.",
+    "srm_threshold": 0.001,
+    "peeking": "fixed horizon, no unplanned interim efficacy decisions; stop for safety with documented rule",
+    "guardrail_inference": "one-sided simultaneous Holm-adjusted bounds; if bound inconclusive, hold",
+    "assignment": "stable salted hash of experiment and unit; stratify by region/device or server size; freeze eligible set before assignment",
+    "enrollment_start": "2025-10-01",
+    "enrollment_end": "2025-10-01"
+  },
+  {
+    "id": "E11",
+    "title": "Client optimization",
+    "cases": [
+      "C07"
+    ],
+    "eligibility": "eligible device tier accounts before session",
+    "unit": "player",
+    "control": "standard client",
+    "treatment": "optimized rendering flag",
+    "primary_metric": "crash_free_player_rate",
+    "outcome_type": "binary",
+    "baseline_or_sd": 0.94,
+    "mde": 0.015,
+    "followup_days": 7,
+    "guardrails": [
+      {
+        "metric_id": "latency_p95",
+        "max_adverse_change": 20.0
+      },
+      {
+        "metric_id": "d7_retention",
+        "max_adverse_change": -0.02
+      }
+    ],
+    "layer": "technical layer; stable device compatibility",
+    "alpha": 0.05,
+    "power": 0.8,
+    "allocation": [
+      0.5,
+      0.5
+    ],
+    "iid_n_per_arm": 3470,
+    "planning_inputs_are_assumptions": true,
+    "status": "preregistered_draft",
+    "window": "assignment time through followup_days; day outcomes defined relative to assignment, not registration",
+    "estimator": "ITT risk difference",
+    "decision_rule": "Ship only if 95% CI lower bound > 0, point estimate meets MDE and all adverse guardrail bounds pass; invalid or underpowered = inconclusive; negative harm = rollback; otherwise iterate or hold.",
+    "srm_threshold": 0.001,
+    "peeking": "fixed horizon, no unplanned interim efficacy decisions; stop for safety with documented rule",
+    "guardrail_inference": "one-sided simultaneous Holm-adjusted bounds; if bound inconclusive, hold",
+    "assignment": "stable salted hash of experiment and unit; stratify by region/device or server size; freeze eligible set before assignment",
+    "enrollment_start": "2025-05-01",
+    "enrollment_end": "2025-05-14"
+  },
+  {
+    "id": "E12",
+    "title": "Content cadence",
+    "cases": [
+      "C04"
+    ],
+    "eligibility": "eligible preassigned server populations",
+    "unit": "server",
+    "control": "one release batch",
+    "treatment": "staggered content release",
+    "primary_metric": "experiment_active_days",
+    "outcome_type": "cluster_mean",
+    "baseline_or_sd": 5.0,
+    "mde": 0.6,
+    "followup_days": 28,
+    "guardrails": [
+      {
+        "metric_id": "content_exhaustion_rate",
+        "max_adverse_change": 0.03
+      },
+      {
+        "metric_id": "d7_retention",
+        "max_adverse_change": -0.02
+      }
+    ],
+    "layer": "world layer mutually exclusive E07/E10",
+    "alpha": 0.05,
+    "power": 0.8,
+    "allocation": [
+      0.5,
+      0.5
+    ],
+    "iid_n_per_arm": 1091,
+    "planning_inputs_are_assumptions": true,
+    "cluster_plan": {
+      "mean_eligible_per_server": 100,
+      "icc_assumption": 0.02,
+      "design_effect": 2.98,
+      "minimum_servers_per_arm": 33,
+      "method": "cluster randomization, server-level weighted ITT; randomization inference and cluster-robust CI; revise power with actual eligible sizes and ICC"
+    },
+    "status": "preregistered_draft",
+    "window": "assignment time through followup_days; day outcomes defined relative to assignment, not registration",
+    "estimator": "ITT mean difference with cluster-level inference",
+    "decision_rule": "Ship only if 95% CI lower bound > 0, point estimate meets MDE and all adverse guardrail bounds pass; invalid or underpowered = inconclusive; negative harm = rollback; otherwise iterate or hold.",
+    "srm_threshold": 0.001,
+    "peeking": "fixed horizon, no unplanned interim efficacy decisions; stop for safety with documented rule",
+    "guardrail_inference": "one-sided simultaneous Holm-adjusted bounds; if bound inconclusive, hold",
+    "assignment": "stable salted hash of experiment and unit; stratify by region/device or server size; freeze eligible set before assignment",
+    "enrollment_start": "2025-11-01",
+    "enrollment_end": "2025-11-01"
+  }
+]

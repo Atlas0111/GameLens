@@ -1,0 +1,191 @@
+{
+  "profile": "STANDARD",
+  "seed": 202601,
+  "players": 100000,
+  "days": 731,
+  "player_days_active": 3092371,
+  "mean_dau": 4230.33,
+  "peak_dau": 6689,
+  "purchase_player_days": 27829,
+  "ever_payer_share": 0.186,
+  "exact_retention": {
+    "1": 0.3779,
+    "7": 0.2877,
+    "30": 0.1616
+  },
+  "experiments": [
+    {
+      "id": "E01",
+      "unit": "player",
+      "eligible_players": 6292,
+      "iid_target_per_arm": 3313,
+      "players_per_arm": [
+        3146,
+        3146
+      ],
+      "approx_power": 0.7956,
+      "recruitment_status": "insufficient_under_assumptions"
+    },
+    {
+      "id": "E02",
+      "unit": "player",
+      "eligible_players": 5965,
+      "iid_target_per_arm": 2776,
+      "players_per_arm": [
+        2982,
+        2983
+      ],
+      "approx_power": 0.8388,
+      "recruitment_status": "candidate"
+    },
+    {
+      "id": "E03",
+      "unit": "player",
+      "eligible_players": 20652,
+      "iid_target_per_arm": 2453,
+      "players_per_arm": [
+        10326,
+        10326
+      ],
+      "approx_power": 0.9999,
+      "recruitment_status": "candidate"
+    },
+    {
+      "id": "E04",
+      "unit": "player",
+      "eligible_players": 15524,
+      "iid_target_per_arm": 3716,
+      "players_per_arm": [
+        7762,
+        7762
+      ],
+      "approx_power": 0.9817,
+      "recruitment_status": "candidate"
+    },
+    {
+      "id": "E05",
+      "unit": "player",
+      "eligible_players": 29904,
+      "iid_target_per_arm": 5762,
+      "players_per_arm": [
+        14952,
+        14952
+      ],
+      "approx_power": 0.9975,
+      "recruitment_status": "candidate"
+    },
+    {
+      "id": "E06",
+      "unit": "player",
+      "eligible_players": 22985,
+      "iid_target_per_arm": 3532,
+      "players_per_arm": [
+        11492,
+        11493
+      ],
+      "approx_power": 0.999,
+      "recruitment_status": "candidate"
+    },
+    {
+      "id": "E07",
+      "unit": "server",
+      "eligible_players": 16537,
+      "iid_target_per_arm": 2791,
+      "nonempty_clusters_per_arm": [
+        200,
+        200
+      ],
+      "players_per_arm": [
+        8220,
+        8317
+      ],
+      "power_by_icc": {
+        "0.005": 0.9924,
+        "0.02": 0.9459,
+        "0.05": 0.7857
+      },
+      "approx_power": 0.9459,
+      "recruitment_status": "candidate"
+    },
+    {
+      "id": "E08",
+      "unit": "player",
+      "eligible_players": 22467,
+      "iid_target_per_arm": 2286,
+      "players_per_arm": [
+        11233,
+        11234
+      ],
+      "approx_power": 1.0,
+      "recruitment_status": "candidate"
+    },
+    {
+      "id": "E09",
+      "unit": "player",
+      "eligible_players": 29663,
+      "iid_target_per_arm": 3213,
+      "players_per_arm": [
+        14831,
+        14832
+      ],
+      "approx_power": 1.0,
+      "recruitment_status": "candidate"
+    },
+    {
+      "id": "E10",
+      "unit": "server",
+      "eligible_players": 12043,
+      "iid_target_per_arm": 883,
+      "nonempty_clusters_per_arm": [
+        200,
+        200
+      ],
+      "players_per_arm": [
+        6065,
+        5978
+      ],
+      "power_by_icc": {
+        "0.005": 1.0,
+        "0.02": 0.9999,
+        "0.05": 0.9961
+      },
+      "approx_power": 0.9999,
+      "recruitment_status": "candidate"
+    },
+    {
+      "id": "E11",
+      "unit": "player",
+      "eligible_players": 9658,
+      "iid_target_per_arm": 3470,
+      "players_per_arm": [
+        4829,
+        4829
+      ],
+      "approx_power": 0.8736,
+      "recruitment_status": "candidate"
+    },
+    {
+      "id": "E12",
+      "unit": "server",
+      "eligible_players": 24311,
+      "iid_target_per_arm": 1091,
+      "nonempty_clusters_per_arm": [
+        200,
+        200
+      ],
+      "players_per_arm": [
+        12001,
+        12310
+      ],
+      "power_by_icc": {
+        "0.005": 1.0,
+        "0.02": 1.0,
+        "0.05": 0.9965
+      },
+      "approx_power": 1.0,
+      "recruitment_status": "candidate"
+    }
+  ],
+  "runtime_seconds": 2.884,
+  "limitations": "Recruitment proxy only: no event logging, scenarios, treatment, refunds, sessions, or calibrated effects. Power is normal approximation under prior baseline/SD; guardrail and cluster finite-sample power not tested."
+}

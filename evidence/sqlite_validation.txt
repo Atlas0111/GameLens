@@ -1,0 +1,2 @@
+PASS sqlite: 8 SQL fixtures
+{"engine": "sqlite", "tests": ["day_activity", "day_revenue", "refund_only_day", "revenue_reconciliation", "period_distinct", "payer_metrics", "d7_maturity", "zero_denominator"], "status": "PASS"}

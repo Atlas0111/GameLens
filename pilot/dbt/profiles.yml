@@ -1,0 +1,7 @@
+gamelens_pilot:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('GAMELENS_PILOT_DB') }}"
+      threads: 2

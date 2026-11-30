@@ -1,0 +1,285 @@
+[
+  {
+    "id": "C01",
+    "title": "Revenue Growth & Monetization Strategy",
+    "domains": [
+      "M01",
+      "M05"
+    ],
+    "experiments": [
+      "E03",
+      "E04",
+      "E05"
+    ],
+    "metrics": [
+      "gross_bookings",
+      "net_receipts",
+      "payer_rate",
+      "arppu",
+      "orders_per_payer",
+      "aov",
+      "refund_order_rate",
+      "sku_revenue_share"
+    ],
+    "stakeholder": "Monetization lead",
+    "question": "After a shop update, which driver explains booking change and which offer merits further rollout?",
+    "methods": "Activity, conversion, frequency and basket decomposition; isolate SKU mix and high-spend sensitivity; use E03–E05 for causal claims.",
+    "validation": "Revenue bridge with exact residual zero; compare 28-day windows, matched weekdays and cohort mix; report active-order exceptions.",
+    "decision": "Retain or revise offers using ITT net receipts and refund/retention guardrails.",
+    "deliverables": [
+      "executive_summary.md",
+      "analysis.sql",
+      "analysis.py (where required)",
+      "figures.json",
+      "results.json",
+      "decision_memo.md",
+      "reproduction.md"
+    ],
+    "status": "design_only"
+  },
+  {
+    "id": "C02",
+    "title": "Player Lifecycle, Retention & Churn",
+    "domains": [
+      "M02"
+    ],
+    "experiments": [
+      "E01",
+      "E09"
+    ],
+    "metrics": [
+      "d1_retention",
+      "d7_retention",
+      "d30_retention",
+      "activation_rate",
+      "churn_proxy_rate",
+      "reactivation_rate",
+      "median_time_to_churn"
+    ],
+    "stakeholder": "Product lead",
+    "question": "Which lifecycle friction is actionable for sustained engagement?",
+    "methods": "Registration cohorts; censor-aware survival; out-of-time churn model; randomized recall vs holdout.",
+    "validation": "Separate never activated and dormant; feature cutoff before outcome; calibration and precision at contact budget.",
+    "decision": "Prioritize activation or eligible recall based on validated incremental return, not predicted risk alone.",
+    "deliverables": [
+      "executive_summary.md",
+      "analysis.sql",
+      "analysis.py (where required)",
+      "figures.json",
+      "results.json",
+      "decision_memo.md",
+      "reproduction.md"
+    ],
+    "status": "design_only"
+  },
+  {
+    "id": "C03",
+    "title": "FTUE, Gameplay & Progression Optimization",
+    "domains": [
+      "M03",
+      "M04"
+    ],
+    "experiments": [
+      "E01",
+      "E02"
+    ],
+    "metrics": [
+      "tutorial_step_conversion",
+      "time_to_value_24h",
+      "feature_adoption_d7",
+      "level_win_rate",
+      "retry_rate",
+      "d7_retention",
+      "progression_milestone_d14"
+    ],
+    "stakeholder": "Game design lead",
+    "question": "Which early-game friction should be reduced without trivializing progression?",
+    "methods": "Ordered step funnels, competing abandonment, difficulty by level/version and skill proxy; E01/E02 independent eligibility.",
+    "validation": "D0–D1 mature cohorts; no repeated-player independent tests; observe content exhaustion and guardrails.",
+    "decision": "Ship only if retention improves and progression guardrails pass.",
+    "deliverables": [
+      "executive_summary.md",
+      "analysis.sql",
+      "analysis.py (where required)",
+      "figures.json",
+      "results.json",
+      "decision_memo.md",
+      "reproduction.md"
+    ],
+    "status": "design_only"
+  },
+  {
+    "id": "C04",
+    "title": "LiveOps Incrementality & Content Strategy",
+    "domains": [
+      "M06",
+      "M04"
+    ],
+    "experiments": [
+      "E06",
+      "E07",
+      "E12"
+    ],
+    "metrics": [
+      "event_participation_rate",
+      "pass_purchase_rate",
+      "pass_gross_bookings",
+      "event_incremental_receipts",
+      "non_event_receipt_delta",
+      "content_exhaustion_rate",
+      "post_event_active_rate"
+    ],
+    "stakeholder": "LiveOps lead",
+    "question": "Does the season/event create durable incremental value rather than displace spend?",
+    "methods": "Randomized holdout, event and post-event windows, total vs SKU-specific receipts; observational event study only as supporting evidence.",
+    "validation": "Include nonparticipants in ITT; cluster if shared world; check pretrends, content availability and seasonal overlap.",
+    "decision": "Choose event cadence and reward design using full-window incrementality.",
+    "deliverables": [
+      "executive_summary.md",
+      "analysis.sql",
+      "analysis.py (where required)",
+      "figures.json",
+      "results.json",
+      "decision_memo.md",
+      "reproduction.md"
+    ],
+    "status": "design_only"
+  },
+  {
+    "id": "C05",
+    "title": "Virtual Economy & Progression Balancing",
+    "domains": [
+      "M07",
+      "M04"
+    ],
+    "experiments": [
+      "E08"
+    ],
+    "metrics": [
+      "currency_sources",
+      "currency_sinks",
+      "source_sink_ratio",
+      "currency_balance_p90",
+      "resource_shortage_rate",
+      "progression_milestone_d14"
+    ],
+    "stakeholder": "Economy designer",
+    "question": "Can an adjustment restore progression pacing without resource oversupply?",
+    "methods": "Ledger identity; balances by tenure; source/sink decomposition; counterfactual parameter sweep; E08.",
+    "validation": "No negative inventory; separate currencies; detect heavy-tail balances; report simulation-only conclusions.",
+    "decision": "Choose reward/sink configuration subject to progression and retention constraints.",
+    "deliverables": [
+      "executive_summary.md",
+      "analysis.sql",
+      "analysis.py (where required)",
+      "figures.json",
+      "results.json",
+      "decision_memo.md",
+      "reproduction.md"
+    ],
+    "status": "design_only"
+  },
+  {
+    "id": "C06",
+    "title": "User Acquisition, LTV & Growth Economics",
+    "domains": [
+      "M08",
+      "M11"
+    ],
+    "experiments": [],
+    "metrics": [
+      "cpi",
+      "cac",
+      "ltv_d30",
+      "ltv_d90",
+      "roas_d90",
+      "payback_day",
+      "marketing_spend"
+    ],
+    "stakeholder": "Growth lead",
+    "question": "Which acquisition budget allocation is defensible under uncertain LTV?",
+    "methods": "Mature install cohorts, temporal LTV prediction, cost reconciliation, budget scenarios with diminishing returns assumptions.",
+    "validation": "Separate first-install and account anchors; organic no paid ROAS; no causal channel claim; sensitivity to cost and LTV.",
+    "decision": "Recommend conditional budget scenarios, not proven marginal ROI.",
+    "deliverables": [
+      "executive_summary.md",
+      "analysis.sql",
+      "analysis.py (where required)",
+      "figures.json",
+      "results.json",
+      "decision_memo.md",
+      "reproduction.md"
+    ],
+    "status": "design_only"
+  },
+  {
+    "id": "C07",
+    "title": "Player Experience & Social Engagement",
+    "domains": [
+      "M09",
+      "M10"
+    ],
+    "experiments": [
+      "E10",
+      "E11"
+    ],
+    "metrics": [
+      "guild_participation_rate",
+      "coop_participation_rate",
+      "crash_free_player_rate",
+      "latency_p95",
+      "support_ticket_rate",
+      "d7_retention"
+    ],
+    "stakeholder": "Product and engineering leads",
+    "question": "Which interventions improve sustained participation by reducing technical and social friction?",
+    "methods": "Reliability segmented by version/device; social participation by eligibility; compare independent E10/E11 interventions.",
+    "validation": "Do not interpret guild association as causal; cluster interference checks; missing crash telemetry sensitivity.",
+    "decision": "Rank technical remediation and social discovery interventions on evidence and cost.",
+    "deliverables": [
+      "executive_summary.md",
+      "analysis.sql",
+      "analysis.py (where required)",
+      "figures.json",
+      "results.json",
+      "decision_memo.md",
+      "reproduction.md"
+    ],
+    "status": "design_only"
+  },
+  {
+    "id": "C08",
+    "title": "Business Performance, Forecasting & Root Cause Analysis",
+    "domains": [
+      "M01",
+      "M10",
+      "M11"
+    ],
+    "experiments": [],
+    "metrics": [
+      "dau",
+      "net_receipts",
+      "arpdau",
+      "payment_success_rate",
+      "forecast_mae",
+      "forecast_wape",
+      "forecast_bias",
+      "forecast_interval_coverage"
+    ],
+    "stakeholder": "Executive team",
+    "question": "What caused an unexpected receipts decline and what is the revised outlook?",
+    "methods": "Anomaly alerts; reconcile payment ledger and driver bridge; rolling-origin baseline versus candidate forecasts; scenarios.",
+    "validation": "Exclude future information; report outage onset uncertainty; known-future calendar only; show interval coverage.",
+    "decision": "Escalate incident, prioritize mitigation, revise forecast with uncertainty.",
+    "deliverables": [
+      "executive_summary.md",
+      "analysis.sql",
+      "analysis.py (where required)",
+      "figures.json",
+      "results.json",
+      "decision_memo.md",
+      "reproduction.md"
+    ],
+    "status": "design_only"
+  }
+]

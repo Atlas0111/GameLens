@@ -1,0 +1,433 @@
+{
+  "core": [
+    {
+      "name": "dim_date",
+      "grain": "UTC calendar day",
+      "key": "date_key",
+      "source": "calendar configuration"
+    },
+    {
+      "name": "dim_player",
+      "grain": "account in universe",
+      "key": "player_id",
+      "source": "account_created"
+    },
+    {
+      "name": "dim_player_history",
+      "grain": "account attribute validity interval",
+      "key": "player_id,valid_from",
+      "source": "dim_player; account_linked; profile_changed"
+    },
+    {
+      "name": "dim_identity",
+      "grain": "device/account mapping validity interval",
+      "key": "identity_id,valid_from",
+      "source": "dim_player; account_linked; install_attributed"
+    },
+    {
+      "name": "dim_platform",
+      "grain": "platform and device tier",
+      "key": "platform_id",
+      "source": "game config"
+    },
+    {
+      "name": "dim_region",
+      "grain": "market",
+      "key": "region_id",
+      "source": "game config"
+    },
+    {
+      "name": "dim_channel",
+      "grain": "acquisition source",
+      "key": "channel_id",
+      "source": "acquisition config"
+    },
+    {
+      "name": "dim_campaign",
+      "grain": "marketing campaign",
+      "key": "campaign_id",
+      "source": "acquisition config"
+    },
+    {
+      "name": "dim_game_version",
+      "grain": "version/platform rollout",
+      "key": "version_id,platform_id",
+      "source": "calendar config"
+    },
+    {
+      "name": "dim_level",
+      "grain": "level/version",
+      "key": "level_id,version_id",
+      "source": "game config"
+    },
+    {
+      "name": "dim_feature",
+      "grain": "feature/version",
+      "key": "feature_id,version_id",
+      "source": "game config"
+    },
+    {
+      "name": "dim_item",
+      "grain": "item type",
+      "key": "item_id",
+      "source": "economy config"
+    },
+    {
+      "name": "dim_currency",
+      "grain": "currency type",
+      "key": "currency_id",
+      "source": "economy config"
+    },
+    {
+      "name": "dim_sku",
+      "grain": "SKU/market/platform price validity",
+      "key": "sku_id,region_id,platform_id,valid_from",
+      "source": "commerce config"
+    },
+    {
+      "name": "dim_offer",
+      "grain": "offer validity interval",
+      "key": "offer_id,valid_from",
+      "source": "commerce config"
+    },
+    {
+      "name": "dim_liveops_event",
+      "grain": "event instance",
+      "key": "liveops_id",
+      "source": "calendar config"
+    },
+    {
+      "name": "dim_season",
+      "grain": "season instance",
+      "key": "season_id",
+      "source": "calendar config"
+    },
+    {
+      "name": "dim_experiment",
+      "grain": "experiment protocol version",
+      "key": "experiment_id,protocol_version",
+      "source": "experiment registry"
+    },
+    {
+      "name": "dim_guild",
+      "grain": "guild",
+      "key": "guild_id",
+      "source": "guild_created"
+    },
+    {
+      "name": "fact_player_event",
+      "grain": "accepted canonical event",
+      "key": "event_id",
+      "source": "raw events"
+    },
+    {
+      "name": "fact_session",
+      "grain": "session",
+      "key": "session_id",
+      "source": "session_start; session_end; heartbeat"
+    },
+    {
+      "name": "fact_install",
+      "grain": "installation",
+      "key": "install_id",
+      "source": "install_attributed"
+    },
+    {
+      "name": "fact_level_attempt",
+      "grain": "level attempt",
+      "key": "attempt_id",
+      "source": "level_started; level_completed; level_failed; level_abandoned"
+    },
+    {
+      "name": "fact_tutorial_step",
+      "grain": "tutorial step attempt",
+      "key": "step_attempt_id",
+      "source": "tutorial_started; tutorial_step_completed; tutorial_skipped; tutorial_step_started"
+    },
+    {
+      "name": "fact_progression",
+      "grain": "state transition",
+      "key": "progression_id",
+      "source": "xp_earned; player_level_up; equipment_upgraded"
+    },
+    {
+      "name": "fact_currency_transaction",
+      "grain": "currency ledger line",
+      "key": "currency_txn_id",
+      "source": "currency_earned; currency_spent; currency_adjusted"
+    },
+    {
+      "name": "fact_inventory_transaction",
+      "grain": "inventory ledger line",
+      "key": "inventory_txn_id",
+      "source": "item_acquired; item_consumed"
+    },
+    {
+      "name": "fact_purchase",
+      "grain": "order",
+      "key": "order_id",
+      "source": "purchase_completed"
+    },
+    {
+      "name": "fact_payment_event",
+      "grain": "payment state or adjustment",
+      "key": "payment_event_id",
+      "source": "checkout_started; purchase_completed; purchase_refunded; payment_failed; fee_posted"
+    },
+    {
+      "name": "fact_ad_impression",
+      "grain": "ad impression",
+      "key": "impression_id",
+      "source": "ad_impression; disabled in canonical configuration"
+    },
+    {
+      "name": "fact_offer_exposure",
+      "grain": "offer exposure",
+      "key": "exposure_id",
+      "source": "offer_viewed"
+    },
+    {
+      "name": "fact_liveops_participation",
+      "grain": "player/event",
+      "key": "player_id,liveops_id",
+      "source": "event_joined; event_mission_completed; reward_claimed"
+    },
+    {
+      "name": "fact_battle_pass_progress",
+      "grain": "pass transition",
+      "key": "pass_txn_id",
+      "source": "pass_progressed; reward_claimed"
+    },
+    {
+      "name": "fact_social_interaction",
+      "grain": "social interaction",
+      "key": "interaction_id",
+      "source": "friend_added; party_created; coop_completed; guild_joined"
+    },
+    {
+      "name": "fact_guild_membership",
+      "grain": "member validity interval",
+      "key": "player_id,guild_id,valid_from",
+      "source": "guild_joined; guild_left"
+    },
+    {
+      "name": "fact_technical_event",
+      "grain": "technical event",
+      "key": "event_id",
+      "source": "game_crashed; network_error; payment_failed; performance_sampled"
+    },
+    {
+      "name": "fact_marketing_spend",
+      "grain": "day/channel/campaign/market",
+      "key": "date_key,channel_id,campaign_id,region_id",
+      "source": "daily marketing ledger"
+    },
+    {
+      "name": "fact_experiment_assignment",
+      "grain": "experiment/randomization unit",
+      "key": "experiment_id,unit_id",
+      "source": "experiment_assigned"
+    },
+    {
+      "name": "fact_experiment_exposure",
+      "grain": "experiment exposure",
+      "key": "exposure_id",
+      "source": "experiment_exposed"
+    },
+    {
+      "name": "fact_player_feedback",
+      "grain": "feedback record",
+      "key": "feedback_id",
+      "source": "survey_submitted; support_ticket_created"
+    }
+  ],
+  "marts": [
+    {
+      "name": "mart_player_daily",
+      "grain": "player/UTC day including registered inactive days",
+      "parents": [
+        "dim_player",
+        "fact_session",
+        "fact_player_event",
+        "fact_purchase",
+        "fact_payment_event",
+        "fact_progression"
+      ]
+    },
+    {
+      "name": "mart_player_lifetime",
+      "grain": "player/as-of date",
+      "parents": [
+        "mart_player_daily",
+        "fact_install"
+      ]
+    },
+    {
+      "name": "mart_retention_cohort",
+      "grain": "registration date/approved segment/age",
+      "parents": [
+        "mart_player_daily",
+        "dim_player"
+      ]
+    },
+    {
+      "name": "mart_revenue_daily",
+      "grain": "UTC date/approved commercial dimension",
+      "parents": [
+        "fact_purchase",
+        "fact_payment_event",
+        "dim_sku"
+      ]
+    },
+    {
+      "name": "mart_monetization_sku",
+      "grain": "date/SKU/market/platform",
+      "parents": [
+        "fact_purchase",
+        "fact_payment_event",
+        "fact_offer_exposure",
+        "dim_sku"
+      ]
+    },
+    {
+      "name": "mart_purchase_funnel",
+      "grain": "eligibility anchor/step/segment",
+      "parents": [
+        "fact_offer_exposure",
+        "fact_purchase",
+        "fact_payment_event",
+        "fact_player_event"
+      ]
+    },
+    {
+      "name": "mart_ftue_funnel",
+      "grain": "registration cohort/step/segment",
+      "parents": [
+        "fact_tutorial_step",
+        "fact_player_event",
+        "dim_player"
+      ]
+    },
+    {
+      "name": "mart_level_performance",
+      "grain": "date/level/version/segment",
+      "parents": [
+        "fact_level_attempt",
+        "dim_level"
+      ]
+    },
+    {
+      "name": "mart_feature_adoption",
+      "grain": "eligibility cohort/feature/age",
+      "parents": [
+        "fact_player_event",
+        "dim_feature",
+        "mart_player_daily"
+      ]
+    },
+    {
+      "name": "mart_progression_daily",
+      "grain": "player/day",
+      "parents": [
+        "fact_progression",
+        "fact_level_attempt",
+        "dim_level"
+      ]
+    },
+    {
+      "name": "mart_economy_daily",
+      "grain": "player/day/currency or item ledger type",
+      "parents": [
+        "fact_currency_transaction",
+        "fact_inventory_transaction",
+        "dim_currency",
+        "dim_item"
+      ]
+    },
+    {
+      "name": "mart_liveops_event",
+      "grain": "player/event instance",
+      "parents": [
+        "fact_liveops_participation",
+        "dim_liveops_event",
+        "mart_player_daily"
+      ]
+    },
+    {
+      "name": "mart_season_performance",
+      "grain": "player/season",
+      "parents": [
+        "fact_battle_pass_progress",
+        "dim_season",
+        "mart_player_daily"
+      ]
+    },
+    {
+      "name": "mart_acquisition_cohort",
+      "grain": "install cohort/channel/campaign/market/age",
+      "parents": [
+        "fact_install",
+        "fact_marketing_spend",
+        "mart_player_daily",
+        "dim_player"
+      ]
+    },
+    {
+      "name": "mart_social_daily",
+      "grain": "player/day",
+      "parents": [
+        "fact_social_interaction",
+        "fact_guild_membership",
+        "mart_player_daily"
+      ]
+    },
+    {
+      "name": "mart_experience_daily",
+      "grain": "day/platform/version/device tier",
+      "parents": [
+        "fact_technical_event",
+        "fact_session",
+        "fact_player_feedback",
+        "fact_payment_event"
+      ]
+    },
+    {
+      "name": "mart_experiment_outcomes",
+      "grain": "experiment/unit/window",
+      "parents": [
+        "fact_experiment_assignment",
+        "fact_experiment_exposure",
+        "mart_player_daily",
+        "mart_progression_daily",
+        "mart_economy_daily",
+        "mart_experience_daily",
+        "fact_technical_event",
+        "fact_session",
+        "fact_player_event",
+        "fact_purchase",
+        "fact_payment_event"
+      ]
+    },
+    {
+      "name": "mart_forecast_inputs",
+      "grain": "UTC date/target series",
+      "parents": [
+        "mart_player_daily",
+        "mart_revenue_daily",
+        "dim_season",
+        "dim_game_version"
+      ]
+    },
+    {
+      "name": "mart_executive_kpi",
+      "grain": "date/approved KPI slice",
+      "parents": [
+        "mart_player_daily",
+        "mart_revenue_daily",
+        "mart_retention_cohort",
+        "mart_experience_daily",
+        "mart_forecast_inputs"
+      ]
+    }
+  ]
+}

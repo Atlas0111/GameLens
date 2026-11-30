@@ -1,0 +1,522 @@
+[
+  {
+    "name": "account_created",
+    "trigger": "server account committed",
+    "required_payload": [
+      "registration_source",
+      "account_type"
+    ]
+  },
+  {
+    "name": "login",
+    "trigger": "authenticated login",
+    "required_payload": [
+      "auth_method"
+    ]
+  },
+  {
+    "name": "account_linked",
+    "trigger": "verified account-device link",
+    "required_payload": [
+      "identity_id",
+      "platform_id"
+    ]
+  },
+  {
+    "name": "profile_changed",
+    "trigger": "observable profile changed",
+    "required_payload": [
+      "attribute",
+      "new_value"
+    ]
+  },
+  {
+    "name": "install_attributed",
+    "trigger": "first install or reinstall observed",
+    "required_payload": [
+      "install_id",
+      "identity_id",
+      "channel_id",
+      "campaign_id",
+      "attribution_type"
+    ]
+  },
+  {
+    "name": "session_start",
+    "trigger": "first authenticated game interaction",
+    "required_payload": [
+      "session_id",
+      "device_tier"
+    ]
+  },
+  {
+    "name": "session_end",
+    "trigger": "session closed or timeout inferred",
+    "required_payload": [
+      "session_id",
+      "end_reason"
+    ]
+  },
+  {
+    "name": "heartbeat",
+    "trigger": "foreground active heartbeat",
+    "required_payload": [
+      "session_id",
+      "active_seconds"
+    ]
+  },
+  {
+    "name": "tutorial_started",
+    "trigger": "tutorial starts",
+    "required_payload": [
+      "tutorial_version"
+    ]
+  },
+  {
+    "name": "tutorial_step_started",
+    "trigger": "step attempt starts",
+    "required_payload": [
+      "step_attempt_id",
+      "step_id"
+    ]
+  },
+  {
+    "name": "tutorial_step_completed",
+    "trigger": "step succeeds",
+    "required_payload": [
+      "step_attempt_id",
+      "step_id"
+    ]
+  },
+  {
+    "name": "tutorial_skipped",
+    "trigger": "step or tutorial skipped",
+    "required_payload": [
+      "step_attempt_id",
+      "step_id"
+    ]
+  },
+  {
+    "name": "level_started",
+    "trigger": "attempt starts",
+    "required_payload": [
+      "attempt_id",
+      "level_id",
+      "difficulty"
+    ]
+  },
+  {
+    "name": "level_completed",
+    "trigger": "attempt wins",
+    "required_payload": [
+      "attempt_id",
+      "level_id",
+      "duration_seconds"
+    ]
+  },
+  {
+    "name": "level_failed",
+    "trigger": "attempt loses",
+    "required_payload": [
+      "attempt_id",
+      "level_id",
+      "duration_seconds",
+      "reason"
+    ]
+  },
+  {
+    "name": "level_abandoned",
+    "trigger": "attempt terminated",
+    "required_payload": [
+      "attempt_id",
+      "level_id",
+      "duration_seconds"
+    ]
+  },
+  {
+    "name": "xp_earned",
+    "trigger": "XP committed",
+    "required_payload": [
+      "progression_id",
+      "xp_delta",
+      "source_id"
+    ]
+  },
+  {
+    "name": "player_level_up",
+    "trigger": "level changes",
+    "required_payload": [
+      "progression_id",
+      "old_level",
+      "new_level"
+    ]
+  },
+  {
+    "name": "equipment_upgraded",
+    "trigger": "equipment upgrade committed",
+    "required_payload": [
+      "progression_id",
+      "item_id",
+      "upgrade_level"
+    ]
+  },
+  {
+    "name": "item_acquired",
+    "trigger": "inventory credit",
+    "required_payload": [
+      "inventory_txn_id",
+      "item_id",
+      "quantity",
+      "reason",
+      "reference_id"
+    ]
+  },
+  {
+    "name": "item_consumed",
+    "trigger": "inventory debit",
+    "required_payload": [
+      "inventory_txn_id",
+      "item_id",
+      "quantity",
+      "reason",
+      "reference_id"
+    ]
+  },
+  {
+    "name": "item_equipped",
+    "trigger": "equipment slot updated",
+    "required_payload": [
+      "item_id",
+      "slot_id"
+    ]
+  },
+  {
+    "name": "currency_earned",
+    "trigger": "currency credit",
+    "required_payload": [
+      "currency_txn_id",
+      "currency_id",
+      "amount",
+      "reason",
+      "reference_id"
+    ]
+  },
+  {
+    "name": "currency_spent",
+    "trigger": "currency debit",
+    "required_payload": [
+      "currency_txn_id",
+      "currency_id",
+      "amount",
+      "reason",
+      "reference_id"
+    ]
+  },
+  {
+    "name": "currency_adjusted",
+    "trigger": "signed adjustment",
+    "required_payload": [
+      "currency_txn_id",
+      "currency_id",
+      "amount",
+      "reason",
+      "reference_id"
+    ]
+  },
+  {
+    "name": "feature_unlocked",
+    "trigger": "eligibility met",
+    "required_payload": [
+      "feature_id"
+    ]
+  },
+  {
+    "name": "feature_used",
+    "trigger": "meaningful interaction",
+    "required_payload": [
+      "feature_id"
+    ]
+  },
+  {
+    "name": "store_viewed",
+    "trigger": "store visible",
+    "required_payload": [
+      "surface_id"
+    ]
+  },
+  {
+    "name": "offer_viewed",
+    "trigger": "offer rendered",
+    "required_payload": [
+      "exposure_id",
+      "offer_id",
+      "sku_id"
+    ]
+  },
+  {
+    "name": "checkout_started",
+    "trigger": "payment attempt initiated",
+    "required_payload": [
+      "payment_event_id",
+      "order_id",
+      "sku_id"
+    ]
+  },
+  {
+    "name": "purchase_completed",
+    "trigger": "server settlement",
+    "required_payload": [
+      "payment_event_id",
+      "order_id",
+      "sku_id",
+      "gross_minor",
+      "tax_minor",
+      "fee_minor",
+      "currency_code"
+    ]
+  },
+  {
+    "name": "purchase_refunded",
+    "trigger": "refund posted",
+    "required_payload": [
+      "payment_event_id",
+      "order_id",
+      "refund_minor",
+      "tax_reversal_minor",
+      "fee_reversal_minor",
+      "currency_code"
+    ]
+  },
+  {
+    "name": "fee_posted",
+    "trigger": "signed fee correction",
+    "required_payload": [
+      "payment_event_id",
+      "order_id",
+      "fee_minor",
+      "currency_code"
+    ]
+  },
+  {
+    "name": "payment_failed",
+    "trigger": "checkout failure",
+    "required_payload": [
+      "payment_event_id",
+      "order_id",
+      "error_code"
+    ]
+  },
+  {
+    "name": "ad_impression",
+    "trigger": "ad rendered (reserved)",
+    "required_payload": [
+      "impression_id",
+      "ad_placement",
+      "revenue_minor"
+    ]
+  },
+  {
+    "name": "event_joined",
+    "trigger": "player opts in",
+    "required_payload": [
+      "liveops_id"
+    ]
+  },
+  {
+    "name": "event_mission_completed",
+    "trigger": "mission completed",
+    "required_payload": [
+      "liveops_id",
+      "mission_id"
+    ]
+  },
+  {
+    "name": "reward_claimed",
+    "trigger": "reward committed",
+    "required_payload": [
+      "claim_id",
+      "reward_id",
+      "reference_id"
+    ]
+  },
+  {
+    "name": "pass_progressed",
+    "trigger": "battle pass XP changed",
+    "required_payload": [
+      "pass_txn_id",
+      "season_id",
+      "xp_delta"
+    ]
+  },
+  {
+    "name": "friend_added",
+    "trigger": "friend link accepted",
+    "required_payload": [
+      "interaction_id",
+      "other_player_id"
+    ]
+  },
+  {
+    "name": "guild_created",
+    "trigger": "guild created",
+    "required_payload": [
+      "guild_id"
+    ]
+  },
+  {
+    "name": "guild_joined",
+    "trigger": "membership begins",
+    "required_payload": [
+      "interaction_id",
+      "guild_id"
+    ]
+  },
+  {
+    "name": "guild_left",
+    "trigger": "membership ends",
+    "required_payload": [
+      "guild_id"
+    ]
+  },
+  {
+    "name": "party_created",
+    "trigger": "party assembled",
+    "required_payload": [
+      "interaction_id",
+      "party_id"
+    ]
+  },
+  {
+    "name": "coop_completed",
+    "trigger": "cooperative mission completed",
+    "required_payload": [
+      "interaction_id",
+      "party_id",
+      "level_id"
+    ]
+  },
+  {
+    "name": "game_crashed",
+    "trigger": "crash detected",
+    "required_payload": [
+      "crash_id",
+      "error_code",
+      "device_tier"
+    ]
+  },
+  {
+    "name": "network_error",
+    "trigger": "network failure",
+    "required_payload": [
+      "error_code",
+      "latency_ms"
+    ]
+  },
+  {
+    "name": "performance_sampled",
+    "trigger": "sampled gameplay latency",
+    "required_payload": [
+      "latency_ms",
+      "device_tier"
+    ]
+  },
+  {
+    "name": "experiment_assigned",
+    "trigger": "immutable assignment",
+    "required_payload": [
+      "experiment_id",
+      "unit_id",
+      "variant",
+      "protocol_version",
+      "unit_type",
+      "stratum_id"
+    ]
+  },
+  {
+    "name": "experiment_exposed",
+    "trigger": "variant actually rendered",
+    "required_payload": [
+      "exposure_id",
+      "experiment_id",
+      "unit_id",
+      "variant"
+    ]
+  },
+  {
+    "name": "campaign_clicked",
+    "trigger": "attributed marketing click",
+    "required_payload": [
+      "campaign_id",
+      "channel_id"
+    ]
+  },
+  {
+    "name": "reactivation_opened",
+    "trigger": "message opened",
+    "required_payload": [
+      "campaign_id"
+    ]
+  },
+  {
+    "name": "notification_sent",
+    "trigger": "eligible message delivered",
+    "required_payload": [
+      "campaign_id"
+    ]
+  },
+  {
+    "name": "notification_opted_out",
+    "trigger": "player unsubscribed",
+    "required_payload": [
+      "campaign_id"
+    ]
+  },
+  {
+    "name": "survey_submitted",
+    "trigger": "feedback recorded",
+    "required_payload": [
+      "feedback_id",
+      "rating"
+    ]
+  },
+  {
+    "name": "support_ticket_created",
+    "trigger": "ticket created",
+    "required_payload": [
+      "feedback_id",
+      "category"
+    ]
+  },
+  {
+    "name": "upgrade_requested",
+    "trigger": "upgrade attempted",
+    "required_payload": [
+      "request_id",
+      "item_id",
+      "outcome"
+    ]
+  },
+  {
+    "name": "survey_invited",
+    "trigger": "survey shown",
+    "required_payload": [
+      "survey_id"
+    ]
+  },
+  {
+    "name": "mission_completed",
+    "trigger": "mission completion committed",
+    "required_payload": [
+      "mission_id",
+      "party_id"
+    ]
+  },
+  {
+    "name": "reward_entitled",
+    "trigger": "reward earned",
+    "required_payload": [
+      "reward_id",
+      "reference_id"
+    ]
+  }
+]
