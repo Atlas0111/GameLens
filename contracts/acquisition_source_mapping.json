@@ -1,0 +1,47 @@
+{
+  "status": "candidate_fixture_mapping",
+  "universe": "aether-acquisition-fixture-v1",
+  "relations": [
+    {
+      "table": "dim_player",
+      "source": "account_created",
+      "rule": "registered_at=event_timestamp; registration region/platform immutable; server/account_type from payload"
+    },
+    {
+      "table": "dim_player_history",
+      "source": "account_created",
+      "rule": "one initial interval; registration platform remains primary; secondary link does not imply primary-platform change; profile changes pending"
+    },
+    {
+      "table": "dim_identity",
+      "source": "install_attributed + account_linked",
+      "rule": "anonymous interval until verified link, then linked interval; reinstall uses existing identity"
+    },
+    {
+      "table": "fact_install",
+      "source": "install_attributed + account_linked",
+      "rule": "as-of verified link resolves player; first initial link unique per account; other installs never replace acquisition; both event and ingestion time below cutoff"
+    },
+    {
+      "table": "dim_channel",
+      "source": "config/acquisition_rules.json",
+      "rule": "channel ID/name/paid flag"
+    },
+    {
+      "table": "dim_campaign",
+      "source": "config/acquisition_rules.json + config/game.json",
+      "rule": "one baseline campaign per channel, half-open calendar"
+    },
+    {
+      "table": "fact_marketing_spend",
+      "source": "independent daily budget generator",
+      "rule": "day/channel/campaign/market integer USD cents; cost not inferred from install or purchase outcomes"
+    }
+  ],
+  "pending": [
+    "profile_changed SCD updates",
+    "late correction and independent install/registration cohort maturity",
+    "full warehouse source SQL",
+    "canonical acquisition scenario and channel quality effects"
+  ]
+}
