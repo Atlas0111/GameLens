@@ -1,0 +1,282 @@
+[
+  {
+    "name": "mart_player_daily",
+    "primary_key": [
+      "universe_id",
+      "player_id",
+      "date_key"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "player_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "date_key",
+        "type": "DATE",
+        "nullable": false
+      },
+      {
+        "name": "registration_date",
+        "type": "DATE",
+        "nullable": false
+      },
+      {
+        "name": "registration_region_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "active",
+        "type": "BOOLEAN",
+        "nullable": false
+      },
+      {
+        "name": "session_starts",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "foreground_seconds",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "settled_orders",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "gross_minor",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "net_receipts_minor",
+        "type": "BIGINT",
+        "nullable": false
+      }
+    ],
+    "parents": [
+      "dim_player",
+      "fact_session",
+      "fact_player_event",
+      "fact_purchase",
+      "fact_payment_event",
+      "fact_progression"
+    ],
+    "metrics": [
+      "dau",
+      "wau",
+      "mau",
+      "new_players",
+      "returning_players",
+      "stickiness",
+      "sessions",
+      "sessions_per_dau",
+      "playtime_minutes",
+      "minutes_per_active",
+      "active_days_per_player",
+      "payer_rate"
+    ],
+    "rule": "One row per registered account per UTC day through inclusive complete as_of date, including inactive rows. Session counts on start date; foreground seconds split at UTC midnight from validated nonoverlapping intervals. Qualifying gameplay is accepted gameplay activity on event day; not login or purchase alone. Aggregate each source separately to player-day before joining spine. Signed payment adjustments linked to original order owner but dated by posting day. No filtering by active flag for financial amounts.",
+    "status": "candidate; bounded fixture only"
+  },
+  {
+    "name": "mart_retention_cohort",
+    "primary_key": [
+      "universe_id",
+      "registration_date",
+      "registration_region_id",
+      "age_day"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "registration_date",
+        "type": "DATE",
+        "nullable": false
+      },
+      {
+        "name": "registration_region_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "age_day",
+        "type": "INTEGER",
+        "nullable": false
+      },
+      {
+        "name": "mature",
+        "type": "BOOLEAN",
+        "nullable": false
+      },
+      {
+        "name": "mature_players",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "exact_active_players",
+        "type": "BIGINT",
+        "nullable": true
+      },
+      {
+        "name": "rolling_7_30_active_players",
+        "type": "BIGINT",
+        "nullable": true
+      }
+    ],
+    "parents": [
+      "mart_player_daily",
+      "dim_player"
+    ],
+    "metrics": [
+      "d1_retention",
+      "d3_retention",
+      "d7_retention",
+      "d14_retention",
+      "d30_retention",
+      "rolling_d7_to_d30"
+    ],
+    "rule": "One row per registration UTC date, registration region, age 1/3/7/14/30; immature rows retain zero mature denominator and null numerator. Exact active flags on anchor+age; rolling D7–D30 computed as distinct cohort members active at least once across both endpoints, only at age 30 after full maturity. Region groups disjoint; no summing distinct across ages.",
+    "status": "candidate; bounded fixture only"
+  },
+  {
+    "name": "mart_revenue_daily",
+    "primary_key": [
+      "universe_id",
+      "date_key",
+      "region_id",
+      "platform_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "date_key",
+        "type": "DATE",
+        "nullable": false
+      },
+      {
+        "name": "region_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "platform_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "gross_bookings_minor",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "refunds_minor",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "tax_net_minor",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "platform_fees_net_minor",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "net_receipts_minor",
+        "type": "BIGINT",
+        "nullable": false
+      }
+    ],
+    "parents": [
+      "fact_purchase",
+      "fact_payment_event",
+      "dim_sku"
+    ],
+    "metrics": [
+      "gross_bookings",
+      "net_receipts",
+      "refunds",
+      "tax_net",
+      "platform_fees_net"
+    ],
+    "rule": "Order settlement records gross, tax, fee on settlement date; refund and fee corrections on posted date and original order region/platform. Union postings then group; never join raw order rows to multiple adjustments before summing order gross. USD cents only, signed net receipts. Include refund-only days; global day spine for no-posting days at executive layer.",
+    "status": "candidate; bounded fixture only"
+  },
+  {
+    "name": "mart_executive_kpi",
+    "primary_key": [
+      "universe_id",
+      "date_key"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "date_key",
+        "type": "DATE",
+        "nullable": false
+      },
+      {
+        "name": "dau",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "gross_bookings_minor",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "refunds_minor",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "net_receipts_minor",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "arpdau_minor",
+        "type": "DOUBLE",
+        "nullable": true
+      }
+    ],
+    "parents": [
+      "mart_player_daily",
+      "mart_revenue_daily",
+      "mart_retention_cohort",
+      "mart_experience_daily",
+      "mart_forecast_inputs"
+    ],
+    "metrics": [
+      "arpdau"
+    ],
+    "rule": "All-only UTC calendar day, aggregate daily activity and revenue independently before joining complete date spine. ARPDAU = signed daily net receipts minor / DAU, null when DAU=0. No averaging daily ARPDAU for longer period; new period metric requires explicit contract.",
+    "status": "candidate; bounded fixture only"
+  }
+]
