@@ -1,0 +1,185 @@
+{
+  "version": "0.1.0-candidate",
+  "status": "unfrozen_candidate",
+  "source_specs": [
+    "SP02",
+    "SP03",
+    "SP04",
+    "SP05"
+  ],
+  "progression": {
+    "xp_threshold_coefficient": 100,
+    "upgrade_base_gold": 50,
+    "upgrade_quadratic_gold": 25,
+    "win_gold_base": 20,
+    "win_gold_per_level": 5,
+    "win_xp_base": 15,
+    "win_xp_per_level": 3,
+    "initial_gold": 100,
+    "initial_gems": 0,
+    "max_upgrade_level": 10,
+    "difficulty_base": 0.2,
+    "difficulty_per_level": 0.04
+  },
+  "tutorial": {
+    "version": "tutorial-v1",
+    "steps": [
+      "movement",
+      "combat",
+      "ability",
+      "inventory",
+      "first_quest"
+    ],
+    "skip_allowed": true,
+    "activation_requires_completion_and_win": true
+  },
+  "features": [
+    {
+      "id": "guild",
+      "min_level": 8
+    },
+    {
+      "id": "coop",
+      "min_level": 10
+    },
+    {
+      "id": "store",
+      "min_level": 1,
+      "tutorial_gate": true
+    },
+    {
+      "id": "season",
+      "min_level": 10
+    }
+  ],
+  "versions": [
+    {
+      "id": "v1.0",
+      "start": "2024-01-01",
+      "available_level_cap": 40
+    },
+    {
+      "id": "v1.1",
+      "start": "2025-05-01",
+      "available_level_cap": 50
+    }
+  ],
+  "items": [
+    {
+      "id": "starter_equipment",
+      "type": "equipment",
+      "name": "Starter Equipment"
+    },
+    {
+      "id": "cosmetic_basic",
+      "type": "cosmetic",
+      "name": "Basic Cosmetic"
+    },
+    {
+      "id": "cosmetic_deluxe",
+      "type": "cosmetic",
+      "name": "Deluxe Cosmetic"
+    },
+    {
+      "id": "cosmetic_premium",
+      "type": "cosmetic",
+      "name": "Premium Cosmetic"
+    },
+    {
+      "id": "cosmetic_starter",
+      "type": "cosmetic",
+      "name": "Starter Bundle Cosmetic"
+    },
+    {
+      "id": "cosmetic_pass",
+      "type": "cosmetic",
+      "name": "Season Cosmetic"
+    }
+  ],
+  "skus": [
+    {
+      "id": "cosmetic_basic",
+      "type": "cosmetic",
+      "price_minor": 299,
+      "item_id": "cosmetic_basic"
+    },
+    {
+      "id": "cosmetic_deluxe",
+      "type": "cosmetic",
+      "price_minor": 499,
+      "item_id": "cosmetic_deluxe"
+    },
+    {
+      "id": "cosmetic_premium",
+      "type": "cosmetic",
+      "price_minor": 999,
+      "item_id": "cosmetic_premium"
+    },
+    {
+      "id": "starter_bundle",
+      "type": "bundle",
+      "price_minor": 499,
+      "item_id": "cosmetic_starter"
+    },
+    {
+      "id": "battle_pass",
+      "type": "pass",
+      "price_minor": 999
+    },
+    {
+      "id": "gems_small",
+      "type": "gem_pack",
+      "price_minor": 499,
+      "gem_quantity": 500
+    },
+    {
+      "id": "gems_medium",
+      "type": "gem_pack",
+      "price_minor": 999,
+      "gem_quantity": 1100
+    },
+    {
+      "id": "gems_large",
+      "type": "gem_pack",
+      "price_minor": 1999,
+      "gem_quantity": 2400
+    }
+  ],
+  "offers": [
+    {
+      "id": "starter_offer",
+      "sku_id": "starter_bundle",
+      "start": "2024-06-01",
+      "end_exclusive": "2024-09-01",
+      "eligibility_rule_id": "store_unlocked_never_payer"
+    }
+  ],
+  "pass": {
+    "tier_count": 30,
+    "xp_per_tier": 100,
+    "free_gold_per_tier": 25,
+    "paid_final_tier_item_id": "cosmetic_pass"
+  },
+  "liveops": [
+    {
+      "id": "event_20250110",
+      "start": "2025-01-10",
+      "end_exclusive": "2025-01-24",
+      "eligibility_rule_id": "level_10"
+    }
+  ],
+  "finance": {
+    "tax_inclusive_numerator": 5,
+    "tax_inclusive_denominator": 105,
+    "platform_fee_numerator": 15,
+    "platform_fee_denominator": 100
+  },
+  "candidate_assumptions": [
+    "Initial gold grant 100; no initial gems; upgrade cap 10.",
+    "Difficulty coefficient 0.2 + 0.04 * level; campaign cap 40 until 2025-05-01 then 50; two version IDs.",
+    "Catalog item IDs, gem pack quantities and offer dates/eligibility are proposed; pricing follows SP02.",
+    "Free pass reward 25 gold per tier and paid final-tier cosmetic; no paid gameplay power.",
+    "Seasons start at universe start in 60-day intervals; last season may extend beyond observation cutoff.",
+    "LiveOps event eligibility level 10; no configured effect sizes or scenario modifiers."
+  ]
+}

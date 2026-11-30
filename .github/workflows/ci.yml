@@ -26,6 +26,7 @@ jobs:
       - run: python scripts/validate_dependency_lock.py
       - run: python scripts/validate_design.py
       - run: python scripts/validate_phase0_acceptance.py
+      - run: python scripts/validate_canonical_config.py
       - run: python pilot/sql_checks.py
       - run: python scripts/validate_phase0b.py
       - run: python scripts/validate_phase0c_slice.py
@@ -44,6 +45,7 @@ jobs:
             build/phase0c/warehouse_pilot_evidence.json
             build/phase0c/bi_export_evidence.json
             build/phase0c/resource_benchmark.json
+            build/phase0c/configuration/evidence.json
           if-no-files-found: error
           retention-days: 14
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
