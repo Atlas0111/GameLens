@@ -1,0 +1,1 @@
+select * from {{ ref('mart_retention_cohort') }} where (not mature and (mature_players<>0 or exact_active_players is not null)) or (mature and (exact_active_players is null or exact_active_players>mature_players))

@@ -1,0 +1,9 @@
+name: gamelens_vertical
+version: '0.1.0'
+config-version: 2
+profile: gamelens_vertical
+model-paths: [models]
+test-paths: [tests]
+models:
+  gamelens_vertical:
+    +materialized: table

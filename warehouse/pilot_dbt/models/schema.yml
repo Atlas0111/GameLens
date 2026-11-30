@@ -1,0 +1,23 @@
+version: 2
+sources:
+  - name: pilot
+    schema: main
+    tables:
+      - name: raw_events
+models:
+  - name: stg_events
+    columns:
+      - name: event_id
+        data_tests: [not_null, unique]
+  - name: dim_player
+    columns:
+      - name: player_id
+        data_tests: [not_null, unique]
+  - name: fact_session
+    columns:
+      - name: session_id
+        data_tests: [not_null, unique]
+  - name: fact_purchase
+    columns:
+      - name: order_id
+        data_tests: [not_null, unique]

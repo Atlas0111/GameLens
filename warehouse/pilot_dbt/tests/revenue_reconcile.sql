@@ -1,0 +1,1 @@
+with a as (select sum(net_receipts_minor) v from {{ ref('mart_player_daily') }}), b as (select sum(net_receipts_minor) v from {{ ref('mart_revenue_daily') }}), c as (select sum(net_receipts_minor) v from {{ ref('mart_executive_kpi') }}) select * from a,b,c where a.v is distinct from b.v or b.v is distinct from c.v
