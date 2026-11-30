@@ -1,0 +1,107 @@
+[
+  {
+    "relation": "lifecycle_anchor_detail",
+    "serves": "mart_player_lifetime",
+    "required_detail": "player, anchor type and date; frozen eligibility, follow-up maturity, returned flag; activation and first inactivity time-to-event with censor date.",
+    "required_sources": "fact_tutorial_step; fact_level_attempt; qualified activity; account registration",
+    "status": "candidate; physical schema and upstream event mappings open"
+  },
+  {
+    "relation": "sku_order_detail",
+    "serves": "mart_monetization_sku",
+    "required_detail": "one order with player ID, settlement timestamp, original SKU/market/platform, gross USD cents and first positive refund timestamp; includes refund-only subsequent postings in financial mart.",
+    "required_sources": "fact_purchase; fact_payment_event; stable order identity",
+    "status": "candidate; physical schema and upstream event mappings open"
+  },
+  {
+    "relation": "commerce_anchor_detail",
+    "serves": "mart_purchase_funnel",
+    "required_detail": "player/exposure/attempt anchors as appropriate; first and second settlement, qualified activity, store visit, linked checkout attempt, terminal status, maturity; distinct players recomputed per slice.",
+    "required_sources": "fact_offer_exposure; fact_purchase; fact_payment_event; fact_player_event; dim_player; mart_player_daily",
+    "status": "candidate; physical schema and upstream event mappings open"
+  },
+  {
+    "relation": "ftue_player_detail",
+    "serves": "mart_ftue_funnel",
+    "required_detail": "one registration with tutorial start/completion, ordered step timestamps, skip flag, first combat win, registration timestamp and complete observation cutoff.",
+    "required_sources": "fact_tutorial_step; fact_player_event; fact_level_attempt; dim_player",
+    "status": "candidate; physical schema and upstream event mappings open"
+  },
+  {
+    "relation": "level_attempt_detail",
+    "serves": "mart_level_performance",
+    "required_detail": "attempt/player/start/end/outcome/version, ordered attempts through first win; first failed anchor per player/level/version within slice, next attempt and 24h maturity.",
+    "required_sources": "fact_level_attempt; dim_level; dim_player",
+    "status": "candidate; physical schema and upstream event mappings open"
+  },
+  {
+    "relation": "feature_anchor_detail",
+    "serves": "mart_feature_adoption",
+    "required_detail": "player/feature first eligibility date, first use and distinct use dates, maturity for eligibility and adopter windows, eligibility version.",
+    "required_sources": "dim_feature; fact_player_event; mart_player_daily; fact_progression",
+    "status": "candidate; physical schema and upstream event mappings open"
+  },
+  {
+    "relation": "progression_anchor_detail",
+    "serves": "mart_progression_daily",
+    "required_detail": "player first eligible below level 10, anchor date, first level-10 attainment, D14 maturity; version-specific content unlock/clear state.",
+    "required_sources": "fact_progression; fact_level_attempt; dim_level; mart_player_daily",
+    "status": "candidate; physical schema and upstream event mappings open"
+  },
+  {
+    "relation": "economy_request_detail",
+    "serves": "mart_economy_daily",
+    "required_detail": "unique upgrade request, player/date, required asset, outcome incl insufficient resources; request-level dedupe across multi-asset requests.",
+    "required_sources": "fact_currency_transaction; fact_inventory_transaction; dim_currency; dim_item; fact_player_event; dim_player",
+    "status": "candidate; physical schema and upstream event mappings open"
+  },
+  {
+    "relation": "event_entitlement_detail",
+    "serves": "mart_liveops_event",
+    "required_detail": "player/event/entitlement IDs, earn and claim timestamps; required mission completion; original event start/end timestamps.",
+    "required_sources": "fact_liveops_participation; dim_liveops_event; mart_player_daily; reward entitlement event fields",
+    "status": "candidate; physical schema and upstream event mappings open"
+  },
+  {
+    "relation": "season_entitlement_detail",
+    "serves": "mart_season_performance",
+    "required_detail": "player/season eligibility timestamp, pass SKU-to-season mapping, purchase order IDs and progression timestamps.",
+    "required_sources": "fact_battle_pass_progress; dim_season; mart_player_daily; fact_purchase; dim_sku",
+    "status": "candidate; physical schema and upstream event mappings open"
+  },
+  {
+    "relation": "acquisition_attribution_detail",
+    "serves": "mart_acquisition_cohort",
+    "required_detail": "unique install with paid flag, canonical install-to-account attribution, registration date, player posting-date net receipts, independent marketing cost ledger; separate install/registration anchors and zero-outcome cohort members.",
+    "required_sources": "fact_install; fact_marketing_spend; mart_player_daily; dim_player; attribution policy",
+    "status": "candidate; physical schema and upstream event mappings open"
+  },
+  {
+    "relation": "social_anchor_detail",
+    "serves": "mart_social_daily",
+    "required_detail": "membership intervals, eligible nonmember anchor and join timestamp, accepted interaction, stable party/mission completion identity, guild membership at period start.",
+    "required_sources": "fact_social_interaction; fact_guild_membership; mart_player_daily",
+    "status": "candidate; physical schema and upstream event mappings open"
+  },
+  {
+    "relation": "experience_observation_detail",
+    "serves": "mart_experience_daily",
+    "required_detail": "session/player/context/crash/network flags, latency samples, terminal payment attempt IDs, support ticket/player, survey invitation and valid response IDs/timestamps; qualified activity membership per slice.",
+    "required_sources": "fact_technical_event; fact_session; fact_player_feedback; fact_payment_event; mart_player_daily",
+    "status": "candidate; physical schema and upstream event mappings open"
+  },
+  {
+    "relation": "experiment_analysis_detail",
+    "serves": "mart_experiment_outcomes",
+    "required_detail": "frozen eligible player-to-unit membership, assignment/exposure timestamps, per-player outcomes incl net receipts and optout, cluster counts/weights, registered estimator and inference results keyed by protocol/outcome/window.",
+    "required_sources": "fact_experiment_assignment; fact_experiment_exposure; player-day and domain marts; experiment protocol registry",
+    "status": "candidate; physical schema and upstream event mappings open"
+  },
+  {
+    "relation": "forecast_prediction_detail",
+    "serves": "mart_forecast_inputs",
+    "required_detail": "target/date/origin/model/holdout fold, actual, prediction, lower and upper prediction bounds, training cutoff; evaluate unique target dates per declared fold.",
+    "required_sources": "mart_player_daily; mart_revenue_daily; dim_season; dim_game_version; model outputs",
+    "status": "candidate; physical schema and upstream event mappings open"
+  }
+]

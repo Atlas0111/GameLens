@@ -142,5 +142,765 @@
     "mart": "mart_executive_kpi",
     "calculation": "net_receipts_minor / NULLIF(dau,0) on day; output minor units",
     "status": "candidate calculation; not production SQL"
+  },
+  {
+    "metric_id": "activation_rate",
+    "mart": "mart_player_lifetime",
+    "calculation": "SUM(activated_d1)/SUM(d1_mature) at selected as_of and registration cohort; only mature flags",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "lifecycle_anchor_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "dormancy_rate",
+    "mart": "mart_player_lifetime",
+    "calculation": "COUNT activated AND inactive_days 7..29 / COUNT activated at as_of",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "lifecycle_anchor_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "churn_proxy_rate",
+    "mart": "mart_player_lifetime",
+    "calculation": "COUNT activated AND inactive_days>=30 / COUNT activated at as_of",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "lifecycle_anchor_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "reactivation_rate",
+    "mart": "mart_player_lifetime",
+    "calculation": "distinct eligible accounts returning within 14 elapsed days after frozen dormant/churn anchor / distinct mature eligible accounts; one first anchor per account per window",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "lifecycle_anchor_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "median_time_to_churn",
+    "mart": "mart_player_lifetime",
+    "calculation": "Kaplan–Meier median from activation to first 30-day inactivity confirmation; right censor at as_of; null if survival never <=0.5",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "lifecycle_anchor_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "paying_players",
+    "mart": "mart_monetization_sku",
+    "calculation": "COUNT DISTINCT player_id among settled orders in slice",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "sku_order_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "arppu",
+    "mart": "mart_monetization_sku",
+    "calculation": "SUM gross_minor / COUNT DISTINCT player_id over settled order slice",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "sku_order_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "orders",
+    "mart": "mart_monetization_sku",
+    "calculation": "COUNT DISTINCT order_id settled in slice",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "sku_order_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "orders_per_payer",
+    "mart": "mart_monetization_sku",
+    "calculation": "COUNT DISTINCT order_id / COUNT DISTINCT player_id over same settled orders",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "sku_order_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "aov",
+    "mart": "mart_monetization_sku",
+    "calculation": "SUM gross_minor / COUNT DISTINCT order_id",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "sku_order_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "refund_order_rate",
+    "mart": "mart_monetization_sku",
+    "calculation": "COUNT mature orders with positive posted refund within 30 elapsed days / COUNT mature orders; as_of cutoff",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "sku_order_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "top_1pct_payer_share",
+    "mart": "mart_monetization_sku",
+    "calculation": "SUM gross_minor of top ceil(0.01*n) payers ranked by player total desc then player_id / all payer gross; recompute slice",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "sku_order_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "sku_revenue_share",
+    "mart": "mart_monetization_sku",
+    "calculation": "SUM gross_minor selected SKU / SUM gross_minor all SKUs with otherwise identical filters",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "sku_order_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "first_purchase_d14",
+    "mart": "mart_purchase_funnel",
+    "calculation": "COUNT registrations first settled D0..D14 UTC / COUNT D14-mature registrations",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "commerce_anchor_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "repeat_purchase_d30",
+    "mart": "mart_purchase_funnel",
+    "calculation": "COUNT first payers with second distinct order within 30 elapsed days / COUNT first payers mature 30 days",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "commerce_anchor_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "store_visit_rate",
+    "mart": "mart_purchase_funnel",
+    "calculation": "COUNT DISTINCT active players who visited store within slice / COUNT DISTINCT active players same slice",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "commerce_anchor_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "offer_checkout_rate",
+    "mart": "mart_purchase_funnel",
+    "calculation": "COUNT DISTINCT exposed players with linked checkout within 24h of first eligible exposure in slice / COUNT DISTINCT 24h-mature exposed players",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "commerce_anchor_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "checkout_success_rate",
+    "mart": "mart_purchase_funnel",
+    "calculation": "COUNT terminal checkout attempts with settled status / COUNT terminal attempts; attempt dedupe, not order count",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "commerce_anchor_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "tutorial_start_rate",
+    "mart": "mart_ftue_funnel",
+    "calculation": "COUNT D1-mature registrations tutorial started D0..D1 / COUNT D1-mature registrations",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "ftue_player_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "tutorial_completion_rate",
+    "mart": "mart_ftue_funnel",
+    "calculation": "COUNT D1-mature registrations completed ordered tutorial D0..D1 / COUNT D1-mature registrations",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "ftue_player_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "tutorial_step_conversion",
+    "mart": "mart_ftue_funnel",
+    "calculation": "COUNT DISTINCT players completing selected reached step in ordered D0..D1 / COUNT DISTINCT players reaching it in D0..D1, mature registrations",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "ftue_player_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "tutorial_skip_rate",
+    "mart": "mart_ftue_funnel",
+    "calculation": "COUNT DISTINCT mature tutorial starters skipping >=1 step / COUNT DISTINCT mature tutorial starters, D0..D1",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "ftue_player_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "time_to_value_p50",
+    "mart": "mart_ftue_funnel",
+    "calculation": "median elapsed minutes from registration to first combat win among observed achievers by as_of; disclose nonachiever/censor count",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "ftue_player_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "time_to_value_24h",
+    "mart": "mart_ftue_funnel",
+    "calculation": "COUNT players first combat win within 24 elapsed hours / COUNT registrations mature 24h",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "ftue_player_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "level_attempts",
+    "mart": "mart_level_performance",
+    "calculation": "COUNT distinct valid attempt IDs started in slice",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "level_attempt_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "level_win_rate",
+    "mart": "mart_level_performance",
+    "calculation": "SUM wins / SUM terminal_attempts",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "level_attempt_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "level_fail_rate",
+    "mart": "mart_level_performance",
+    "calculation": "SUM fails / SUM terminal_attempts",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "level_attempt_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "level_abandon_rate",
+    "mart": "mart_level_performance",
+    "calculation": "SUM abandons / SUM terminal_attempts",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "level_attempt_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "retry_rate",
+    "mart": "mart_level_performance",
+    "calculation": "COUNT distinct players with retry within 24h after first failure in slice / COUNT distinct mature first-failure players; same level/version",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "level_attempt_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "level_duration_p50",
+    "mart": "mart_level_performance",
+    "calculation": "median terminal attempt duration seconds across attempt detail",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "level_attempt_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "attempts_to_first_win",
+    "mart": "mart_level_performance",
+    "calculation": "median count of attempts through first win per player/level/version among observed winners; anchor first attempt in slice",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "level_attempt_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "feature_eligibles",
+    "mart": "mart_feature_adoption",
+    "calculation": "COUNT DISTINCT player_id first eligible for feature in anchor slice",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "feature_anchor_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "feature_adoption_d7",
+    "mart": "mart_feature_adoption",
+    "calculation": "COUNT DISTINCT mature eligible players first use within 7 elapsed days / COUNT DISTINCT 7-day mature eligible players",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "feature_anchor_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "feature_repeat_rate",
+    "mart": "mart_feature_adoption",
+    "calculation": "COUNT DISTINCT mature adopters using feature on >=2 UTC dates in 14 days from first adoption / COUNT DISTINCT 14-day mature adopters",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "feature_anchor_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "progression_milestone_d14",
+    "mart": "mart_progression_daily",
+    "calculation": "COUNT first eligible players attaining level 10 within 14 elapsed days / COUNT mature first eligible players",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "progression_anchor_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "xp_per_active_day",
+    "mart": "mart_progression_daily",
+    "calculation": "SUM earned_xp / SUM active player-day flags in same window",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "progression_anchor_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "content_exhaustion_rate",
+    "mart": "mart_progression_daily",
+    "calculation": "COUNT DISTINCT players active and all available campaign levels cleared on selected day / COUNT DISTINCT active players on day",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "progression_anchor_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "currency_sources",
+    "mart": "mart_economy_daily",
+    "calculation": "SUM credits for selected currency_id in period",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "economy_request_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "currency_sinks",
+    "mart": "mart_economy_daily",
+    "calculation": "SUM debits (absolute) for selected currency_id in period",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "economy_request_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "currency_net_flow",
+    "mart": "mart_economy_daily",
+    "calculation": "SUM signed_net for selected currency_id in period",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "economy_request_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "source_sink_ratio",
+    "mart": "mart_economy_daily",
+    "calculation": "SUM nonadjustment_credits / SUM nonadjustment_debits selected currency",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "economy_request_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "currency_balance_total",
+    "mart": "mart_economy_daily",
+    "calculation": "SUM closing_balance across entitled players for selected currency on end date",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "economy_request_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "currency_balance_p50",
+    "mart": "mart_economy_daily",
+    "calculation": "median closing_balance across entitled players for selected currency on end date",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "economy_request_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "currency_balance_p90",
+    "mart": "mart_economy_daily",
+    "calculation": "P90 continuous quantile of closing_balance across entitled players for selected currency on end date",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "economy_request_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "item_sources",
+    "mart": "mart_economy_daily",
+    "calculation": "SUM credits selected item_id in period",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "economy_request_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "item_sinks",
+    "mart": "mart_economy_daily",
+    "calculation": "SUM debits selected item_id in period",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "economy_request_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "resource_shortage_rate",
+    "mart": "mart_economy_daily",
+    "calculation": "COUNT distinct upgrade requests denied for insufficient resource / COUNT distinct upgrade requests; no multiplication by assets",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "economy_request_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "event_participation_rate",
+    "mart": "mart_liveops_event",
+    "calculation": "COUNT eligible players with joined_at in event / COUNT eligible players",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "event_entitlement_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "event_completion_rate",
+    "mart": "mart_liveops_event",
+    "calculation": "COUNT participants with completed_at in event / COUNT participants",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "event_entitlement_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "reward_claim_rate",
+    "mart": "mart_liveops_event",
+    "calculation": "SUM claimed_entitlements / SUM earned_entitlements; claim within published deadline",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "event_entitlement_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "event_active_days",
+    "mart": "mart_liveops_event",
+    "calculation": "SUM active_days per player/event; report as player-event-days",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "event_entitlement_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "post_event_active_rate",
+    "mart": "mart_liveops_event",
+    "calculation": "COUNT mature participants with qualified activity in 7 complete UTC days following event / COUNT mature participants",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "event_entitlement_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "pass_purchase_rate",
+    "mart": "mart_season_performance",
+    "calculation": "COUNT eligible players with pass_purchased / COUNT eligible players",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "season_entitlement_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "pass_completion_rate",
+    "mart": "mart_season_performance",
+    "calculation": "COUNT participated players highest_tier>=final_tier / COUNT participated players",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "season_entitlement_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "pass_gross_bookings",
+    "mart": "mart_season_performance",
+    "calculation": "SUM pass_gross_minor for settled mapped pass SKUs in season",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "season_entitlement_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "installs",
+    "mart": "mart_acquisition_cohort",
+    "calculation": "COUNT DISTINCT install_id in install cohort slice",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "acquisition_attribution_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "paid_installs",
+    "mart": "mart_acquisition_cohort",
+    "calculation": "COUNT DISTINCT paid install_id in install cohort slice",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "acquisition_attribution_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "marketing_spend",
+    "mart": "mart_acquisition_cohort",
+    "calculation": "SUM spend_minor once per date/channel/campaign/market from cost ledger",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "acquisition_attribution_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "cpi",
+    "mart": "mart_acquisition_cohort",
+    "calculation": "SUM matched spend / COUNT DISTINCT paid installs",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "acquisition_attribution_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "cac",
+    "mart": "mart_acquisition_cohort",
+    "calculation": "SUM matched spend / COUNT DISTINCT new accounts attributed to matched installs",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "acquisition_attribution_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "ltv_d30",
+    "mart": "mart_acquisition_cohort",
+    "calculation": "SUM signed net receipts D0..D30 registration age of D30-mature accounts / COUNT mature accounts; registration anchor",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "acquisition_attribution_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "ltv_d90",
+    "mart": "mart_acquisition_cohort",
+    "calculation": "SUM signed net receipts D0..D90 registration age of D90-mature accounts / COUNT mature accounts; registration anchor",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "acquisition_attribution_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "roas_d30",
+    "mart": "mart_acquisition_cohort",
+    "calculation": "SUM signed net receipts linked to paid installs D0..D30 install age / SUM matched paid install cohort spend; mature cohort only",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "acquisition_attribution_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "roas_d90",
+    "mart": "mart_acquisition_cohort",
+    "calculation": "SUM signed net receipts linked to paid installs D0..D90 install age / SUM matched paid install cohort spend; mature cohort only",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "acquisition_attribution_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "payback_day",
+    "mart": "mart_acquisition_cohort",
+    "calculation": "minimum mature install age where cumulative paid cohort net receipts>=matched positive spend; null if never reached or zero spend",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "acquisition_attribution_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "guild_participation_rate",
+    "mart": "mart_social_daily",
+    "calculation": "COUNT DISTINCT active players guild members on active day / COUNT DISTINCT active players in slice",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "social_anchor_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "guild_join_rate",
+    "mart": "mart_social_daily",
+    "calculation": "COUNT first eligible nonmembers joining within 14 elapsed days / COUNT mature first eligible nonmembers",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "social_anchor_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "coop_participation_rate",
+    "mart": "mart_social_daily",
+    "calculation": "COUNT DISTINCT active players completing coop within slice / COUNT DISTINCT active players",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "social_anchor_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "coop_completions",
+    "mart": "mart_social_daily",
+    "calculation": "COUNT DISTINCT party_id,mission_id completed in slice; mission identity must be unique across universe",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "social_anchor_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "friend_engagement_rate",
+    "mart": "mart_social_daily",
+    "calculation": "COUNT DISTINCT active players accepted friend/coop interaction in slice / COUNT DISTINCT active players",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "social_anchor_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "guild_leave_rate",
+    "mart": "mart_social_daily",
+    "calculation": "COUNT start-of-window guild members leaving their starting membership during window / COUNT start-of-window guild members",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "social_anchor_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "crash_free_session_rate",
+    "mart": "mart_experience_daily",
+    "calculation": "(SUM valid_sessions - SUM crashed_sessions) / SUM valid_sessions",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "experience_observation_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "crash_free_player_rate",
+    "mart": "mart_experience_daily",
+    "calculation": "COUNT DISTINCT active players with no crash in slice / COUNT DISTINCT active players; private player/session detail",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "experience_observation_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "latency_p95",
+    "mart": "mart_experience_daily",
+    "calculation": "continuous P95 of eligible latency samples in slice; disclose sampled/eligible session coverage",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "experience_observation_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "network_error_rate",
+    "mart": "mart_experience_daily",
+    "calculation": "SUM network_error_sessions / SUM valid_sessions",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "experience_observation_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "payment_success_rate",
+    "mart": "mart_experience_daily",
+    "calculation": "SUM settled_payments / SUM terminal_payments",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "experience_observation_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "support_ticket_rate",
+    "mart": "mart_experience_daily",
+    "calculation": "COUNT DISTINCT active players with support ticket in slice / COUNT DISTINCT active players",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "experience_observation_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "survey_rating_mean",
+    "mart": "mart_experience_daily",
+    "calculation": "SUM latest valid rating per responding player in slice / COUNT DISTINCT responding players",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "experience_observation_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "survey_response_rate",
+    "mart": "mart_experience_daily",
+    "calculation": "COUNT DISTINCT invited players responding within declared survey window / COUNT DISTINCT mature invited players",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "experience_observation_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "event_incremental_receipts",
+    "mart": "mart_experiment_outcomes",
+    "calculation": "prespecified ITT net-receipt effect per target eligible unit times number of corresponding target eligible units; cluster estimand must use server count for per-server effect",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "experiment_analysis_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "non_event_receipt_delta",
+    "mart": "mart_experiment_outcomes",
+    "calculation": "prespecified ITT contrast of non-event cumulative receipts per assigned unit; define mutually exclusive SKU attribution",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "experiment_analysis_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "experiment_itt_effect",
+    "mart": "mart_experiment_outcomes",
+    "calculation": "treatment minus control mean of mature assigned unit outcome; ratio/cluster estimands require registered estimator, not generic unweighted player mean",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "experiment_analysis_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "experiment_ci_lower",
+    "mart": "mart_experiment_outcomes",
+    "calculation": "lower endpoint from registered 95% CI procedure for primary estimand",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "experiment_analysis_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "experiment_ci_upper",
+    "mart": "mart_experiment_outcomes",
+    "calculation": "upper endpoint from registered 95% CI procedure for primary estimand",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "experiment_analysis_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "experiment_srm_p",
+    "mart": "mart_experiment_outcomes",
+    "calculation": "chi-square allocation GOF using randomized units and planned allocation by stratum; no player-level SRM for server assignment",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "experiment_analysis_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "experiment_exposure_rate",
+    "mart": "mart_experiment_outcomes",
+    "calculation": "COUNT assigned mature units with >=1 exposure / COUNT assigned mature units",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "experiment_analysis_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "experiment_power",
+    "mart": "mart_experiment_outcomes",
+    "calculation": "registered pretrial rejection probability at MDE under assumed variance, allocation and cluster design",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "experiment_analysis_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "experiment_net_receipts_per_eligible",
+    "mart": "mart_experiment_outcomes",
+    "calculation": "SUM mature assigned eligible player net receipts / COUNT mature assigned eligible players; include nonbuyers",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "experiment_analysis_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "experiment_active_days",
+    "mart": "mart_experiment_outcomes",
+    "calculation": "SUM mature assigned eligible player active days / COUNT mature assigned eligible players",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "experiment_analysis_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "experiment_optout_rate",
+    "mart": "mart_experiment_outcomes",
+    "calculation": "COUNT mature assigned eligible players opting out in window / COUNT mature assigned eligible players",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "experiment_analysis_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "forecast_mae",
+    "mart": "mart_forecast_inputs",
+    "calculation": "mean abs(prediction-actual) on declared holdout fold",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "forecast_prediction_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "forecast_rmse",
+    "mart": "mart_forecast_inputs",
+    "calculation": "sqrt(mean squared prediction-actual on declared holdout fold)",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "forecast_prediction_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "forecast_wape",
+    "mart": "mart_forecast_inputs",
+    "calculation": "SUM abs(prediction-actual) / SUM abs(actual) on same fold",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "forecast_prediction_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "forecast_bias",
+    "mart": "mart_forecast_inputs",
+    "calculation": "mean(prediction-actual) on declared holdout fold",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "forecast_prediction_detail",
+    "zero_denominator": "null"
+  },
+  {
+    "metric_id": "forecast_interval_coverage",
+    "mart": "mart_forecast_inputs",
+    "calculation": "COUNT holdout observations with lower<=actual<=upper / COUNT holdout observations with valid interval; report missing interval separately",
+    "status": "candidate calculation; not production SQL",
+    "private_support": "forecast_prediction_detail",
+    "zero_denominator": "null"
   }
 ]

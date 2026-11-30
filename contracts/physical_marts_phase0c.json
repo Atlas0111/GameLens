@@ -278,5 +278,1135 @@
     ],
     "rule": "All-only UTC calendar day, aggregate daily activity and revenue independently before joining complete date spine. ARPDAU = signed daily net receipts minor / DAU, null when DAU=0. No averaging daily ARPDAU for longer period; new period metric requires explicit contract.",
     "status": "candidate; bounded fixture only"
+  },
+  {
+    "name": "mart_player_lifetime",
+    "primary_key": [
+      "universe_id",
+      "player_id",
+      "as_of_date"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "player_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "as_of_date",
+        "type": "DATE",
+        "nullable": false
+      },
+      {
+        "name": "registration_date",
+        "type": "DATE",
+        "nullable": false
+      },
+      {
+        "name": "activated",
+        "type": "BOOLEAN",
+        "nullable": false
+      },
+      {
+        "name": "d1_mature",
+        "type": "BOOLEAN",
+        "nullable": false
+      },
+      {
+        "name": "activated_d1",
+        "type": "BOOLEAN",
+        "nullable": false
+      },
+      {
+        "name": "inactive_days",
+        "type": "INTEGER",
+        "nullable": true
+      },
+      {
+        "name": "first_churn_confirmed_date",
+        "type": "DATE",
+        "nullable": true
+      }
+    ],
+    "parents": [
+      "mart_player_daily",
+      "fact_install"
+    ],
+    "metrics": [
+      "activation_rate",
+      "dormancy_rate",
+      "churn_proxy_rate",
+      "reactivation_rate",
+      "median_time_to_churn"
+    ],
+    "rule": "As-of snapshot, no summation across snapshots. Activation requires both tutorial completion and first combat win by end D1. First churn confirmation is 30th consecutive inactive UTC day after activation.",
+    "status": "candidate; source mapping and implementation pending",
+    "private_support": "lifecycle_anchor_detail"
+  },
+  {
+    "name": "mart_monetization_sku",
+    "primary_key": [
+      "universe_id",
+      "date_key",
+      "sku_id",
+      "region_id",
+      "platform_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "date_key",
+        "type": "DATE",
+        "nullable": false
+      },
+      {
+        "name": "sku_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "region_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "platform_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "gross_minor",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "settled_orders",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "daily_payers",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "mature_refund_orders",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "refunded_mature_orders",
+        "type": "BIGINT",
+        "nullable": false
+      }
+    ],
+    "parents": [
+      "fact_purchase",
+      "fact_payment_event",
+      "fact_offer_exposure",
+      "dim_sku"
+    ],
+    "metrics": [
+      "paying_players",
+      "arppu",
+      "orders",
+      "orders_per_payer",
+      "aov",
+      "refund_order_rate",
+      "top_1pct_payer_share",
+      "sku_revenue_share"
+    ],
+    "rule": "Settlement date and original SKU/market/platform. Refund maturity is 30 complete UTC days after settlement; do not sum daily payer counts across days or SKU.",
+    "status": "candidate; source mapping and implementation pending",
+    "private_support": "sku_order_detail"
+  },
+  {
+    "name": "mart_purchase_funnel",
+    "primary_key": [
+      "universe_id",
+      "anchor_date",
+      "anchor_type",
+      "step_id",
+      "registration_region_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "anchor_date",
+        "type": "DATE",
+        "nullable": false
+      },
+      {
+        "name": "anchor_type",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "step_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "registration_region_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "eligible_count",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "converted_count",
+        "type": "BIGINT",
+        "nullable": true
+      },
+      {
+        "name": "mature_count",
+        "type": "BIGINT",
+        "nullable": false
+      }
+    ],
+    "parents": [
+      "fact_offer_exposure",
+      "fact_purchase",
+      "fact_payment_event",
+      "fact_player_event"
+    ],
+    "metrics": [
+      "first_purchase_d14",
+      "repeat_purchase_d30",
+      "store_visit_rate",
+      "offer_checkout_rate",
+      "checkout_success_rate"
+    ],
+    "rule": "Anchor type distinguishes registration, first settlement, store exposure, checkout attempt and activity period. Only same anchor family has a comparable denominator.",
+    "status": "candidate; source mapping and implementation pending",
+    "private_support": "commerce_anchor_detail"
+  },
+  {
+    "name": "mart_ftue_funnel",
+    "primary_key": [
+      "universe_id",
+      "registration_date",
+      "step_id",
+      "registration_region_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "registration_date",
+        "type": "DATE",
+        "nullable": false
+      },
+      {
+        "name": "step_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "registration_region_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "mature_registrations",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "reached_players",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "completed_players",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "skipped_players",
+        "type": "BIGINT",
+        "nullable": false
+      }
+    ],
+    "parents": [
+      "fact_tutorial_step",
+      "fact_player_event",
+      "dim_player"
+    ],
+    "metrics": [
+      "tutorial_start_rate",
+      "tutorial_completion_rate",
+      "tutorial_step_conversion",
+      "tutorial_skip_rate",
+      "time_to_value_p50",
+      "time_to_value_24h"
+    ],
+    "rule": "Use first ordered traversal per player, D0–D1 UTC for tutorial rates. Reserved ALL step row for whole tutorial; never sum ALL with individual steps. 24h milestone uses elapsed time not UTC day.",
+    "status": "candidate; source mapping and implementation pending",
+    "private_support": "ftue_player_detail"
+  },
+  {
+    "name": "mart_level_performance",
+    "primary_key": [
+      "universe_id",
+      "date_key",
+      "level_id",
+      "version_id",
+      "registration_region_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "date_key",
+        "type": "DATE",
+        "nullable": false
+      },
+      {
+        "name": "level_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "version_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "registration_region_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "valid_starts",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "terminal_attempts",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "wins",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "fails",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "abandons",
+        "type": "BIGINT",
+        "nullable": false
+      }
+    ],
+    "parents": [
+      "fact_level_attempt",
+      "dim_level"
+    ],
+    "metrics": [
+      "level_attempts",
+      "level_win_rate",
+      "level_fail_rate",
+      "level_abandon_rate",
+      "retry_rate",
+      "level_duration_p50",
+      "attempts_to_first_win"
+    ],
+    "rule": "Attribute attempt to start day; terminal status known as-of. Unique attempt ID; unresolved attempts excluded from terminal denominator; version at start.",
+    "status": "candidate; source mapping and implementation pending",
+    "private_support": "level_attempt_detail"
+  },
+  {
+    "name": "mart_feature_adoption",
+    "primary_key": [
+      "universe_id",
+      "eligibility_date",
+      "feature_id",
+      "age_day",
+      "registration_region_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "eligibility_date",
+        "type": "DATE",
+        "nullable": false
+      },
+      {
+        "name": "feature_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "age_day",
+        "type": "INTEGER",
+        "nullable": false
+      },
+      {
+        "name": "registration_region_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "eligible_players",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "mature_players",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "adopted_players",
+        "type": "BIGINT",
+        "nullable": true
+      }
+    ],
+    "parents": [
+      "fact_player_event",
+      "dim_feature",
+      "mart_player_daily"
+    ],
+    "metrics": [
+      "feature_eligibles",
+      "feature_adoption_d7",
+      "feature_repeat_rate"
+    ],
+    "rule": "One first eligible anchor per feature and player; feature availability and minimum level evaluated before first use. Age-specific maturity; repeat-use measured after first adoption.",
+    "status": "candidate; source mapping and implementation pending",
+    "private_support": "feature_anchor_detail"
+  },
+  {
+    "name": "mart_progression_daily",
+    "primary_key": [
+      "universe_id",
+      "player_id",
+      "date_key"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "player_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "date_key",
+        "type": "DATE",
+        "nullable": false
+      },
+      {
+        "name": "active",
+        "type": "BOOLEAN",
+        "nullable": false
+      },
+      {
+        "name": "earned_xp",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "closing_level",
+        "type": "INTEGER",
+        "nullable": false
+      },
+      {
+        "name": "all_available_levels_cleared",
+        "type": "BOOLEAN",
+        "nullable": false
+      }
+    ],
+    "parents": [
+      "fact_progression",
+      "fact_level_attempt",
+      "dim_level"
+    ],
+    "metrics": [
+      "progression_milestone_d14",
+      "xp_per_active_day",
+      "content_exhaustion_rate"
+    ],
+    "rule": "Registered player-day spine. Positive earned XP only; current level and available content as-of day end. Content completion compares version-specific campaign levels.",
+    "status": "candidate; source mapping and implementation pending",
+    "private_support": "progression_anchor_detail"
+  },
+  {
+    "name": "mart_economy_daily",
+    "primary_key": [
+      "universe_id",
+      "player_id",
+      "date_key",
+      "asset_type",
+      "asset_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "player_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "date_key",
+        "type": "DATE",
+        "nullable": false
+      },
+      {
+        "name": "asset_type",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "asset_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "credits",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "debits",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "signed_net",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "nonadjustment_credits",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "nonadjustment_debits",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "closing_balance",
+        "type": "BIGINT",
+        "nullable": false
+      }
+    ],
+    "parents": [
+      "fact_currency_transaction",
+      "fact_inventory_transaction",
+      "dim_currency",
+      "dim_item"
+    ],
+    "metrics": [
+      "currency_sources",
+      "currency_sinks",
+      "currency_net_flow",
+      "source_sink_ratio",
+      "currency_balance_total",
+      "currency_balance_p50",
+      "currency_balance_p90",
+      "item_sources",
+      "item_sinks",
+      "resource_shortage_rate"
+    ],
+    "rule": "Asset type currency/item and asset ID never pooled. All entitled accounts/assets have explicit zero-opening balance or documented initialization; end-of-day snapshot carries forward inactive balances.",
+    "status": "candidate; source mapping and implementation pending",
+    "private_support": "economy_request_detail"
+  },
+  {
+    "name": "mart_liveops_event",
+    "primary_key": [
+      "universe_id",
+      "player_id",
+      "liveops_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "player_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "liveops_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "eligible_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false
+      },
+      {
+        "name": "joined_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "completed_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true
+      },
+      {
+        "name": "earned_entitlements",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "claimed_entitlements",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "active_days",
+        "type": "INTEGER",
+        "nullable": false
+      },
+      {
+        "name": "post7_mature",
+        "type": "BOOLEAN",
+        "nullable": false
+      },
+      {
+        "name": "post7_active",
+        "type": "BOOLEAN",
+        "nullable": true
+      }
+    ],
+    "parents": [
+      "fact_liveops_participation",
+      "dim_liveops_event",
+      "mart_player_daily"
+    ],
+    "metrics": [
+      "event_participation_rate",
+      "event_completion_rate",
+      "reward_claim_rate",
+      "event_active_days",
+      "post_event_active_rate"
+    ],
+    "rule": "Include eligible nonparticipants; eligibility frozen at first qualifying instant; event active days count distinct UTC dates with qualified gameplay while event open; reward claims unique by entitlement.",
+    "status": "candidate; source mapping and implementation pending",
+    "private_support": "event_entitlement_detail"
+  },
+  {
+    "name": "mart_season_performance",
+    "primary_key": [
+      "universe_id",
+      "player_id",
+      "season_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "player_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "season_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "eligible",
+        "type": "BOOLEAN",
+        "nullable": false
+      },
+      {
+        "name": "participated",
+        "type": "BOOLEAN",
+        "nullable": false
+      },
+      {
+        "name": "pass_purchased",
+        "type": "BOOLEAN",
+        "nullable": false
+      },
+      {
+        "name": "highest_tier",
+        "type": "INTEGER",
+        "nullable": false
+      },
+      {
+        "name": "final_tier",
+        "type": "INTEGER",
+        "nullable": false
+      },
+      {
+        "name": "pass_gross_minor",
+        "type": "BIGINT",
+        "nullable": false
+      }
+    ],
+    "parents": [
+      "fact_battle_pass_progress",
+      "dim_season",
+      "mart_player_daily"
+    ],
+    "metrics": [
+      "pass_purchase_rate",
+      "pass_completion_rate",
+      "pass_gross_bookings"
+    ],
+    "rule": "All season-eligible accounts, including zero purchases. Participant = valid pass progression during season; purchase from settled pass SKU mapped to season. Highest achieved tier by season end/as_of.",
+    "status": "candidate; source mapping and implementation pending",
+    "private_support": "season_entitlement_detail"
+  },
+  {
+    "name": "mart_acquisition_cohort",
+    "primary_key": [
+      "universe_id",
+      "cohort_date",
+      "channel_id",
+      "campaign_id",
+      "region_id",
+      "age_day"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "cohort_date",
+        "type": "DATE",
+        "nullable": false
+      },
+      {
+        "name": "channel_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "campaign_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "region_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "age_day",
+        "type": "INTEGER",
+        "nullable": false
+      },
+      {
+        "name": "installs",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "paid_installs",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "registrations",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "spend_minor",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "mature_registrations",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "cumulative_net_minor",
+        "type": "BIGINT",
+        "nullable": true
+      },
+      {
+        "name": "paid_install_net_minor",
+        "type": "BIGINT",
+        "nullable": true
+      }
+    ],
+    "parents": [
+      "fact_install",
+      "fact_marketing_spend",
+      "mart_player_daily",
+      "dim_player"
+    ],
+    "metrics": [
+      "installs",
+      "paid_installs",
+      "marketing_spend",
+      "cpi",
+      "cac",
+      "ltv_d30",
+      "ltv_d90",
+      "roas_d30",
+      "roas_d90",
+      "payback_day"
+    ],
+    "rule": "Install-date cohort for ROAS; registration-date cohort for LTV computed separately from private attribution detail (not inferred from install age). Spend repeats per age and must not sum across ages. Campaign/market use explicit unattributed sentinel. Costs matched to install date/channel/campaign/market.",
+    "status": "candidate; source mapping and implementation pending",
+    "private_support": "acquisition_attribution_detail"
+  },
+  {
+    "name": "mart_social_daily",
+    "primary_key": [
+      "universe_id",
+      "player_id",
+      "date_key"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "player_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "date_key",
+        "type": "DATE",
+        "nullable": false
+      },
+      {
+        "name": "active",
+        "type": "BOOLEAN",
+        "nullable": false
+      },
+      {
+        "name": "guild_member_at_close",
+        "type": "BOOLEAN",
+        "nullable": false
+      },
+      {
+        "name": "completed_coop",
+        "type": "BOOLEAN",
+        "nullable": false
+      },
+      {
+        "name": "accepted_friend_or_coop",
+        "type": "BOOLEAN",
+        "nullable": false
+      }
+    ],
+    "parents": [
+      "fact_social_interaction",
+      "fact_guild_membership",
+      "mart_player_daily"
+    ],
+    "metrics": [
+      "guild_participation_rate",
+      "guild_join_rate",
+      "coop_participation_rate",
+      "coop_completions",
+      "friend_engagement_rate",
+      "guild_leave_rate"
+    ],
+    "rule": "Player-day spine; guild status as-of day end; accepted friend/coop only. Unique cooperative mission counts computed from party/mission detail, not player completion flags.",
+    "status": "candidate; source mapping and implementation pending",
+    "private_support": "social_anchor_detail"
+  },
+  {
+    "name": "mart_experience_daily",
+    "primary_key": [
+      "universe_id",
+      "date_key",
+      "platform_id",
+      "version_id",
+      "device_tier"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "date_key",
+        "type": "DATE",
+        "nullable": false
+      },
+      {
+        "name": "platform_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "version_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "device_tier",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "valid_sessions",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "crashed_sessions",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "network_error_sessions",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "latency_samples",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "terminal_payments",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "settled_payments",
+        "type": "BIGINT",
+        "nullable": false
+      }
+    ],
+    "parents": [
+      "fact_technical_event",
+      "fact_session",
+      "fact_player_feedback",
+      "fact_payment_event"
+    ],
+    "metrics": [
+      "crash_free_session_rate",
+      "crash_free_player_rate",
+      "latency_p95",
+      "network_error_rate",
+      "payment_success_rate",
+      "support_ticket_rate",
+      "survey_rating_mean",
+      "survey_response_rate"
+    ],
+    "rule": "Session measures attributed to start-day platform/version/device; payment measures to terminal event day and captured context. Distinct player rates, latency percentile and survey latest-response require private detail.",
+    "status": "candidate; source mapping and implementation pending",
+    "private_support": "experience_observation_detail"
+  },
+  {
+    "name": "mart_experiment_outcomes",
+    "primary_key": [
+      "universe_id",
+      "experiment_id",
+      "unit_id",
+      "outcome_id",
+      "window_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "experiment_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "unit_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "outcome_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "window_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "variant",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "unit_type",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "eligible_players",
+        "type": "BIGINT",
+        "nullable": false
+      },
+      {
+        "name": "mature",
+        "type": "BOOLEAN",
+        "nullable": false
+      },
+      {
+        "name": "exposed",
+        "type": "BOOLEAN",
+        "nullable": false
+      },
+      {
+        "name": "numerator",
+        "type": "DOUBLE",
+        "nullable": true
+      },
+      {
+        "name": "denominator",
+        "type": "DOUBLE",
+        "nullable": true
+      },
+      {
+        "name": "outcome_value",
+        "type": "DOUBLE",
+        "nullable": true
+      }
+    ],
+    "parents": [
+      "fact_experiment_assignment",
+      "fact_experiment_exposure",
+      "mart_player_daily",
+      "mart_progression_daily",
+      "mart_economy_daily",
+      "mart_experience_daily",
+      "fact_technical_event",
+      "fact_session",
+      "fact_player_event",
+      "fact_purchase",
+      "fact_payment_event"
+    ],
+    "metrics": [
+      "event_incremental_receipts",
+      "non_event_receipt_delta",
+      "experiment_itt_effect",
+      "experiment_ci_lower",
+      "experiment_ci_upper",
+      "experiment_srm_p",
+      "experiment_exposure_rate",
+      "experiment_power",
+      "experiment_net_receipts_per_eligible",
+      "experiment_active_days",
+      "experiment_optout_rate"
+    ],
+    "rule": "Assigned-unit spine including nonexposed/zero outcomes. One prespecified outcome per unit/window. Immature null, never treated as zero. Separate player-level and server-level estimands, no mixing protocols or units.",
+    "status": "candidate; source mapping and implementation pending",
+    "private_support": "experiment_analysis_detail"
+  },
+  {
+    "name": "mart_forecast_inputs",
+    "primary_key": [
+      "universe_id",
+      "date_key",
+      "target_id"
+    ],
+    "columns": [
+      {
+        "name": "universe_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "date_key",
+        "type": "DATE",
+        "nullable": false
+      },
+      {
+        "name": "target_id",
+        "type": "VARCHAR",
+        "nullable": false
+      },
+      {
+        "name": "actual_value",
+        "type": "DOUBLE",
+        "nullable": true
+      },
+      {
+        "name": "season_id",
+        "type": "VARCHAR",
+        "nullable": true
+      },
+      {
+        "name": "version_release",
+        "type": "BOOLEAN",
+        "nullable": false
+      }
+    ],
+    "parents": [
+      "mart_player_daily",
+      "mart_revenue_daily",
+      "dim_season",
+      "dim_game_version"
+    ],
+    "metrics": [
+      "forecast_mae",
+      "forecast_rmse",
+      "forecast_wape",
+      "forecast_bias",
+      "forecast_interval_coverage"
+    ],
+    "rule": "One observed target per date, immutable as-of vintage for backtest. No future-known features except scheduled inputs known at forecast origin. Model outputs stored separately.",
+    "status": "candidate; source mapping and implementation pending",
+    "private_support": "forecast_prediction_detail"
   }
 ]

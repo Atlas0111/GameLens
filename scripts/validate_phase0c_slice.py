@@ -17,9 +17,14 @@ def contracts():
     m = load("contracts/metrics.json")
     specs = load("contracts/physical_marts_phase0c.json")
     rules = load("contracts/metric_calculations_phase0c.json")
-    assert len(specs) == 4
-    assert len({x["name"] for x in specs}) == 4
+    assert len(specs) == 19
+    assert len({x["name"] for x in specs}) == 19
     expected = {x["name"]: x for x in w["marts"]}
+    assert {x["name"] for x in specs} == set(expected)
+    support = load("contracts/private_support_phase0c.json")
+    assert len(support) == 15
+    assert len({x["relation"] for x in support}) == 15
+    assert {x["serves"] for x in support} == {x["name"] for x in specs if "private_support" in x}
     for s in specs:
         fields = {c["name"]: c for c in s["columns"]}
         assert len(fields) == len(s["columns"])
@@ -27,9 +32,14 @@ def contracts():
         assert all(not fields[k]["nullable"] for k in s["primary_key"])
         assert s["parents"] == expected[s["name"]]["parents"]
         assert set(s["metrics"]) == {x["id"] for x in m if x["mart"] == s["name"]}
-    assert len(rules) == 24
+    assert len(rules) == 119
     assert {r["metric_id"] for r in rules} == {i for s in specs for i in s["metrics"]}
     assert all(r["calculation"] and r["status"].startswith("candidate") for r in rules)
+    assert all(r["mart"] == next(x["mart"] for x in m if x["id"] == r["metric_id"]) for r in rules)
+    for s in specs:
+        if "private_support" in s:
+            assert any(x["relation"] == s["private_support"] and x["serves"] == s["name"] for x in support)
+            assert all(r.get("private_support") == s["private_support"] for r in rules if r["mart"] == s["name"])
 
 def run(engine):
     contracts()
@@ -77,7 +87,7 @@ def run(engine):
         result = tuple(con.execute(query).fetchone())
         assert result == expected, (name, result, expected)
     con.close()
-    print(f"PASS {engine}: {len(tests)} Phase 0C bounded checks; 4 mart and 24 metric candidates")
+    print(f"PASS {engine}: {len(tests)} Phase 0C bounded checks; 19 mart and 119 metric candidates")
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--engine", choices=["sqlite","duckdb"], default="sqlite")
