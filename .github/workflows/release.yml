@@ -1,0 +1,16 @@
+name: Production release — blocked during Phase 0
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gamelens-production
+  cancel-in-progress: false
+jobs:
+  release-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prevent incomplete release
+        run: |
+          echo "Phase 0 design candidate only; no verified static artifact exists."
+          exit 1
