@@ -33,6 +33,7 @@ jobs:
       - run: python scripts/validate_event_pilot.py
       - run: python -m pip install -r requirements-engine.txt
       - run: python scripts/validate_warehouse_pilot.py
+      - run: python publishing/export_pilot.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: phase0c-experiment-calibration
@@ -41,5 +42,12 @@ jobs:
             build/phase0c/e02_sensitivity.json
             build/phase0c/event_pilot_evidence.json
             build/phase0c/warehouse_pilot_evidence.json
+            build/phase0c/bi_export_evidence.json
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: phase0c-private-bi-export
+          path: build/phase0c/bi_export_pilot/
           if-no-files-found: error
           retention-days: 14

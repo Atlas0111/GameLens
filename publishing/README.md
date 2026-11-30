@@ -1,3 +1,3 @@
-# publishing
+# Publishing
 
-Reserved for implementation after Phase 0 feasibility and review. See docs/SP01_master_blueprint.md. No operational outputs in this directory yet.
+Private Phase 0C BI export pilot: run `python publishing/export_pilot.py` after warehouse validation. Exact query contract in `contracts/static_query_phase0c.json`. No deployment approval.
