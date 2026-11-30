@@ -151,7 +151,9 @@
             "type": "object",
             "required": [
               "registration_source",
-              "account_type"
+              "account_type",
+              "server_id",
+              "consent"
             ],
             "properties": {
               "registration_source": {
@@ -159,11 +161,30 @@
               },
               "account_type": {
                 "type": "string"
+              },
+              "server_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "consent": {
+                "type": "boolean"
               }
             },
             "additionalProperties": false
           },
           "player_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "platform": {
+            "type": "string",
+            "minLength": 1
+          },
+          "region": {
+            "type": "string",
+            "minLength": 1
+          },
+          "game_version": {
             "type": "string",
             "minLength": 1
           }
@@ -213,7 +234,8 @@
             "type": "object",
             "required": [
               "identity_id",
-              "platform_id"
+              "platform_id",
+              "install_id"
             ],
             "properties": {
               "identity_id": {
@@ -221,6 +243,10 @@
               },
               "platform_id": {
                 "type": "string"
+              },
+              "install_id": {
+                "type": "string",
+                "minLength": 1
               }
             },
             "additionalProperties": false
@@ -304,6 +330,21 @@
             "additionalProperties": false
           },
           "player_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "platform": {
+            "type": "string",
+            "minLength": 1
+          },
+          "region": {
+            "type": "string",
+            "minLength": 1
+          },
+          "game_version": {
             "type": "string",
             "minLength": 1
           }
@@ -331,12 +372,29 @@
                 "type": "string"
               },
               "device_tier": {
-                "type": "string"
+                "type": "string",
+                "minLength": 1
               }
             },
             "additionalProperties": false
           },
           "player_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "platform": {
+            "type": "string",
+            "minLength": 1
+          },
+          "region": {
+            "type": "string",
+            "minLength": 1
+          },
+          "game_version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "session_id": {
             "type": "string",
             "minLength": 1
           }
@@ -372,6 +430,10 @@
           "player_id": {
             "type": "string",
             "minLength": 1
+          },
+          "session_id": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }
@@ -390,19 +452,29 @@
             "type": "object",
             "required": [
               "session_id",
-              "active_seconds"
+              "active_seconds",
+              "interval_start"
             ],
             "properties": {
               "session_id": {
                 "type": "string"
               },
               "active_seconds": {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1
+              },
+              "interval_start": {
+                "type": "string",
+                "format": "date-time"
               }
             },
             "additionalProperties": false
           },
           "player_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "session_id": {
             "type": "string",
             "minLength": 1
           }
@@ -434,6 +506,10 @@
           "player_id": {
             "type": "string",
             "minLength": 1
+          },
+          "session_id": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }
@@ -452,7 +528,8 @@
             "type": "object",
             "required": [
               "step_attempt_id",
-              "step_id"
+              "step_id",
+              "tutorial_version"
             ],
             "properties": {
               "step_attempt_id": {
@@ -460,11 +537,19 @@
               },
               "step_id": {
                 "type": "string"
+              },
+              "tutorial_version": {
+                "type": "string",
+                "minLength": 1
               }
             },
             "additionalProperties": false
           },
           "player_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "session_id": {
             "type": "string",
             "minLength": 1
           }
@@ -500,6 +585,10 @@
           "player_id": {
             "type": "string",
             "minLength": 1
+          },
+          "session_id": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }
@@ -531,6 +620,10 @@
             "additionalProperties": false
           },
           "player_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "session_id": {
             "type": "string",
             "minLength": 1
           }
@@ -570,6 +663,22 @@
           "player_id": {
             "type": "string",
             "minLength": 1
+          },
+          "platform": {
+            "type": "string",
+            "minLength": 1
+          },
+          "region": {
+            "type": "string",
+            "minLength": 1
+          },
+          "game_version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "session_id": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }
@@ -599,12 +708,17 @@
                 "type": "string"
               },
               "duration_seconds": {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 0
               }
             },
             "additionalProperties": false
           },
           "player_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "session_id": {
             "type": "string",
             "minLength": 1
           }
@@ -637,7 +751,8 @@
                 "type": "string"
               },
               "duration_seconds": {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 0
               },
               "reason": {
                 "type": "string"
@@ -646,6 +761,10 @@
             "additionalProperties": false
           },
           "player_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "session_id": {
             "type": "string",
             "minLength": 1
           }
@@ -677,12 +796,17 @@
                 "type": "string"
               },
               "duration_seconds": {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 0
               }
             },
             "additionalProperties": false
           },
           "player_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "session_id": {
             "type": "string",
             "minLength": 1
           }
@@ -827,7 +951,8 @@
                 "type": "string"
               },
               "quantity": {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1
               },
               "reason": {
                 "type": "string"
@@ -872,7 +997,8 @@
                 "type": "string"
               },
               "quantity": {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1
               },
               "reason": {
                 "type": "string"
@@ -950,7 +1076,8 @@
                 "type": "string"
               },
               "amount": {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1
               },
               "reason": {
                 "type": "string"
@@ -995,7 +1122,8 @@
                 "type": "string"
               },
               "amount": {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1
               },
               "reason": {
                 "type": "string"
@@ -1197,7 +1325,9 @@
             "required": [
               "payment_event_id",
               "order_id",
-              "sku_id"
+              "sku_id",
+              "payment_attempt_id",
+              "offer_exposure_id"
             ],
             "properties": {
               "payment_event_id": {
@@ -1208,11 +1338,34 @@
               },
               "sku_id": {
                 "type": "string"
+              },
+              "payment_attempt_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "offer_exposure_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1
               }
             },
             "additionalProperties": false
           },
           "player_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "platform": {
+            "type": "string",
+            "minLength": 1
+          },
+          "region": {
+            "type": "string",
+            "minLength": 1
+          },
+          "game_version": {
             "type": "string",
             "minLength": 1
           }
@@ -1238,7 +1391,9 @@
               "gross_minor",
               "tax_minor",
               "fee_minor",
-              "currency_code"
+              "currency_code",
+              "payment_attempt_id",
+              "offer_exposure_id"
             ],
             "properties": {
               "payment_event_id": {
@@ -1251,21 +1406,47 @@
                 "type": "string"
               },
               "gross_minor": {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 0
               },
               "tax_minor": {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 0
               },
               "fee_minor": {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 0
               },
               "currency_code": {
-                "type": "string"
+                "const": "USD"
+              },
+              "payment_attempt_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "offer_exposure_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1
               }
             },
             "additionalProperties": false
           },
           "player_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "platform": {
+            "type": "string",
+            "minLength": 1
+          },
+          "region": {
+            "type": "string",
+            "minLength": 1
+          },
+          "game_version": {
             "type": "string",
             "minLength": 1
           }
@@ -1290,7 +1471,8 @@
               "refund_minor",
               "tax_reversal_minor",
               "fee_reversal_minor",
-              "currency_code"
+              "currency_code",
+              "refund_id"
             ],
             "properties": {
               "payment_event_id": {
@@ -1300,16 +1482,23 @@
                 "type": "string"
               },
               "refund_minor": {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1
               },
               "tax_reversal_minor": {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 0
               },
               "fee_reversal_minor": {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 0
               },
               "currency_code": {
-                "type": "string"
+                "const": "USD"
+              },
+              "refund_id": {
+                "type": "string",
+                "minLength": 1
               }
             },
             "additionalProperties": false
@@ -1337,7 +1526,8 @@
               "payment_event_id",
               "order_id",
               "fee_minor",
-              "currency_code"
+              "currency_code",
+              "fee_adjustment_id"
             ],
             "properties": {
               "payment_event_id": {
@@ -1350,7 +1540,11 @@
                 "type": "integer"
               },
               "currency_code": {
-                "type": "string"
+                "const": "USD"
+              },
+              "fee_adjustment_id": {
+                "type": "string",
+                "minLength": 1
               }
             },
             "additionalProperties": false
@@ -1377,7 +1571,8 @@
             "required": [
               "payment_event_id",
               "order_id",
-              "error_code"
+              "error_code",
+              "payment_attempt_id"
             ],
             "properties": {
               "payment_event_id": {
@@ -1388,6 +1583,10 @@
               },
               "error_code": {
                 "type": "string"
+              },
+              "payment_attempt_id": {
+                "type": "string",
+                "minLength": 1
               }
             },
             "additionalProperties": false
@@ -1513,7 +1712,9 @@
             "required": [
               "claim_id",
               "reward_id",
-              "reference_id"
+              "reference_id",
+              "entitlement_id",
+              "reference_type"
             ],
             "properties": {
               "claim_id": {
@@ -1524,6 +1725,17 @@
               },
               "reference_id": {
                 "type": "string"
+              },
+              "entitlement_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reference_type": {
+                "enum": [
+                  "liveops",
+                  "season",
+                  "other"
+                ]
               }
             },
             "additionalProperties": false
@@ -1550,7 +1762,8 @@
             "required": [
               "pass_txn_id",
               "season_id",
-              "xp_delta"
+              "xp_delta",
+              "tier_after"
             ],
             "properties": {
               "pass_txn_id": {
@@ -1561,6 +1774,10 @@
               },
               "xp_delta": {
                 "type": "integer"
+              },
+              "tier_after": {
+                "type": "integer",
+                "minimum": 0
               }
             },
             "additionalProperties": false
@@ -1744,7 +1961,8 @@
             "required": [
               "interaction_id",
               "party_id",
-              "level_id"
+              "level_id",
+              "mission_id"
             ],
             "properties": {
               "interaction_id": {
@@ -1755,11 +1973,19 @@
               },
               "level_id": {
                 "type": "string"
+              },
+              "mission_id": {
+                "type": "string",
+                "minLength": 1
               }
             },
             "additionalProperties": false
           },
           "player_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "session_id": {
             "type": "string",
             "minLength": 1
           }
@@ -1797,6 +2023,10 @@
             "additionalProperties": false
           },
           "player_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "session_id": {
             "type": "string",
             "minLength": 1
           }
@@ -1863,6 +2093,18 @@
             "additionalProperties": false
           },
           "player_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "platform": {
+            "type": "string",
+            "minLength": 1
+          },
+          "region": {
+            "type": "string",
+            "minLength": 1
+          },
+          "game_version": {
             "type": "string",
             "minLength": 1
           }
@@ -1966,7 +2208,8 @@
               "exposure_id",
               "experiment_id",
               "unit_id",
-              "variant"
+              "variant",
+              "protocol_version"
             ],
             "properties": {
               "exposure_id": {
@@ -1980,6 +2223,10 @@
               },
               "variant": {
                 "type": "string"
+              },
+              "protocol_version": {
+                "type": "string",
+                "minLength": 1
               }
             },
             "additionalProperties": false
@@ -2125,14 +2372,26 @@
             "type": "object",
             "required": [
               "feedback_id",
-              "rating"
+              "rating",
+              "invitation_id",
+              "survey_id"
             ],
             "properties": {
               "feedback_id": {
                 "type": "string"
               },
               "rating": {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "invitation_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "survey_id": {
+                "type": "string",
+                "minLength": 1
               }
             },
             "additionalProperties": false
@@ -2202,7 +2461,11 @@
                 "type": "string"
               },
               "outcome": {
-                "type": "string"
+                "enum": [
+                  "success",
+                  "insufficient_resource",
+                  "other_denial"
+                ]
               }
             },
             "additionalProperties": false
@@ -2227,11 +2490,16 @@
           "properties": {
             "type": "object",
             "required": [
-              "survey_id"
+              "survey_id",
+              "invitation_id"
             ],
             "properties": {
               "survey_id": {
                 "type": "string"
+              },
+              "invitation_id": {
+                "type": "string",
+                "minLength": 1
               }
             },
             "additionalProperties": false
@@ -2290,7 +2558,9 @@
             "type": "object",
             "required": [
               "reward_id",
-              "reference_id"
+              "reference_id",
+              "entitlement_id",
+              "reference_type"
             ],
             "properties": {
               "reward_id": {
@@ -2298,6 +2568,17 @@
               },
               "reference_id": {
                 "type": "string"
+              },
+              "entitlement_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reference_type": {
+                "enum": [
+                  "liveops",
+                  "season",
+                  "other"
+                ]
               }
             },
             "additionalProperties": false
