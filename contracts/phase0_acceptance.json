@@ -1,0 +1,130 @@
+{
+  "version": "0.3.0-review",
+  "reviewed_commit": "fa7e46f5010bd7051ef982fdfaeb17d8a97fb788",
+  "reviewed_run": 46462234195,
+  "disposition": "technical_pilot_accepted_formal_freeze_blocked",
+  "formal_freeze": false,
+  "phase1_formal_entry": false,
+  "production_release": false,
+  "evidence": {
+    "domains": 12,
+    "cases": 8,
+    "experiments": 12,
+    "analytics": 6,
+    "core_candidates": 40,
+    "mart_candidates": 19,
+    "metric_candidates": 119,
+    "event_schemas": 60,
+    "direct_fk_candidates": 49,
+    "sqlite_metric_fixture_status": 13,
+    "metric_registry_pending_sql": 106,
+    "pilot_event_players": 300,
+    "pilot_events": 13145,
+    "pilot_player_days": 5403,
+    "pilot_dbt_models": 9,
+    "dbt_checks_per_build": 20,
+    "export_query_shapes": 5,
+    "export_metric_ids": 16,
+    "export_rows": 741,
+    "export_bytes": 106839,
+    "locked_runtime_packages": 70,
+    "python": "3.12.16",
+    "benchmark_wall_seconds": 97.364,
+    "max_stage_rss_kib": 242652,
+    "e02_june15_power": [
+      0.8748,
+      0.8645
+    ],
+    "e02_e03_overlap": [
+      2023,
+      2000
+    ]
+  },
+  "gates": [
+    {
+      "id": "F01",
+      "status": "partial",
+      "verified": "Scope decisions, canonical game direction and domain navigation accepted in earlier project decisions.",
+      "blockers": [
+        "Detailed numerical mechanics, SKU/reward/unlock catalogs and calendar configuration not signed off."
+      ],
+      "closure": "Owner approves versioned mechanics and catalogs after feasibility checks."
+    },
+    {
+      "id": "F02",
+      "status": "partial",
+      "verified": "40 core and 19 mart candidate contracts, 119 calculation candidates, 60 schema fixtures, 49 direct FK candidates, 9 pilot models, 5 export query shapes.",
+      "blockers": [
+        "Full field-level source mapping, conditional/temporal FK rules, private-support physical schemas, complete executable metric SQL and export contract absent.",
+        "Public small-cell and complementary suppression required by SP14 not implemented."
+      ],
+      "closure": "Complete source/metric traceability, physical constraints, independent reconciliation and approved public query shapes."
+    },
+    {
+      "id": "F03",
+      "status": "partial",
+      "verified": "300-account 21-day event pilot and 100k recruitment proxy; deterministic output and replay verified.",
+      "blockers": [
+        "Canonical simulator not implemented; no calibrated full timeline, Parquet or representative event throughput for DEV/STANDARD."
+      ],
+      "closure": "Run representative staged 300/5k/100k event workloads with configured mechanics, scenarios, quality and calibration tolerances."
+    },
+    {
+      "id": "F04",
+      "status": "partial",
+      "verified": "12 candidate protocols, assignment/exposure prototype, recruitment sensitivity on two fixed seeds.",
+      "blockers": [
+        "E02 June 15 candidate reaches power but overlaps E03; E01 extension not signed off.",
+        "E11 estimand, actual cluster sizes/ICC, guardrail inference/power, SRM and effect recovery unresolved."
+      ],
+      "closure": "Approve prospective protocol changes after interaction review and verify observed assignment, estimands, A/A, SRM, guardrails and cluster inference."
+    },
+    {
+      "id": "F05",
+      "status": "partial",
+      "verified": "70-package Linux CPython 3.12.16 version lock, pinned Actions, five pilot stages within candidate budgets.",
+      "blockers": [
+        "Hash lock/provenance, environment portability, canonical workload benchmark and account quota not verified; Node dependencies not implemented."
+      ],
+      "closure": "Lock supported environments and release dependencies, measure representative full pipeline against actual quota and reviewed budgets."
+    },
+    {
+      "id": "F06",
+      "status": "partial",
+      "verified": "Private repository connector read/write and CI verified; production workflow fails closed.",
+      "blockers": [
+        "Pages Direct Upload project, environment protection and deployment credentials not verified."
+      ],
+      "closure": "Verify repository and deployment environment configuration and least privilege; do not enable deploy until mandatory tests pass."
+    },
+    {
+      "id": "F07",
+      "status": "open",
+      "verified": "Power BI reference design only.",
+      "blockers": [
+        "No verified Power BI Desktop environment, import model, DAX measures or reconciliation."
+      ],
+      "closure": "Validate local Power BI feasibility and approved extract, or obtain explicit owner-approved scope change."
+    },
+    {
+      "id": "F08",
+      "status": "partial",
+      "verified": "ADR 0001–0003 accepted direction; 119 trace references and bounded tests.",
+      "blockers": [
+        "ADR 0004 and candidate decisions not signed off; trace IDs do not imply executable tests; formal acceptance missing."
+      ],
+      "closure": "Review ADRs, close or explicitly revise other gates and obtain recorded owner signoff."
+    }
+  ],
+  "proposed_next": {
+    "mode": "phase0c_closure_work",
+    "formal_phase1_entry_requires": "All current gates closed or explicit owner-approved versioned changes to gate requirements; no implicit deferral.",
+    "sequence": [
+      "Canonical config and field-level source map; representative DEV event simulator with isolated fixtures",
+      "Experiment collision/estimand review and calibrated eligibility; no post-hoc MDE changes",
+      "Warehouse core/private support/metric SQL with temporal and ledger tests",
+      "Representative STANDARD resource and environment evidence; public suppression tests",
+      "Power BI and Cloudflare prerequisites; ADR and owner acceptance"
+    ]
+  }
+}
