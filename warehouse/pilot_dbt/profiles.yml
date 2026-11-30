@@ -1,0 +1,9 @@
+gamelens_vertical:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('GAMELENS_VERTICAL_DB') }}"
+      threads: 2
+      settings:
+        TimeZone: UTC
