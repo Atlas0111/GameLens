@@ -18,3 +18,6 @@ Do not equate document count or passing static references with semantic complete
 
 ## v0.2.0 update
 See `PHASE0B_FEASIBILITY.md` for partial gate progress and two STANDARD recruitment proxy runs. No open gate is represented as passed merely from a proxy or fixture. F01 agreed scope; detailed candidate assumptions still open. F02–F05 partially addressed. F06–F08 remain open. Release remains blocked.
+
+## Phase 0C review update
+See `PHASE0C_ACCEPTANCE_REVIEW.md` and `contracts/phase0_acceptance.json` for verified pilot evidence and current per-gate blockers. Original gate requirements remain in force; no formal freeze, Phase 1 entry or release approval.
