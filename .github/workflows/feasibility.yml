@@ -16,6 +16,7 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r requirements-pilot.txt -r requirements-engine.txt
       - run: python pilot/sql_checks.py --engine duckdb
+      - run: python scripts/validate_phase0c_slice.py --engine duckdb
       - run: python pilot/recruitment.py --profile STANDARD
       - run: GAMELENS_PILOT_DB="$GITHUB_WORKSPACE/build/phase0b/dbt.duckdb" dbt build --project-dir pilot/dbt --profiles-dir pilot/dbt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

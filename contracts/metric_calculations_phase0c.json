@@ -1,0 +1,146 @@
+[
+  {
+    "metric_id": "dau",
+    "mart": "mart_player_daily",
+    "calculation": "COUNT(DISTINCT player_id) WHERE active and date_key=end",
+    "status": "candidate calculation; not production SQL"
+  },
+  {
+    "metric_id": "wau",
+    "mart": "mart_player_daily",
+    "calculation": "COUNT(DISTINCT player_id) WHERE active and date_key BETWEEN end-6 AND end",
+    "status": "candidate calculation; not production SQL"
+  },
+  {
+    "metric_id": "mau",
+    "mart": "mart_player_daily",
+    "calculation": "COUNT(DISTINCT player_id) WHERE active and date_key BETWEEN end-29 AND end",
+    "status": "candidate calculation; not production SQL"
+  },
+  {
+    "metric_id": "new_players",
+    "mart": "mart_player_daily",
+    "calculation": "COUNT rows WHERE date_key=registration_date and date_key in window",
+    "status": "candidate calculation; not production SQL"
+  },
+  {
+    "metric_id": "returning_players",
+    "mart": "mart_player_daily",
+    "calculation": "COUNT(DISTINCT player_id) WHERE active and registration_date < start and date_key in window",
+    "status": "candidate calculation; not production SQL"
+  },
+  {
+    "metric_id": "stickiness",
+    "mart": "mart_player_daily",
+    "calculation": "DAU(end) / NULLIF(MAU(end),0)",
+    "status": "candidate calculation; not production SQL"
+  },
+  {
+    "metric_id": "sessions",
+    "mart": "mart_player_daily",
+    "calculation": "SUM(session_starts) in window",
+    "status": "candidate calculation; not production SQL"
+  },
+  {
+    "metric_id": "sessions_per_dau",
+    "mart": "mart_player_daily",
+    "calculation": "SUM(session_starts) on day / NULLIF(DAU(day),0); daily only",
+    "status": "candidate calculation; not production SQL"
+  },
+  {
+    "metric_id": "playtime_minutes",
+    "mart": "mart_player_daily",
+    "calculation": "SUM(foreground_seconds) in window / 60.0",
+    "status": "candidate calculation; not production SQL"
+  },
+  {
+    "metric_id": "minutes_per_active",
+    "mart": "mart_player_daily",
+    "calculation": "SUM(foreground_seconds)/60.0 / NULLIF(distinct active players in window,0)",
+    "status": "candidate calculation; not production SQL"
+  },
+  {
+    "metric_id": "active_days_per_player",
+    "mart": "mart_player_daily",
+    "calculation": "SUM(active flags) / NULLIF(distinct players with at least one registered day in window,0)",
+    "status": "candidate calculation; not production SQL"
+  },
+  {
+    "metric_id": "payer_rate",
+    "mart": "mart_player_daily",
+    "calculation": "distinct players active at least once and with settled_orders>0 at least once in same window / distinct active players in window",
+    "status": "candidate calculation; not production SQL"
+  },
+  {
+    "metric_id": "d1_retention",
+    "mart": "mart_retention_cohort",
+    "calculation": "SUM(exact_active_players) / NULLIF(SUM(mature_players),0) where age_day=1 and mature",
+    "status": "candidate calculation; not production SQL"
+  },
+  {
+    "metric_id": "d3_retention",
+    "mart": "mart_retention_cohort",
+    "calculation": "SUM(exact_active_players) / NULLIF(SUM(mature_players),0) where age_day=3 and mature",
+    "status": "candidate calculation; not production SQL"
+  },
+  {
+    "metric_id": "d7_retention",
+    "mart": "mart_retention_cohort",
+    "calculation": "SUM(exact_active_players) / NULLIF(SUM(mature_players),0) where age_day=7 and mature",
+    "status": "candidate calculation; not production SQL"
+  },
+  {
+    "metric_id": "d14_retention",
+    "mart": "mart_retention_cohort",
+    "calculation": "SUM(exact_active_players) / NULLIF(SUM(mature_players),0) where age_day=14 and mature",
+    "status": "candidate calculation; not production SQL"
+  },
+  {
+    "metric_id": "d30_retention",
+    "mart": "mart_retention_cohort",
+    "calculation": "SUM(exact_active_players) / NULLIF(SUM(mature_players),0) where age_day=30 and mature",
+    "status": "candidate calculation; not production SQL"
+  },
+  {
+    "metric_id": "rolling_d7_to_d30",
+    "mart": "mart_retention_cohort",
+    "calculation": "SUM(rolling_7_30_active_players) / NULLIF(SUM(mature_players),0) where age_day=30 and mature",
+    "status": "candidate calculation; not production SQL"
+  },
+  {
+    "metric_id": "gross_bookings",
+    "mart": "mart_revenue_daily",
+    "calculation": "SUM(gross_bookings_minor) in window",
+    "status": "candidate calculation; not production SQL"
+  },
+  {
+    "metric_id": "net_receipts",
+    "mart": "mart_revenue_daily",
+    "calculation": "SUM(net_receipts_minor) in window",
+    "status": "candidate calculation; not production SQL"
+  },
+  {
+    "metric_id": "refunds",
+    "mart": "mart_revenue_daily",
+    "calculation": "SUM(refunds_minor) in window",
+    "status": "candidate calculation; not production SQL"
+  },
+  {
+    "metric_id": "tax_net",
+    "mart": "mart_revenue_daily",
+    "calculation": "SUM(tax_net_minor) in window",
+    "status": "candidate calculation; not production SQL"
+  },
+  {
+    "metric_id": "platform_fees_net",
+    "mart": "mart_revenue_daily",
+    "calculation": "SUM(platform_fees_net_minor) in window",
+    "status": "candidate calculation; not production SQL"
+  },
+  {
+    "metric_id": "arpdau",
+    "mart": "mart_executive_kpi",
+    "calculation": "net_receipts_minor / NULLIF(dau,0) on day; output minor units",
+    "status": "candidate calculation; not production SQL"
+  }
+]

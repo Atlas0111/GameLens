@@ -23,4 +23,5 @@ jobs:
       - run: python scripts/validate_design.py
       - run: python pilot/sql_checks.py
       - run: python scripts/validate_phase0b.py
+      - run: python scripts/validate_phase0c_slice.py
       - run: python pilot/recruitment.py --profile SMOKE
