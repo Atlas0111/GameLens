@@ -4,6 +4,7 @@ from datetime import date
 import sys,math
 R=Path(__file__).resolve().parents[1];sys.path.insert(0,str(R/"simulator"))
 from experiment_measurement import Unit,analyze,chi2_sf
+from experiment_decision import focused,assess,permutation
 def rejected(fn):
     try:fn()
     except ValueError:return
@@ -29,5 +30,10 @@ def main():
     r=analyze("fixture","E07","test-v1",clusters,stop)
     assert r["arms"]["control"]["mean"]==2.5 and r["arms"]["treatment"]["mean"]==5 and r["experiment_itt_effect"]==2.5 and r["srm"]["units"]==4
     empty=analyze("fixture","E07","test-v1",[],stop);assert empty["experiment_itt_effect"] is None and empty["experiment_exposure_rate"] is None
+    focused()
+    diag=assess(a,rows)
+    assert not diag["ship_eligible"] and not diag["checks"]["all_candidate_guardrails_pass"]
+    assert permutation(rows)==permutation(list(reversed(rows)))
+    assert 0<diag["primary_randomization_diagnostic"]["p_two_sided"]<=1
     print("PASS: candidate experiment unit spine, bootstrap, weighted clusters, SRM, maturity and missing outcome gates")
 if __name__=="__main__":main()

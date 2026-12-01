@@ -79,6 +79,9 @@ def main():
     from validate_case_evidence import validate as validate_cases
     m["case_evidence_inventory"]=validate_cases(m,read("contracts/cases.json"),out)
     m["measurement_coverage"]=out
+    diagnostics={eid:r["unit_measurement"]["decision_diagnostics"] for eid,r in e.items()}
+    require(all(d["experiment"]==eid and d["ship_eligible"] is False and d["decision"]=="hold_not_approved" for eid,d in diagnostics.items()),"unsafe experiment decision")
+    m["experiment_decision_diagnostics"]=diagnostics
     from generate_case_delivery import verify_candidate
     m["case_delivery_generation"]=verify_candidate(m,read("contracts/cases.json"),out)
     tmp=path.with_suffix(".tmp");tmp.write_text(json.dumps(m,indent=2,allow_nan=False)+"\n");tmp.replace(path)
