@@ -54,6 +54,8 @@ jobs:
         if: github.event_name != 'push'
       - run: python scripts/validate_experiment_treatment.py
         if: github.event_name != 'push'
+      - run: python scripts/validate_pricing_experiment.py
+        if: github.event_name != 'push'
       - run: python pilot/sql_checks.py
         if: github.event_name != 'push'
       - run: python scripts/validate_phase0b.py
@@ -91,6 +93,7 @@ jobs:
             build/phase0c/commerce_evidence.json
             build/phase0c/liveops_evidence.json
             build/phase0c/experiment_treatment_evidence.json
+            build/phase0c/pricing_experiment_evidence.json
           if-no-files-found: error
           retention-days: 14
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
