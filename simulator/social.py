@@ -5,7 +5,7 @@ from acquisition import stable_id
 from agent_engine import uniform
 from canonical_config import read
 
-def schedule_social(events,seed,universe,cluster_plan=None):
+def schedule_social(events,seed,universe,cluster_plan=None,scenario=None):
     cfg=read("config/liveops_rules.json");servers={};sessions={};unlocks={};active=set();crashed=set()
     for e in sorted(events,key=lambda r:(r["event_timestamp"],r["event_id"])):
         p=e["player_id"];sid=e["session_id"];name=e["event_name"];v=e["properties"];t=datetime.fromisoformat(e["event_timestamp"])
@@ -19,6 +19,7 @@ def schedule_social(events,seed,universe,cluster_plan=None):
     def draw(p,sub,t):return uniform(seed,universe,p,"social:"+sub,t,0)
     def emit(source,name,t,props):
         e={k:source[k] for k in ("universe_id","scenario_id","player_id","platform","region","game_version","schema_version","session_id")}
+        if scenario:e["scenario_id"]=scenario.tag(name,t.date(),props)
         e.update(event_name=name,event_id=stable_id(universe,seed,source["player_id"],name,t.isoformat(),props),event_timestamp=t.isoformat(),ingested_at=(t+timedelta(seconds=1)).isoformat(),properties=props);result.append(e)
     eligible=[]
     for sid,(source,start,end) in sessions.items():
@@ -32,7 +33,7 @@ def schedule_social(events,seed,universe,cluster_plan=None):
             if draw(p,"leave",t)<cfg["guild_leave_probability"]:
                 emit(src,"guild_left",t,{"guild_id":members.pop(p)})
         else:
-            probability=cfg["guild_join_probability"]
+            probability=scenario.guild(t.date(),cfg["guild_join_probability"]) if scenario else cfg["guild_join_probability"]
             if cluster_plan:
                 # Same server UI for all nonmembers; exposure only for frozen analysis members.
                 if cluster_plan.anchor<=t.date()<cluster_plan.stop:

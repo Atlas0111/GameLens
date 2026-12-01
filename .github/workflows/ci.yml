@@ -67,6 +67,8 @@ jobs:
         if: github.event_name != 'push'
       - run: python scripts/validate_experiment_batch.py
         if: github.event_name != 'push'
+      - run: python scripts/validate_integrated.py
+        if: github.event_name != 'push'
       - run: python pilot/sql_checks.py
         if: github.event_name != 'push'
       - run: python scripts/validate_phase0b.py
@@ -86,6 +88,10 @@ jobs:
       - run: python publishing/export_pilot.py
         if: github.event_name == 'pull_request'
       - run: python scripts/benchmark_phase0c.py
+        if: github.event_name == 'workflow_dispatch'
+      - run: python scripts/validate_artifact_budget.py
+        if: github.event_name == 'pull_request'
+      - run: python scripts/validate_artifact_budget.py --manual
         if: github.event_name == 'workflow_dispatch'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: github.event_name != 'push'
@@ -107,6 +113,7 @@ jobs:
             build/phase0c/pass_experiment_evidence.json
             build/phase0c/event_experiment_evidence.json
             build/phase0c/experiment_batch_evidence.json
+            build/phase0c/integrated_evidence.json
           if-no-files-found: error
           retention-days: 14
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -116,11 +123,17 @@ jobs:
           path: |
             build/phase0c/experiment_calibration.json
             build/phase0c/e02_sensitivity.json
-            build/phase0c/resource_benchmark.json
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: github.event_name != 'push'
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: phase0c-resource-benchmark
+          path: build/phase0c/resource_benchmark.json
+          if-no-files-found: error
+          retention-days: 90
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: phase0c-private-bi-export
           path: build/phase0c/bi_export_pilot/
