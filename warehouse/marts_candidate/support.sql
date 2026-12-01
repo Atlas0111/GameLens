@@ -130,3 +130,8 @@ SELECT p.universe_id,p.player_id,p.registered_at AS eligible_at,l.reached_at,c.a
 -- social_anchor_detail
 WITH first_join AS (SELECT universe_id,player_id,min(valid_from) AS first_join_at FROM fact_guild_membership GROUP BY 1,2)
 SELECT f.universe_id,f.player_id,f.eligible_at,f.as_of_exclusive,j.first_join_at FROM feature_anchor_detail f LEFT JOIN first_join j USING(universe_id,player_id) WHERE f.feature_id='guild';
+
+-- paid_install_receipt_age_detail
+SELECT i.universe_id,i.cohort_date,i.channel_id,i.campaign_id,i.region_id,date_diff('day',i.cohort_date,p.date_key)::INTEGER AS age_day,sum(p.net_minor) AS net_minor
+FROM acquisition_attribution_detail i JOIN payment_postings p ON i.universe_id=p.universe_id AND i.player_id=p.player_id AND p.date_key>=i.cohort_date
+WHERE i.paid AND i.is_initial_attribution GROUP BY 1,2,3,4,5,6;

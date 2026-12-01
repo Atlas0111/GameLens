@@ -169,3 +169,25 @@ WITH joins AS (
 ), leaves AS (
  SELECT count(*) FILTER(WHERE valid_to>=CAST(w.start_day AS TIMESTAMPTZ) AND valid_to<CAST(w.end_day+1 AS TIMESTAMPTZ))::DOUBLE/nullif(count(*),0) AS guild_leave_rate FROM fact_guild_membership g CROSS JOIN measure_window w WHERE g.valid_from<CAST(w.start_day AS TIMESTAMPTZ) AND (g.valid_to IS NULL OR g.valid_to>=CAST(w.start_day AS TIMESTAMPTZ))
 ) SELECT joins.*,leaves.* FROM joins CROSS JOIN leaves;
+
+-- payback
+WITH population AS (
+ SELECT a.universe_id,a.cohort_date,a.channel_id,a.campaign_id,a.region_id,a.spend_minor
+ FROM acquisition_cohort_base a JOIN dim_channel ch USING(universe_id,channel_id) CROSS JOIN measure_window w
+ WHERE ch.paid AND a.cohort_date BETWEEN w.start_day AND w.end_day
+), bounds AS (
+ SELECT coalesce(sum(p.spend_minor),0) AS matched_cost,max(p.cohort_date) AS latest_cohort
+ FROM population p
+), horizon AS (
+ SELECT b.matched_cost,date_diff('day',b.latest_cohort,c.as_of_exclusive)-1 AS max_complete_age
+ FROM bounds b CROSS JOIN mart_context c
+), ages AS (
+ SELECT r.age_day,sum(r.net_minor) AS net_minor
+ FROM paid_install_receipt_age_detail r JOIN population p USING(universe_id,cohort_date,channel_id,campaign_id,region_id)
+ GROUP BY 1
+), cumulative AS (
+ SELECT age_day,sum(net_minor) OVER(ORDER BY age_day ROWS UNBOUNDED PRECEDING) AS cumulative_net
+ FROM ages
+)
+SELECT min(a.age_day) FILTER(WHERE h.matched_cost>0 AND a.age_day<=h.max_complete_age AND a.cumulative_net>=h.matched_cost) AS payback_day
+FROM horizon h LEFT JOIN cumulative a ON a.age_day<=h.max_complete_age;
