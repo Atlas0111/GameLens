@@ -12,11 +12,11 @@ def refund_delta(gross,tax,fee,already,amount):
     return {"refund_minor":amount,"tax_reversal_minor":tax*(already+amount)//gross-tax*already//gross,"fee_reversal_minor":fee*(already+amount)//gross-fee*already//gross}
 
 class Commerce:
-    def __init__(self,eng,s,stop):
+    def __init__(self,eng,s,stop,season_enabled=False):
         self.eng=eng;self.s=s;self.stop=stop;self.cfg=read("config/commerce_rules.json")
         self.inventory=Counter();self.pending=defaultdict(list);self.ever_paid=False
         self.skus={x["id"]:x for x in eng.game.rules["skus"]}
-        self.orders={}
+        self.orders={};self.season_enabled=season_enabled;self.paid_seasons=set()
     def item(self,item,delta,reason,ref,t,emit,sid=None):
         if self.inventory[item]+delta<0:raise ValueError("negative inventory")
         self.inventory[item]+=delta
@@ -45,8 +45,12 @@ class Commerce:
             exposure=sid+":offer"
             emit("offer_viewed",t,{"exposure_id":exposure,"offer_id":offer["id"],"sku_id":offer["sku_id"]},sid);t+=timedelta(seconds=1)
         eligible=[x for x in self.skus.values() if x["id"] in c["sku_weights"] and (not x.get("item_id") or not self.inventory[x["item_id"]]) and (x["type"]!="bundle" or offer and offer["sku_id"]==x["id"])]
+        season=None
+        if self.season_enabled and e.feature(s,"season"):
+            season=next(x["season_id"] for x in e.game.seasons() if x["starts_at"][:10]<=day.isoformat()<x["ends_at"][:10])
+            if season not in self.paid_seasons:eligible.append(self.skus["battle_pass"])
         if not eligible:return t
-        sku=weighted(e.draw(s,"sku_choice",day,si),eligible,[c["sku_weights"][x["id"]] for x in eligible])
+        sku=weighted(e.draw(s,"sku_choice",day,si),eligible,[c["sku_weights"].get(x["id"],read("config/liveops_rules.json")["pass_sku_weight"] if self.season_enabled else 0) for x in eligible])
         if e.draw(s,"purchase_intent",day,si)>=e.purchase_probability(s,sku["price_minor"]):return t
         oid=sid+":order";ex=exposure if offer and offer["sku_id"]==sku["id"] else None
         for attempt in range(2):
@@ -61,7 +65,9 @@ class Commerce:
             props={k:settled[k] for k in ("gross_minor","tax_minor","fee_minor")}
             emit("purchase_completed",t,dict(common,**props,payment_event_id=pay+":settle",currency_code="USD"),sid);t+=timedelta(seconds=1)
             self.ever_paid=True;self.orders[oid]={"net":settled["net_receipts_minor"],"refunded":False}
-            if sku["type"]=="gem_pack":
+            if sku["type"]=="pass":
+                self.paid_seasons.add(season)
+            elif sku["type"]=="gem_pack":
                 e.post(s,"gems",sku["gem_quantity"],"purchase_grant",day,oid)
                 posting(s.ledger[-1],t,sid);t+=timedelta(seconds=1)
             else:

@@ -1,0 +1,19 @@
+{
+  "version": "0.1.0-candidate",
+  "status": "uncalibrated_candidate",
+  "pass_xp_per_win": 25,
+  "pass_sku_weight": 2,
+  "event_join_probability": 0.4,
+  "event_mission_probability": 0.5,
+  "event_reward_gold": 100,
+  "guild_join_probability": 0.45,
+  "guild_leave_probability": 0.04,
+  "coop_match_probability": 0.6,
+  "assumptions": [
+    "Free pass tiers grant configured gold; paid final cosmetic once per account, not combat power.",
+    "Pass purchase eligible at season unlock, once per season; no pass refund.",
+    "LiveOps mission one per player per event; entitlement claimed immediately in fixture.",
+    "Social scheduling uses existing qualified session overlap on same server; no feedback or extra session duration yet.",
+    "Guilds provisioned by first eligible simulated member; sparse co-op matches are possible, not forced."
+  ]
+}
