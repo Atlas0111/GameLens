@@ -43,6 +43,12 @@ def focused(game,rules):
     assert set(found)=={"control","treatment"}
     no=PricingTrial(UNIVERSE,"no-eligible","NA")
     no.begin_day(day,utc(day),lambda *args:None);assert no.row is None
+    # Complete-day lookback: same-day and eight-day-old visits are not eligible.
+    for visit_day in (day,day-timedelta(days=8)):
+        invalid=PricingTrial(UNIVERSE,"outside-lookback","NA")
+        invalid.store_days.add(visit_day)
+        invalid.begin_day(day,utc(day),lambda *args:None)
+        assert invalid.row is None
     return found
 
 def main():
