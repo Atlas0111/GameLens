@@ -1,0 +1,100 @@
+"""Integrated acquisition, identity and gameplay fixture; not canonical release."""
+from datetime import datetime,timedelta,timezone
+from hashlib import sha256
+from collections import defaultdict
+import json
+from acquisition import Acquisition,project,stable_id
+from agent_engine import AgentEngine
+from canonical_config import read
+
+UNIVERSE="aether-gameplay-fixture-v1"
+def generate(n=300,seed=202601,reverse=False):
+    ac=Acquisition(seed,UNIVERSE)
+    events=ac.generate(n, reversed(range(n)) if reverse else None)
+    cutoff=datetime.combine(ac.g.stop,datetime.min.time(),tzinfo=timezone.utc)
+    players=project(events,cutoff,UNIVERSE)["dim_player"]
+    eng=AgentEngine(seed,UNIVERSE);cfg=read("config/gameplay_rules.json")
+    snapshots=[]
+    for p in sorted(players,key=lambda r:r["player_id"],reverse=reverse):
+        pid=p["player_id"];registered=datetime.fromisoformat(p["registered_at"]);reg=registered.date()
+        platform=p["registration_platform_id"];region=p["registration_region_id"]
+        s=eng.create(pid,reg);features=set();tutorial_started=False
+        device="low" if eng.draw(s,"device",reg)<cfg["session"]["low_device_share"] else "standard"
+        def emit(name,t,props,sid=None):
+            events.append({"event_id":stable_id(UNIVERSE,seed,pid,name,t.isoformat(),props),"universe_id":UNIVERSE,"scenario_id":"S01","player_id":pid,"platform":platform,"region":region,"game_version":ac.g.version_at(t.date())["id"],"event_name":name,"schema_version":1,"session_id":sid,"event_timestamp":t.isoformat(),"ingested_at":(t+timedelta(seconds=1)).isoformat(),"properties":props})
+        def posting(row,t,sid=None):
+            currency,ref,reason,amount,day=row
+            emit("currency_earned" if amount>0 else "currency_spent",t,{"currency_txn_id":stable_id(pid,currency,ref,reason),"currency_id":currency,"amount":abs(amount),"reason":reason,"reference_id":ref},sid)
+        posting(s.ledger[0],registered+timedelta(minutes=2))
+        for offset in range(cfg["observation_days_per_account"]):
+            day=reg+timedelta(days=offset)
+            if day>=ac.g.stop:break
+            old_level=s.level
+            wants_session=eng.begin_day(s,day)
+            if s.level!=old_level:
+                emit("player_level_up",datetime.combine(day,datetime.min.time(),tzinfo=timezone.utc),{"progression_id":stable_id(pid,str(day),"version_unlock"),"old_level":old_level,"new_level":s.level})
+            if not wants_session:continue
+            for si,hour in enumerate(cfg["session"]["start_hours"]):
+                if si and eng.draw(s,"extra_session",day,si)>=eng.cfg["session"]["extra_session_probability"]:break
+                start=datetime(day.year,day.month,day.day,hour,tzinfo=timezone.utc)
+                sid=f"{pid}:{day}:s{si}";budget=eng.start_session(s,day)
+                emit("login",start,{"auth_method":"verified_account"})
+                emit("session_start",start+timedelta(seconds=1),{"session_id":sid,"device_tier":device},sid)
+                st=start+timedelta(seconds=1);t=st+timedelta(seconds=1)
+                def room(seconds):
+                    return (t-st).total_seconds()+seconds+10<=budget
+                def unlock():
+                    nonlocal t
+                    for f in eng.game.rules["features"]:
+                        name=f["id"]
+                        if name not in features and eng.feature(s,name):
+                            emit("feature_unlocked",t,{"feature_id":name},sid);features.add(name);t+=timedelta(seconds=1)
+                steps=eng.game.rules["tutorial"]["steps"];version=eng.game.rules["tutorial"]["version"]
+                if s.completed_steps<len(steps) and not s.tutorial_skipped:
+                    if not tutorial_started:
+                        emit("tutorial_started",t,{"tutorial_version":version},sid);tutorial_started=True;t+=timedelta(seconds=1)
+                    while s.completed_steps<len(steps) and room(cfg["tutorial"]["step_seconds"]):
+                        idx=s.completed_steps;step=steps[idx];aid=f"{sid}:tutorial:{idx}"
+                        emit("tutorial_step_started",t,{"step_attempt_id":aid,"step_id":step,"tutorial_version":version},sid)
+                        t+=timedelta(seconds=cfg["tutorial"]["step_seconds"])
+                        u=eng.draw(s,"tutorial",day,si*10+idx)
+                        if u<cfg["tutorial"]["skip_probability"]:
+                            eng.skip_tutorial(s);emit("tutorial_skipped",t,{"step_attempt_id":aid,"step_id":step},sid);t+=timedelta(seconds=1);break
+                        if u>=cfg["tutorial"]["skip_probability"]+cfg["tutorial"]["completion_probability"]:break
+                        eng.complete_step(s,step);emit("tutorial_step_completed",t,{"step_attempt_id":aid,"step_id":step},sid);t+=timedelta(seconds=1)
+                unlock()
+                if s.completed_steps==len(steps) or s.tutorial_skipped:
+                    for j in range(eng.cfg["combat"]["max_attempts_per_session"]):
+                        duration=eng.cfg["combat"]["attempt_seconds"]
+                        if not room(duration+8) or s.session_remaining<duration:break
+                        lvl=min(s.cleared_level+1,eng.game.version_at(day)["available_level_cap"])
+                        idx=s.day_attempts;aid=f"{pid}:{day}:attempt:{idx}";lid=f"L{lvl:02d}"
+                        emit("level_started",t,{"attempt_id":aid,"level_id":lid,"difficulty":"standard"},sid)
+                        prevxp=s.xp;prevlevel=s.level;before=len(s.ledger)
+                        win=eng.attempt(s,day,lvl);t+=timedelta(seconds=duration)
+                        props={"attempt_id":aid,"level_id":lid,"duration_seconds":duration}
+                        if not win:props["reason"]="defeat"
+                        emit("level_completed" if win else "level_failed",t,props,sid);t+=timedelta(seconds=1)
+                        if win:
+                            emit("xp_earned",t,{"progression_id":aid+":xp","xp_delta":s.xp-prevxp,"source_id":aid},sid);t+=timedelta(seconds=1)
+                            if s.level!=prevlevel:
+                                emit("player_level_up",t,{"progression_id":aid+":level","old_level":prevlevel,"new_level":s.level},sid);t+=timedelta(seconds=1)
+                            for row in s.ledger[before:]:posting(row,t,sid);t+=timedelta(seconds=1)
+                        unlock()
+                    if room(8) and s.current_session_attempts and eng.draw(s,"upgrade_request",day,si)<cfg["session"]["upgrade_request_probability"]:
+                        before=len(s.ledger);nxt=s.upgrade_level+1;success=eng.upgrade(s,day)
+                        outcome="success" if success else "other_denial" if nxt>eng.game.rules["progression"]["max_upgrade_level"] else "insufficient_resource"
+                        emit("upgrade_requested",t,{"request_id":sid+":upgrade","item_id":"starter_equipment","outcome":outcome},sid);t+=timedelta(seconds=1)
+                        if success:
+                            for row in s.ledger[before:]:posting(row,t,sid);t+=timedelta(seconds=1)
+                            emit("equipment_upgraded",t,{"progression_id":sid+":equipment","item_id":"starter_equipment","upgrade_level":s.upgrade_level},sid);t+=timedelta(seconds=1)
+                # Model actual elapsed foreground, not planned budget. No idle padding.
+                crashed=eng.draw(s,"crash",day,si)<cfg["session"]["crash_probability_"+device]
+                end=t+timedelta(seconds=2)
+                if crashed:emit("game_crashed",t,{"crash_id":sid+":crash","error_code":"fixture_crash","device_tier":device},sid)
+                emit("heartbeat",end-timedelta(seconds=1),{"session_id":sid,"active_seconds":int((end-timedelta(seconds=1)-st).total_seconds()),"interval_start":st.isoformat()},sid)
+                emit("session_end",end,{"session_id":sid,"end_reason":"crash" if crashed else "normal"},sid)
+                eng.end_session(s,day,crashed)
+                if crashed:break
+        snapshots.append(eng.observed_snapshot(s))
+    return sorted(events,key=lambda e:(e["event_timestamp"],e["event_id"])),sorted(snapshots,key=lambda r:r["player_id"])
