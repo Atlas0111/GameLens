@@ -12,11 +12,11 @@ def refund_delta(gross,tax,fee,already,amount):
     return {"refund_minor":amount,"tax_reversal_minor":tax*(already+amount)//gross-tax*already//gross,"fee_reversal_minor":fee*(already+amount)//gross-fee*already//gross}
 
 class Commerce:
-    def __init__(self,eng,s,stop,season_enabled=False,pricing=None):
+    def __init__(self,eng,s,stop,season_enabled=False,pricing=None,navigation=None):
         self.eng=eng;self.s=s;self.stop=stop;self.cfg=read("config/commerce_rules.json")
         self.inventory=Counter();self.pending=defaultdict(list);self.ever_paid=False
         self.skus={x["id"]:x for x in eng.game.rules["skus"]}
-        self.pricing=pricing
+        self.pricing=pricing;self.navigation=navigation
         self.orders={};self.season_enabled=season_enabled;self.paid_seasons=set()
     def item(self,item,delta,reason,ref,t,emit,sid=None):
         if self.inventory[item]+delta<0:raise ValueError("negative inventory")
@@ -34,7 +34,9 @@ class Commerce:
         s=self.s;e=self.eng;c=self.cfg
         if not s.day_active or not e.feature(s,"store") or e.draw(s,"store_visit",day,si)>=c["store_visit_probability"]:return t
         if self.pricing and self.pricing.store(day,t,emit,sid):t+=timedelta(seconds=1)
-        emit("store_viewed",t,{"surface_id":"main_store"},sid);t+=timedelta(seconds=1)
+        if self.navigation and self.navigation.store(day,t,emit,sid):t+=timedelta(seconds=1)
+        emit("store_viewed",t,{"surface_id":self.navigation.surface(day) if self.navigation else "main_store"},sid);t+=timedelta(seconds=1)
+        if self.navigation and not self.navigation.discovers(day,e.draw(s,"navigation_discovery",day,si)):return t
         gem=c["gem_cosmetic"]
         if s.gems>=gem["price_gems"] and not self.inventory[gem["item_id"]] and e.draw(s,"gem_redemption",day,si)<gem["choice_probability"]:
             ref=sid+":gem_redemption";e.post(s,"gems",-gem["price_gems"],"cosmetic_redemption",day,ref)
