@@ -10,6 +10,7 @@ from hashlib import sha256
 import json
 from canonical_config import read,GameConfig
 from experiment_measurement import Unit,analyze
+from experiment_decision import assess
 from pilot.assignment import Registry
 from event_experiment import EventPlan,ANCHOR,STOP,utc,UNIVERSE as E07_UNIVERSE
 from experiment_runtime import UNIVERSE as E01_UNIVERSE
@@ -60,7 +61,9 @@ def e01(events,seed=202601):
         for ex,et in exposures[unit]:
             if ex["player_id"]!=unit or ex["properties"]["variant"]!=r.variant or not t<=et or et.date()>day:raise ValueError("invalid E01 exposure")
         units.append(Unit(unit,"player",r.stratum,r.variant,t.date(),(unit,),True,bool(exposures[unit]),float(day in active[unit]),1.))
-    return trace(analyze(E01_UNIVERSE,"E01",version,units,cutoff,seed),events,"45-day observed fixture; complete assignment D7 UTC day; registry arms verified")
+    report=analyze(E01_UNIVERSE,"E01",version,units,cutoff,seed)
+    report["decision_diagnostics"]=assess(report,units)
+    return trace(report,events,"45-day observed fixture; complete assignment D7 UTC day; registry arms verified")
 
 def e07(events,plan,seed=202601):
     version=read("config/event_experiment_rules.json")["version"]
@@ -82,4 +85,14 @@ def e07(events,plan,seed=202601):
         for ex,et in exposures[unit]:
             if ex["player_id"] not in r.members or ex["properties"]["variant"]!=r.variant or not utc(ANCHOR)<=et<utc(ANCHOR+timedelta(days=14)):raise ValueError("invalid E07 exposure")
         units.append(Unit(unit,"server",r.stratum,r.variant,r.day,r.members,True,bool(exposures[unit]),sum(postings[p] for p in r.members)/100.,float(len(r.members))))
-    return trace(analyze(E07_UNIVERSE,"E07",version,units,STOP,seed),events,"frozen pre-anchor server roster; fixture extends observation to exact exclusive 28-day midnight")
+    report=analyze(E07_UNIVERSE,"E07",version,units,STOP,seed)
+    # Same qualified-activity event definition as mart_player_daily.
+    qualified={"level_started","level_completed","level_failed","level_abandoned","xp_earned","player_level_up","equipment_upgraded","mission_completed","coop_completed"}
+    active=defaultdict(set)
+    for e in events:
+        p=e["player_id"];t=datetime.fromisoformat(e["event_timestamp"])
+        if p in plan.member_rows and utc(ANCHOR)<=t<utc(STOP) and e["event_name"] in qualified:
+            active[p].add(t.date())
+    guard=[(u.variant,sum(len(active[p]) for p in u.members),len(u.members)) for u in units]
+    report["decision_diagnostics"]=assess(report,units,{"experiment_active_days":guard})
+    return trace(report,events,"frozen pre-anchor server roster; fixture extends observation to exact exclusive 28-day midnight")
