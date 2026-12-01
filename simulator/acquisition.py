@@ -15,7 +15,8 @@ def event_time(d,h,m=0):
 def stable_id(*args):
     return sha256(json.dumps(args,separators=(",",":")).encode()).hexdigest()
 class Acquisition:
-    def __init__(self,seed=202601,universe=UNIVERSE):
+    def __init__(self,seed=202601,universe=UNIVERSE,scenario=None):
+        self.scenario=scenario
         self.g=GameConfig();self.c=read("config/acquisition_rules.json");self.seed=seed;self.u=universe
         self.channels={r["id"]:r for r in self.c["registered_channel_mix"]}
         self.days=[self.g.start+timedelta(days=i) for i in range((self.g.stop-self.g.start).days)]
@@ -32,7 +33,7 @@ class Acquisition:
     def generate(self,n,order=None):
         events=[]
         def emit(name,t,p,platform,region,props):
-            events.append({"event_id":stable_id(self.u,self.seed,name,t.isoformat(),p,props),"universe_id":self.u,"scenario_id":"S01","player_id":p,"platform":platform,"game_version":self.g.version_at(t.date())["id"],"region":region,"event_name":name,"schema_version":1,"session_id":None,"event_timestamp":t.isoformat(),"ingested_at":(t+timedelta(seconds=1)).isoformat(),"properties":props})
+            events.append({"event_id":stable_id(self.u,self.seed,name,t.isoformat(),p,props),"universe_id":self.u,"scenario_id":self.scenario.tag(name,t.date(),props) if self.scenario else "S01","player_id":p,"platform":platform,"game_version":self.g.version_at(t.date())["id"],"region":region,"event_name":name,"schema_version":1,"session_id":None,"event_timestamp":t.isoformat(),"ingested_at":(t+timedelta(seconds=1)).isoformat(),"properties":props})
         def install(t,p,platform,region,identity,iid,channel,kind):
             emit("install_attributed",t,p,platform,region,{"install_id":iid,"identity_id":identity,"channel_id":channel,"campaign_id":channel+"_baseline","attribution_type":kind})
         def link(t,p,platform,region,identity,iid):
@@ -40,7 +41,7 @@ class Acquisition:
         for i in (range(n) if order is None else order):
             p=f"p{i:07d}"
             d=weighted(self.draw(p,"registration"),self.days,self.weights)
-            channel=weighted(self.draw(p,"channel"),list(self.channels),[x["weight"] for x in self.channels.values()])
+            channel=weighted(self.draw(p,"channel"),list(self.channels),self.scenario.channel_weights(d,self.channels) if self.scenario else [x["weight"] for x in self.channels.values()])
             region=weighted(self.draw(p,"region"),list(self.c["region_weights"]),list(self.c["region_weights"].values()))
             platform=weighted(self.draw(p,"platform"),list(self.c["platform_weights"]),list(self.c["platform_weights"].values()))
             j=0
@@ -65,7 +66,7 @@ class Acquisition:
         return sorted(events,key=lambda e:(e["event_timestamp"],e["event_id"]))
     def spend(self,n):
         return [dict(universe_id=self.u,date_key=d.isoformat(),channel_id=k,campaign_id=k+"_baseline",region_id=r,
-                     spend_minor=round(v["dev_daily_budget_minor"]*n/self.c["dev_budget_registration_target"]*weight*self.weights[i]))
+                     spend_minor=round(v["dev_daily_budget_minor"]*n/self.c["dev_budget_registration_target"]*weight*self.weights[i]*(self.scenario.budget(d) if self.scenario else 1)))
                 for i,d in enumerate(self.days) for k,v in self.channels.items() if v["paid"] for r,weight in self.c["region_weights"].items()]
 
 def project(events,as_of_exclusive,universe=UNIVERSE):

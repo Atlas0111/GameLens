@@ -62,6 +62,7 @@ class State:
     session_remaining:int=0
     day_active:bool=False
     ledger:list=field(default_factory=list,repr=False)
+    ledger_index:dict=field(default_factory=dict,repr=False)
 
 class AgentEngine:
     def __init__(self,seed=202601,universe=FIXTURE_UNIVERSE):
@@ -83,13 +84,12 @@ class AgentEngine:
         if currency not in ("gold","gems") or type(amount) is not int or not amount:raise ValueError("invalid ledger posting")
         if not self.game.start<=day<self.game.stop or day<s.registered_on:raise ValueError("invalid posting day")
         key=(currency,ref,reason)
-        for old in s.ledger:
-            if old[:3]==key:
-                if old[3:]==(amount,day):return False
-                raise ValueError("conflicting ledger reference")
+        if key in s.ledger_index:
+            if s.ledger_index[key]==(amount,day):return False
+            raise ValueError("conflicting ledger reference")
         balance=getattr(s,currency)+amount
         if balance<0:raise ValueError("insufficient balance")
-        setattr(s,currency,balance);s.ledger.append((*key,amount,day))
+        setattr(s,currency,balance);s.ledger.append((*key,amount,day));s.ledger_index[key]=(amount,day)
         return True
     def activated(self,s):
         return s.completed_steps==len(self.game.rules["tutorial"]["steps"]) and s.first_win
@@ -143,12 +143,13 @@ class AgentEngine:
         p=self.cfg["combat"];g=self.game.rules["progression"]
         difficulty=g["difficulty_base"]+g["difficulty_per_level"]*level
         return logistic(p["intercept"]+p["skill"]*s.traits.skill+p["equipment_per_upgrade"]*s.upgrade_level-difficulty+p["frustration"]*s.frustration)
-    def attempt(self,s,day,level):
+    def attempt(self,s,day,level,win_odds_multiplier=1,gold_override=None):
         p=self.cfg["combat"]
         if s.last_day!=day or not s.session_open or s.current_session_attempts>=p["max_attempts_per_session"] or s.session_remaining<p["attempt_seconds"]:raise ValueError("attempt budget")
         cap=self.game.version_at(day)["available_level_cap"]
         if not 1<=level<=min(s.cleared_level+1,cap):raise ValueError("campaign locked")
         prob=self.combat_probability(s,level,day)
+        if win_odds_multiplier!=1:prob=prob*win_odds_multiplier/(1-prob+prob*win_odds_multiplier)
         idx=s.day_attempts;s.day_attempts+=1;s.current_session_attempts+=1;s.session_remaining-=p["attempt_seconds"]
         win=self.draw(s,"combat",day,idx)<prob
         if not s.day_active:
@@ -157,7 +158,7 @@ class AgentEngine:
         if win:
             reward=self.game.win_reward(level);s.wins+=1;s.first_win=True;s.cleared_level=max(s.cleared_level,level)
             s.xp+=reward["xp"];s.level=self.game.level_for_xp(s.xp,day)
-            self.post(s,"gold",reward["gold"],"combat_win",day,ref)
+            self.post(s,"gold",reward["gold"] if gold_override is None else gold_override,"combat_win",day,ref)
             s.frustration=max(0,s.frustration-p["win_relief"])
         else:
             s.failures+=1;s.frustration=min(p["max_frustration"],s.frustration+p["loss_frustration"]*exp(max(-1,min(1,s.traits.frustration_sensitivity))))
