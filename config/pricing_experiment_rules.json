@@ -1,0 +1,17 @@
+{
+  "version": "e04-fixture-v1",
+  "status": "unapproved_fixture",
+  "experiment_id": "E04",
+  "sku_id": "cosmetic_basic",
+  "control_price_minor": 299,
+  "treatment_price_minor": 199,
+  "eligibility": "store_viewed in prior seven complete UTC days; assign at midnight before new exposure in original protocol window",
+  "exposure": "first eligible store visit during 30-day assignment window",
+  "outcome": "signed net receipts in [assignment timestamp, assignment timestamp + 30 days) for all mature assigned players",
+  "assumptions": [
+    "199 cents is proposed fixture price, not approved production price or MDE change.",
+    "Only the targeted cosmetic price changes. Other SKUs, price-sensitive agent purchase function and payment mechanics unchanged.",
+    "No exposure after the window; price returns to catalog baseline. Refunds reverse original settled price.",
+    "Isolated E04 only, not combined with E01/E02/E03 or liveops. Age-limited fixture can censor otherwise eligible assignments."
+  ]
+}
