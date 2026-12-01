@@ -3,8 +3,8 @@ import sys,json,hashlib,copy
 from collections import Counter,defaultdict
 from pathlib import Path
 from datetime import datetime,timezone
-from jsonschema import Draft202012Validator,FormatChecker
 R=Path(__file__).resolve().parents[1];sys.path.insert(0,str(R/"simulator"))
+from event_validation import EventValidator
 from acquisition import Acquisition,project,UNIVERSE
 from canonical_config import read
 def reject(fn):
@@ -15,7 +15,7 @@ def main():
     a=Acquisition();events=a.generate(5000);cut=datetime(2026,1,1,tzinfo=timezone.utc)
     small=a.generate(300)
     assert small==a.generate(300,reversed(range(300))) and small!=Acquisition(202602).generate(300)
-    schema=Draft202012Validator(read("contracts/event.schema.json"),format_checker=FormatChecker())
+    schema=EventValidator(read("contracts/event.schema.json"))
     for e in events:schema.validate(e)
     tables=project(events,cut);assert tables==project(events+events[:50],cut)
     tables.update(a.dimensions());tables["fact_marketing_spend"]=a.spend(5000)

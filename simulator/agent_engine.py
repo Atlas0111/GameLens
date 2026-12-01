@@ -100,14 +100,14 @@ class AgentEngine:
         if s.last_active is None:return "never_activated"
         gap=(day-s.last_active).days
         return "churn_proxy" if gap>=30 else "dormant" if gap>=7 else "recently_active"
-    def activity_probability(self,s,day):
+    def activity_probability(self,s,day,campaign_cap=None):
         if day<s.registered_on:raise ValueError("before registration")
         p=self.cfg["activity"];age=(day-s.registered_on).days
         if age==0:return p["initial_probability"]
         recent=any(1<=(day-d).days<=7 for d in s.recent_days)
-        exhausted=s.cleared_level>=self.game.version_at(day)["available_level_cap"]
+        exhausted=s.cleared_level>=(campaign_cap if campaign_cap is not None else self.game.version_at(day)["available_level_cap"])
         return logistic(p["intercept"]+p["engagement"]*s.traits.engagement+p["recent_activity"]*recent+p["age_log"]*log1p(age)+p["frustration"]*s.frustration+p["crash_memory"]*s.crash_memory+p["content_exhausted"]*exhausted)
-    def begin_day(self,s,day):
+    def begin_day(self,s,day,activity_multiplier=1,campaign_cap=None):
         if day<s.registered_on or not self.game.start<=day<self.game.stop:raise ValueError("outside observation")
         if s.session_open:raise ValueError("session must close")
         expected=s.registered_on if s.last_day is None else s.last_day+timedelta(days=1)
@@ -118,7 +118,9 @@ class AgentEngine:
         s.recent_days=[d for d in s.recent_days if (day-d).days<=7]
         s.level=self.game.level_for_xp(s.xp,day)
         s.day_sessions=s.day_attempts=0;s.day_active=False
-        return self.draw(s,"activity",day)<self.activity_probability(s,day)
+        probability=self.activity_probability(s,day,campaign_cap)
+        probability=probability*activity_multiplier/(1-probability+probability*activity_multiplier)
+        return self.draw(s,"activity",day)<probability
     def start_session(self,s,day):
         p=self.cfg["session"]
         if s.last_day!=day or s.session_open or s.day_sessions>=p["max_sessions_per_day"]:raise ValueError("invalid session start")

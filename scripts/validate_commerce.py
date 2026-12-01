@@ -3,8 +3,8 @@ import sys,json,hashlib
 from collections import Counter,defaultdict
 from datetime import datetime
 from pathlib import Path
-from jsonschema import Draft202012Validator,FormatChecker
 R=Path(__file__).resolve().parents[1];sys.path.insert(0,str(R/"simulator"))
+from event_validation import EventValidator
 from gameplay import generate
 from commerce import UNIVERSE,refund_delta
 from canonical_config import GameConfig,read
@@ -19,7 +19,7 @@ def main():
     events,states=generate(600,commerce=True);small=generate(30,commerce=True)
     assert small==generate(30,reverse=True,commerce=True)
     g=GameConfig();skus={x["id"]:x for x in g.rules["skus"]}
-    schema=Draft202012Validator(read("contracts/event.schema.json"),format_checker=FormatChecker())
+    schema=EventValidator(read("contracts/event.schema.json"))
     ids=set();accounts=set();sessions={};active=set();unlocked=set();stores=set();exposures={};attempts={};terminal=set();orders={};refunds=set();payment_ids=set();inventory=defaultdict(Counter);balances=defaultdict(Counter);transactions=set();net=Counter();settled=Counter();counts=Counter();daily=Counter();gross=0;refund_total=0
     for e in events:
         schema.validate(e);assert e["universe_id"]==UNIVERSE and e["event_id"] not in ids;ids.add(e["event_id"])

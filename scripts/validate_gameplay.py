@@ -3,14 +3,14 @@ import json,sys,hashlib
 from collections import Counter,defaultdict
 from datetime import datetime
 from pathlib import Path
-from jsonschema import Draft202012Validator,FormatChecker
 R=Path(__file__).resolve().parents[1];sys.path.insert(0,str(R/"simulator"))
+from event_validation import EventValidator
 from gameplay import generate,UNIVERSE
 from canonical_config import GameConfig,read
 
 def main():
     events,states=generate();small=generate(30);assert small==generate(30,reverse=True);assert small!=generate(30,202602)
-    g=GameConfig();schema=Draft202012Validator(read("contracts/event.schema.json"),format_checker=FormatChecker())
+    g=GameConfig();schema=EventValidator(read("contracts/event.schema.json"))
     ids=set();registered={};sessions={};attempts={};terminal=set();transactions=set();balance=defaultdict(int);xp=defaultdict(int);levels=defaultdict(lambda:1);wins=Counter();losses=Counter();active=defaultdict(set);tutorial=defaultdict(list);tutorial_attempts={};tutorial_terminal=set();skipped=set();features=defaultdict(set);upgrades=Counter();crashes=set();counts=Counter();seconds=0
     for e in events:
         schema.validate(e);assert e["universe_id"]==UNIVERSE and e["event_id"] not in ids;ids.add(e["event_id"])

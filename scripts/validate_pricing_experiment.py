@@ -4,8 +4,8 @@ from collections import defaultdict,Counter
 from datetime import date,datetime,timedelta,timezone
 from pathlib import Path
 from types import SimpleNamespace
-from jsonschema import Draft202012Validator,FormatChecker
 R=Path(__file__).resolve().parents[1];sys.path[:0]=[str(R/"simulator"),str(R)]
+from event_validation import EventValidator
 from gameplay import generate
 from pricing_experiment import PricingTrial,UNIVERSE
 from commerce import Commerce
@@ -55,7 +55,7 @@ def main():
     g=GameConfig();rules=read("config/pricing_experiment_rules.json");prices=focused(g,rules)
     events,states=generate(600,pricing_experiment=True)
     assert generate(20,pricing_experiment=True)==generate(20,reverse=True,pricing_experiment=True)
-    schema=Draft202012Validator(read("contracts/event.schema.json"),format_checker=FormatChecker())
+    schema=EventValidator(read("contracts/event.schema.json"))
     dates={};stores=defaultdict(set);assigned={};exposed={};postings=defaultdict(list);orders={};seen=set()
     skus={x["id"]:x for x in g.rules["skus"]}
     for e in events:

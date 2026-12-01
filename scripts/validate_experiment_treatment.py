@@ -3,13 +3,13 @@ import sys,json,hashlib,math
 from collections import Counter,defaultdict
 from datetime import datetime,timedelta,date
 from pathlib import Path
-from jsonschema import Draft202012Validator,FormatChecker
 R=Path(__file__).resolve().parents[1];sys.path[:0]=[str(R/"simulator"),str(R)]
+from event_validation import EventValidator
 from gameplay import generate
 from experiment_runtime import UNIVERSE
 from canonical_config import read,GameConfig
 def analyze(events,states,validate=False):
-    schema=Draft202012Validator(read("contracts/event.schema.json"),format_checker=FormatChecker())
+    schema=EventValidator(read("contracts/event.schema.json"))
     assignment={};exposure={};tutorial={};steps=defaultdict(list);active=defaultdict(set);registered={};sessions={};ids=set()
     for e in events:
         if validate:schema.validate(e)

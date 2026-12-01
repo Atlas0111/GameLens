@@ -5,16 +5,16 @@ from collections import Counter,defaultdict
 from datetime import datetime,timedelta,timezone
 from pathlib import Path
 from hashlib import sha256
-from jsonschema import Draft202012Validator,FormatChecker
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"simulator"))
+from event_validation import EventValidator
 from event_pilot import generate,write,UNIVERSE
 def main():
     events=generate()
     assert events==generate()
     assert events!=generate(202602)
     schema=json.loads((ROOT/"contracts/event.schema.json").read_text())
-    validator=Draft202012Validator(schema,format_checker=FormatChecker())
+    validator=EventValidator(schema)
     counts=Counter(); players={}; sessions={}; attempts={}; balances=defaultdict(int)
     transactions=set(); payment_events=set(); checkouts={}; terminals=set(); orders={}; refunds=set(); ids=set()
     day_seconds=defaultdict(int); revenue=defaultdict(int)

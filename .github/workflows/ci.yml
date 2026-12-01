@@ -14,7 +14,7 @@ concurrency:
 jobs:
   design:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
@@ -41,6 +41,8 @@ jobs:
       - run: python scripts/validate_phase0_acceptance.py
       - name: Compile Python sources
         run: python -m compileall -q scripts simulator pilot publishing
+      - run: python scripts/validate_phase0c_core.py
+        if: github.event_name != 'push'
       - run: python scripts/validate_canonical_config.py
         if: github.event_name != 'push'
       - run: python scripts/validate_agent_engine.py
@@ -59,6 +61,12 @@ jobs:
         if: github.event_name != 'push'
       - run: python scripts/validate_navigation_experiment.py
         if: github.event_name != 'push'
+      - run: python scripts/validate_pass_experiment.py
+        if: github.event_name != 'push'
+      - run: python scripts/validate_event_experiment.py
+        if: github.event_name != 'push'
+      - run: python scripts/validate_experiment_batch.py
+        if: github.event_name != 'push'
       - run: python pilot/sql_checks.py
         if: github.event_name != 'push'
       - run: python scripts/validate_phase0b.py
@@ -66,8 +74,6 @@ jobs:
       - run: python scripts/validate_phase0c_slice.py
         if: github.event_name != 'push'
       - run: python scripts/validate_measurement_edges.py
-        if: github.event_name != 'push'
-      - run: python scripts/validate_phase0c_core.py
         if: github.event_name != 'push'
       - run: python scripts/validate_phase0c_experiments.py
         if: github.event_name != 'push'
@@ -98,6 +104,9 @@ jobs:
             build/phase0c/experiment_treatment_evidence.json
             build/phase0c/pricing_experiment_evidence.json
             build/phase0c/navigation_experiment_evidence.json
+            build/phase0c/pass_experiment_evidence.json
+            build/phase0c/event_experiment_evidence.json
+            build/phase0c/experiment_batch_evidence.json
           if-no-files-found: error
           retention-days: 14
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

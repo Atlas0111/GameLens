@@ -4,8 +4,8 @@ from collections import defaultdict
 from datetime import date,datetime,timedelta,timezone
 from pathlib import Path
 from types import SimpleNamespace
-from jsonschema import Draft202012Validator,FormatChecker
 R=Path(__file__).resolve().parents[1];sys.path[:0]=[str(R/"simulator"),str(R)]
+from event_validation import EventValidator
 from gameplay import generate
 from navigation_experiment import NavigationTrial,UNIVERSE
 from commerce import Commerce
@@ -39,7 +39,7 @@ def focused(g):
 def main():
     g=GameConfig();mechanism=focused(g);events,states=generate(600,navigation_experiment=True)
     assert generate(20,navigation_experiment=True)==generate(20,reverse=True,navigation_experiment=True)
-    schema=Draft202012Validator(read("contracts/event.schema.json"),format_checker=FormatChecker())
+    schema=EventValidator(read("contracts/event.schema.json"))
     assigned={};exposed={};registered={};active=defaultdict(set);purchases=defaultdict(list);seen=set();sessions={}
     skus={x["id"]:x for x in g.rules["skus"]}
     for e in events:
