@@ -8,6 +8,7 @@ from event_validation import EventValidator
 from gameplay import generate
 from event_experiment import EventPlan,ANCHOR,STOP,UNIVERSE,utc
 from canonical_config import read
+from observed_experiment_measurement import e07 as measure_observed
 
 def focused():
     # Explicit positive and negative server availability paths, separate from population.
@@ -66,5 +67,9 @@ def main():
         arms[arm]={"servers":len(clusters),"frozen_players":len(members),"exposed":sum(p in exposed for p in members),"net_receipts_minor":total,"player_weighted_mean_usd":total/100/len(members) if members else None,"mean_active_days":sum(len(active[p]) for p in members)/len(members) if members else None,"event_joins_all_server_members":sum(joins[r.unit] for r in clusters)}
     assert arms["control"]["event_joins_all_server_members"]==0
     report={"status":"PASS","experiment":"E07","universe":UNIVERSE,"players":n,"events":len(events),"arms":arms,"focused_mechanism":mechanics,"decision":"inconclusive_fixture_not_powered","event_sha256":hashlib.sha256(json.dumps(events,sort_keys=True,separators=(",",":")).encode()).hexdigest(),"limitations":"Frozen roster reconstructed from pre-event history; tiny clusters, no actual ICC/power/cluster confidence intervals or non-event receipts classification. No direct activity or purchase response; event rewards only. No raw roster uploaded."}
+    report["unit_measurement"]=measure_observed(events,plan,seed)
+    for arm in ("control","treatment"):
+        actual=report["unit_measurement"]["arms"][arm]["mean"];expected=arms[arm]["player_weighted_mean_usd"]
+        assert actual==expected or (actual is not None and expected is not None and abs(actual-expected)<1e-10)
     out=R/"build/phase0c/event_experiment_evidence.json";out.parent.mkdir(parents=True,exist_ok=True);out.write_text(json.dumps(report,indent=2)+"\n");print(json.dumps(report,indent=2))
 if __name__=="__main__":main()

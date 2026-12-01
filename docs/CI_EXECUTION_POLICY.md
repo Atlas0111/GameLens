@@ -31,3 +31,5 @@ Stacked draft: one ready main-target PR and at most three dependent drafts targe
 Local scale diagnostics are explicitly local only (including SMOKE through this wrapper); hosted PR runs only focused guard tests. No changes to artifact retention or storage budget. Operator supplies wall/RSS/free-disk candidate budgets.
 
 Inherited PR #26 SQL preflight and explicit season eligibility join. Early binding checks do not replace populated regression.
+
+Experiment measurement draft: small constructed unit fixtures in early CI, no new simulation or artifact. Actual observed event adapters and exact elapsed-time maturity still pending. No protocol approval.

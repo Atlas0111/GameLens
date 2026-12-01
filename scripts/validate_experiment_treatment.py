@@ -8,6 +8,7 @@ from event_validation import EventValidator
 from gameplay import generate
 from experiment_runtime import UNIVERSE
 from canonical_config import read,GameConfig
+from observed_experiment_measurement import e01 as measure_observed
 def analyze(events,states,validate=False):
     schema=EventValidator(read("contracts/event.schema.json"))
     assignment={};exposure={};tutorial={};steps=defaultdict(list);active=defaultdict(set);registered={};sessions={};ids=set()
@@ -61,6 +62,8 @@ def main():
     srm=min(1.0,2*sum(math.comb(n_assigned,i) for i in range(k+1))/2**n_assigned)
     evidence={"status":"PASS","universe":UNIVERSE,"players":n,"events":len(events),"experiment":"E01","arms":arms,"srm_exact_p":srm,"itt_risk_difference":arms["treatment"]["d7_itt"]-arms["control"]["d7_itt"],"observed_sha256":hashlib.sha256(json.dumps(events,sort_keys=True,separators=(",",":")).encode()).hexdigest(),"decision":"inconclusive_fixture_not_powered","limitations":"Original enrollment dates; E01 only; no guardrail inference, E02/E03 approval or production effect claim."}
     out=R/"build/phase0c";out.mkdir(parents=True,exist_ok=True)
+    evidence["unit_measurement"]=measure_observed(events)
+    assert abs(evidence["unit_measurement"]["experiment_itt_effect"]-evidence["itt_risk_difference"])<1e-12
     (out/"experiment_treatment_evidence.json").write_text(json.dumps(evidence,indent=2)+"\n")
     truth=out/"private_truth";truth.mkdir(exist_ok=True)
     (truth/"e01_paired_aggregate.json").write_text(json.dumps({"status":"PRIVATE_SIMULATION_ONLY","assigned_population":n_assigned,"paired_risk_difference":sum(yt[p]-yc[p] for p in a)/n_assigned,"mechanism":"omit inventory tutorial step","not_for_analytic_features":True},indent=2)+"\n")
