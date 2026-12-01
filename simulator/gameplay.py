@@ -6,22 +6,26 @@ import json
 from acquisition import Acquisition,project,stable_id
 from agent_engine import AgentEngine
 from canonical_config import read
+from commerce import Commerce,UNIVERSE as COMMERCE_UNIVERSE
 
 UNIVERSE="aether-gameplay-fixture-v1"
-def generate(n=300,seed=202601,reverse=False):
-    ac=Acquisition(seed,UNIVERSE)
+def generate(n=300,seed=202601,reverse=False,commerce=False):
+    universe=COMMERCE_UNIVERSE if commerce else UNIVERSE
+    ac=Acquisition(seed,universe)
     events=ac.generate(n, reversed(range(n)) if reverse else None)
     cutoff=datetime.combine(ac.g.stop,datetime.min.time(),tzinfo=timezone.utc)
-    players=project(events,cutoff,UNIVERSE)["dim_player"]
-    eng=AgentEngine(seed,UNIVERSE);cfg=read("config/gameplay_rules.json")
+    players=project(events,cutoff,universe)["dim_player"]
+    eng=AgentEngine(seed,universe);cfg=read("config/gameplay_rules.json")
     snapshots=[]
     for p in sorted(players,key=lambda r:r["player_id"],reverse=reverse):
         pid=p["player_id"];registered=datetime.fromisoformat(p["registered_at"]);reg=registered.date()
         platform=p["registration_platform_id"];region=p["registration_region_id"]
         s=eng.create(pid,reg);features=set();tutorial_started=False
+        stop=min(reg+timedelta(days=cfg["observation_days_per_account"]),ac.g.stop)
+        shop=Commerce(eng,s,stop) if commerce else None
         device="low" if eng.draw(s,"device",reg)<cfg["session"]["low_device_share"] else "standard"
         def emit(name,t,props,sid=None):
-            events.append({"event_id":stable_id(UNIVERSE,seed,pid,name,t.isoformat(),props),"universe_id":UNIVERSE,"scenario_id":"S01","player_id":pid,"platform":platform,"region":region,"game_version":ac.g.version_at(t.date())["id"],"event_name":name,"schema_version":1,"session_id":sid,"event_timestamp":t.isoformat(),"ingested_at":(t+timedelta(seconds=1)).isoformat(),"properties":props})
+            events.append({"event_id":stable_id(universe,seed,pid,name,t.isoformat(),props),"universe_id":universe,"scenario_id":"S01","player_id":pid,"platform":platform,"region":region,"game_version":ac.g.version_at(t.date())["id"],"event_name":name,"schema_version":1,"session_id":sid,"event_timestamp":t.isoformat(),"ingested_at":(t+timedelta(seconds=1)).isoformat(),"properties":props})
         def posting(row,t,sid=None):
             currency,ref,reason,amount,day=row
             emit("currency_earned" if amount>0 else "currency_spent",t,{"currency_txn_id":stable_id(pid,currency,ref,reason),"currency_id":currency,"amount":abs(amount),"reason":reason,"reference_id":ref},sid)
@@ -33,6 +37,7 @@ def generate(n=300,seed=202601,reverse=False):
             wants_session=eng.begin_day(s,day)
             if s.level!=old_level:
                 emit("player_level_up",datetime.combine(day,datetime.min.time(),tzinfo=timezone.utc),{"progression_id":stable_id(pid,str(day),"version_unlock"),"old_level":old_level,"new_level":s.level})
+            if shop:shop.due(day,emit)
             if not wants_session:continue
             for si,hour in enumerate(cfg["session"]["start_hours"]):
                 if si and eng.draw(s,"extra_session",day,si)>=eng.cfg["session"]["extra_session_probability"]:break
@@ -88,6 +93,7 @@ def generate(n=300,seed=202601,reverse=False):
                         if success:
                             for row in s.ledger[before:]:posting(row,t,sid);t+=timedelta(seconds=1)
                             emit("equipment_upgraded",t,{"progression_id":sid+":equipment","item_id":"starter_equipment","upgrade_level":s.upgrade_level},sid);t+=timedelta(seconds=1)
+                if shop and room(20):t=shop.visit(day,si,sid,t,emit,posting)
                 # Model actual elapsed foreground, not planned budget. No idle padding.
                 crashed=eng.draw(s,"crash",day,si)<cfg["session"]["crash_probability_"+device]
                 end=t+timedelta(seconds=2)
@@ -96,5 +102,7 @@ def generate(n=300,seed=202601,reverse=False):
                 emit("session_end",end,{"session_id":sid,"end_reason":"crash" if crashed else "normal"},sid)
                 eng.end_session(s,day,crashed)
                 if crashed:break
-        snapshots.append(eng.observed_snapshot(s))
+        snapshot=eng.observed_snapshot(s)
+        if shop:snapshot.update(shop.snapshot())
+        snapshots.append(snapshot)
     return sorted(events,key=lambda e:(e["event_timestamp"],e["event_id"])),sorted(snapshots,key=lambda r:r["player_id"])

@@ -1,0 +1,7 @@
+# Foundation closure increment 5 — economy and monetization integration
+
+PR #13 merged at 72bdfe3; main CI 46563984481 passed. Gameplay evidence: 300 accounts, 43,207 events, 22 event types, 2,202 sessions, 9,509 attempts, 166 activated accounts. Preserve original gameplay fixture by default; optional commerce runs in a separate universe with the same acquisition/config/agent/gameplay engine.
+
+Candidate commerce: qualified gameplay day and store unlock, stochastic store visit, starter offer eligibility and effective dates, SKU selection, price-sensitive purchase intent, one order with up to two attempts, settlement with SP03 integer tax/fees, gem grants and optional gem cosmetic redemption, non-power cosmetic ownership, delayed full cosmetic/bundle refund and revocation. Refunds posted on own day; cumulative partial reversal utility has isolated boundary tests but partial refunds not generated. No gem-pack refunds, fee adjustments, pass purchase, full inventory system, treatment effects, public assets or production. Candidate gem price and probabilities explicitly configured. No paid gameplay power. No causal or industry claim.
+
+CI checks schema, order/attempt linkage, offer attribution, settlement price, currency and item balances, refund ordering and state/net reconciliation. 600-account bounded fixture, up to 45 days each, aggregate evidence only. Reversed small fixture checks deterministic generation. Financial results remain illustrative, not production mart or mature LTV/ROAS. Existing gate and release disposition unchanged.
