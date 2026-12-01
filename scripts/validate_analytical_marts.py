@@ -7,6 +7,7 @@ import duckdb
 from analytical_marts import build_marts
 from measure_metrics import evaluate,coverage
 from canonical_config import read
+from validate_forecast_baseline import validate as validate_forecast
 
 QUALIFIED={"level_started","level_completed","level_failed","level_abandoned","xp_earned","player_level_up","equipment_upgraded","mission_completed","coop_completed"}
 def close(a,b,label):
@@ -180,5 +181,6 @@ def validate(db,reference,core):
         try:evaluate(c,start,stop)
         except ValueError:pass
         else:raise AssertionError("future window accepted")
+        report["forecast_baseline"]=validate_forecast(c)
         report.update(status="PASS",candidate_metrics=len(vals),independent_metric_comparisons=len(expected),metric_ids=sorted(vals),pending_metric_ids=sorted(known-set(vals)),full_window_metrics=vals,coverage=cov,metric_window={"start":start.isoformat(),"end_inclusive":end.isoformat(),"as_of_exclusive":stop.isoformat(),"sku_id":"cosmetic_basic","currency_id":"gold","item_id":"cosmetic_basic","step_id":"movement","feature_id":"store"},inactive_player_days=scalar("SELECT count(*) FROM mart_player_daily WHERE NOT active"),qualified_player_days=len(actual),mature_retention_null_edges=True,limitations="18 candidate marts; all-market fixed observation vintage, no public export, no arbitrary segmentation. Metric execution is not production validation. Source lacks network error telemetry and feedback; feature use is an explicitly mapped candidate. One mart and remaining metrics blocked; no prediction results, dbt migration or full-scale acceptance.")
     return report
