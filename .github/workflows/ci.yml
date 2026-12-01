@@ -41,6 +41,8 @@ jobs:
       - run: python scripts/validate_phase0_acceptance.py
       - name: Compile Python sources
         run: python -m compileall -q scripts simulator pilot publishing
+      - run: python scripts/validate_measurement_coverage.py --self-test
+        if: github.event_name != 'push'
       - run: python scripts/validate_sql_preflight.py
         if: github.event_name != 'push'
       - run: python scripts/validate_retention_suppression.py
