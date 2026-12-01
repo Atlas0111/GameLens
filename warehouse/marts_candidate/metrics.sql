@@ -95,7 +95,7 @@ WITH snap AS (
  SELECT count(*) FILTER(WHERE activated_d1)::DOUBLE/nullif(count(*) FILTER(WHERE d1_mature),0) AS activation_rate,count(*) FILTER(WHERE activated AND inactive_days BETWEEN 7 AND 29)::DOUBLE/nullif(count(*) FILTER(WHERE activated),0) AS dormancy_rate,count(*) FILTER(WHERE activated AND inactive_days>=30)::DOUBLE/nullif(count(*) FILTER(WHERE activated),0) AS churn_proxy_rate FROM snap
 ), anchors AS (
  SELECT a.* FROM lifecycle_anchor_detail a,measure_window w WHERE dormant_anchor BETWEEN w.start_day AND w.end_day AND dormant_anchor+14<=as_of_exclusive QUALIFY row_number() OVER(PARTITION BY universe_id,player_id ORDER BY dormant_anchor)=1
-), returns AS (
+), return_rates AS (
  SELECT count(*) FILTER(WHERE next_active>=dormant_anchor AND next_active<dormant_anchor+14)::DOUBLE/nullif(count(*),0) AS reactivation_rate FROM anchors
 ), survival AS (
  SELECT date_diff('day',CAST(p.activated_at AS DATE),coalesce(s.first_churn_confirmed_date,s.as_of_date)) AS duration,s.first_churn_confirmed_date IS NOT NULL AS failed FROM snap s JOIN lifecycle_player_detail p USING(universe_id,player_id) WHERE s.activated
@@ -107,7 +107,7 @@ WITH snap AS (
  SELECT duration,sum(CASE WHEN failures=at_risk THEN 1 ELSE 0 END) OVER(ORDER BY duration ROWS UNBOUNDED PRECEDING) AS zero_survival,sum(CASE WHEN failures<at_risk THEN ln(1-failures::DOUBLE/at_risk) ELSE 0 END) OVER(ORDER BY duration ROWS UNBOUNDED PRECEDING) AS log_survival FROM risk
 ), median_churn AS (
  SELECT min(duration) FILTER(WHERE zero_survival>0 OR log_survival<=ln(.5)) AS median_time_to_churn FROM curve
-) SELECT rates.*,returns.*,median_churn.* FROM rates CROSS JOIN returns CROSS JOIN median_churn;
+) SELECT rates.*,return_rates.*,median_churn.* FROM rates CROSS JOIN return_rates CROSS JOIN median_churn;
 
 -- commerce
 WITH rates AS (

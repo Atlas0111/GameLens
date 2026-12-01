@@ -129,7 +129,7 @@ SELECT l.universe_id,l.player_id,l.as_of_exclusive-1,l.registration_date,l.activ
 -- mart_purchase_funnel
 WITH registration AS (
  SELECT universe_id,registration_date AS anchor_date,'registration' AS anchor_type,'first_purchase_d14' AS step_id,registration_region_id,registration_date+14<as_of_exclusive AS mature,coalesce(CAST(first_order_at AS DATE)<=registration_date+14,false) AS converted FROM commerce_player_detail
-), repeat AS (
+), repeat_orders AS (
  SELECT universe_id,CAST(first_order_at AS DATE),'first_settlement','repeat_purchase_d30',registration_region_id,first_order_at+INTERVAL 30 DAY<=CAST(as_of_exclusive AS TIMESTAMPTZ),coalesce(second_order_at<first_order_at+INTERVAL 30 DAY,false) FROM commerce_player_detail WHERE first_order_at IS NOT NULL
 ), offers AS (
  SELECT universe_id,CAST(exposed_at AS DATE),'offer_exposure','offer_checkout_rate',registration_region_id,exposed_at+INTERVAL 24 HOUR<=CAST(as_of_exclusive AS TIMESTAMPTZ),coalesce(first_checkout_at>=exposed_at AND first_checkout_at<exposed_at+INTERVAL 24 HOUR,false)
@@ -140,7 +140,7 @@ WITH registration AS (
  SELECT DISTINCT universe_id,player_id,CAST(event_timestamp AS DATE) AS date_key FROM fact_player_event WHERE event_name='store_viewed'
 ), active AS (
  SELECT d.universe_id,d.date_key,'activity_day','store_visit_rate',d.registration_region_id,true,v.player_id IS NOT NULL FROM mart_player_daily d LEFT JOIN visits v USING(universe_id,player_id,date_key) WHERE d.active
-), all_rows AS (SELECT * FROM registration UNION ALL SELECT * FROM repeat UNION ALL SELECT * FROM offers UNION ALL SELECT * FROM terminals UNION ALL SELECT * FROM active)
+), all_rows AS (SELECT * FROM registration UNION ALL SELECT * FROM repeat_orders UNION ALL SELECT * FROM offers UNION ALL SELECT * FROM terminals UNION ALL SELECT * FROM active)
 SELECT universe_id,anchor_date,anchor_type,step_id,registration_region_id,count(*),CASE WHEN count(*) FILTER(WHERE mature)>0 THEN count(*) FILTER(WHERE mature AND converted) END,count(*) FILTER(WHERE mature) FROM all_rows GROUP BY 1,2,3,4,5;
 
 -- mart_acquisition_cohort
