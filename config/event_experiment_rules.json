@@ -1,0 +1,15 @@
+{
+  "version": "e07-fixture-v1",
+  "status": "unapproved_fixture",
+  "anchor": "2025-01-10",
+  "followup_days": 28,
+  "eligibility": "registered before anchor; level >=10 before anchor; qualified combat in previous seven complete UTC days",
+  "strata": "frozen eligible server size: 1-4, 5-19, 20+",
+  "assumptions": [
+    "Freeze eligibility from an event-disabled prepass, never post-assignment behavior.",
+    "Server-wide event availability applies to eligible and noneligible accounts on assigned servers, with only frozen members in ITT.",
+    "Extend frozen members' simulation through full 28-day followup, independently of arm; all other accounts retain 45-day observation.",
+    "No direct event-to-activity or purchase propensity effect; event changes mission and gold reward mechanisms only.",
+    "Private roster generated from preassignment history, not uploaded; no inference or revised protocol approval."
+  ]
+}

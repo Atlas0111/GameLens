@@ -9,9 +9,9 @@ def season_at(game,day):
     return next(s for s in game.seasons() if s["starts_at"][:10]<=day.isoformat()<s["ends_at"][:10])
 
 class LiveOps:
-    def __init__(self,eng,s,shop,pass_trial=None):
+    def __init__(self,eng,s,shop,pass_trial=None,event_experiment=False,event_plan=None,server=None):
         self.eng=eng;self.s=s;self.shop=shop;self.cfg=read("config/liveops_rules.json")
-        self.pass_trial=pass_trial
+        self.pass_trial=pass_trial;self.event_experiment=event_experiment;self.event_plan=event_plan;self.server=server
         self.xp=defaultdict(int);self.joined=set();self.completed=set();self.entitled=set()
     def reward(self,ref,kind,reward,amount,t,emit,posting,sid,item=None):
         eid=f"{self.s.player_id}:{ref}:{reward}"
@@ -46,6 +46,9 @@ class LiveOps:
         for event in e.game.rules["liveops"]:
             ref=event["id"]
             if not event["start"]<=day.isoformat()<event["end_exclusive"] or s.level<10 or not room(8):continue
+            if self.event_experiment:
+                if self.event_plan and self.event_plan.expose(s.player_id,day,t,emit,sid):t+=timedelta(seconds=1)
+                if not self.event_plan or not self.event_plan.available(self.server,day):continue
             if ref not in self.joined and e.draw(s,"liveops_join",day,si)<c["event_join_probability"]:
                 self.joined.add(ref);emit("event_joined",t,{"liveops_id":ref},sid);t+=timedelta(seconds=1)
             if ref in self.joined and ref not in self.completed and e.draw(s,"liveops_mission",day,si)<c["event_mission_probability"]:

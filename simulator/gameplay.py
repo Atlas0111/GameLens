@@ -11,8 +11,13 @@ from liveops import LiveOps,UNIVERSE as LIVEOPS_UNIVERSE
 from social import schedule_social
 
 UNIVERSE="aether-gameplay-fixture-v1"
-def generate(n=300,seed=202601,reverse=False,commerce=False,liveops=False,experiment=False,private_forced_arm=None,pricing_experiment=False,navigation_experiment=False,pass_experiment=False):
+def generate(n=300,seed=202601,reverse=False,commerce=False,liveops=False,experiment=False,private_forced_arm=None,pricing_experiment=False,navigation_experiment=False,pass_experiment=False,event_experiment=False,event_plan=None):
     if private_forced_arm not in (None,"control","treatment") or private_forced_arm and not experiment:raise ValueError("invalid private replay")
+    if event_plan is not None and not event_experiment:raise ValueError("event plan without experiment")
+    if event_experiment and (experiment or pricing_experiment or navigation_experiment or pass_experiment):raise ValueError("event experiment isolated")
+    if event_experiment:
+        from event_experiment import UNIVERSE as EVENT_UNIVERSE
+        liveops=True
     if pass_experiment and (experiment or pricing_experiment or navigation_experiment):raise ValueError("pass experiment isolated")
     if pass_experiment:
         from pass_experiment import PassTrial,UNIVERSE as PASS_UNIVERSE
@@ -27,7 +32,7 @@ def generate(n=300,seed=202601,reverse=False,commerce=False,liveops=False,experi
     if experiment:
         from experiment_runtime import E01,UNIVERSE as EXP_UNIVERSE
     commerce=commerce or liveops or pricing_experiment or navigation_experiment
-    universe=PASS_UNIVERSE if pass_experiment else NAV_UNIVERSE if navigation_experiment else PRICE_UNIVERSE if pricing_experiment else EXP_UNIVERSE if experiment else LIVEOPS_UNIVERSE if liveops else COMMERCE_UNIVERSE if commerce else UNIVERSE
+    universe=EVENT_UNIVERSE if event_experiment else PASS_UNIVERSE if pass_experiment else NAV_UNIVERSE if navigation_experiment else PRICE_UNIVERSE if pricing_experiment else EXP_UNIVERSE if experiment else LIVEOPS_UNIVERSE if liveops else COMMERCE_UNIVERSE if commerce else UNIVERSE
     ac=Acquisition(seed,universe)
     events=ac.generate(n, reversed(range(n)) if reverse else None)
     cutoff=datetime.combine(ac.g.stop,datetime.min.time(),tzinfo=timezone.utc)
@@ -40,11 +45,12 @@ def generate(n=300,seed=202601,reverse=False,commerce=False,liveops=False,experi
         s=eng.create(pid,reg);features=set();tutorial_started=False
         trial=E01(universe,pid,region,reg,private_forced_arm) if experiment else None
         stop=min(reg+timedelta(days=cfg["observation_days_per_account"]),ac.g.stop)
+        if event_plan:stop=min(ac.g.stop,event_plan.stop_for(pid,stop))
         pricing=PricingTrial(universe,pid,region) if pricing_experiment else None
         nav=NavigationTrial(universe,pid,region) if navigation_experiment else None
         pass_trial=PassTrial(universe,pid,region) if pass_experiment else None
         shop=Commerce(eng,s,stop,season_enabled=liveops,pricing=pricing,navigation=nav,pass_trial=pass_trial) if commerce else None
-        ops=LiveOps(eng,s,shop,pass_trial=pass_trial) if liveops else None
+        ops=LiveOps(eng,s,shop,pass_trial=pass_trial,event_experiment=event_experiment,event_plan=event_plan,server=p["server_id"]) if liveops else None
         device="low" if eng.draw(s,"device",reg)<cfg["session"]["low_device_share"] else "standard"
         def emit(name,t,props,sid=None):
             events.append({"event_id":stable_id(universe,seed,pid,name,t.isoformat(),props),"universe_id":universe,"scenario_id":"S01","player_id":pid,"platform":platform,"region":region,"game_version":ac.g.version_at(t.date())["id"],"event_name":name,"schema_version":1,"session_id":sid,"event_timestamp":t.isoformat(),"ingested_at":(t+timedelta(seconds=1)).isoformat(),"properties":props})
@@ -53,7 +59,7 @@ def generate(n=300,seed=202601,reverse=False,commerce=False,liveops=False,experi
             emit("currency_earned" if amount>0 else "currency_spent",t,{"currency_txn_id":stable_id(pid,currency,ref,reason),"currency_id":currency,"amount":abs(amount),"reason":reason,"reference_id":ref},sid)
         posting(s.ledger[0],registered+timedelta(minutes=2))
         if trial:trial.assign(registered+timedelta(minutes=3),emit)
-        for offset in range(cfg["observation_days_per_account"]):
+        for offset in range((stop-reg).days):
             day=reg+timedelta(days=offset)
             if day>=ac.g.stop:break
             old_level=s.level
@@ -139,4 +145,5 @@ def generate(n=300,seed=202601,reverse=False,commerce=False,liveops=False,experi
         if ops:snapshot.update(ops.snapshot())
         snapshots.append(snapshot)
     if liveops:events.extend(schedule_social(events,seed,universe))
+    if event_plan:events.extend(event_plan.assignments())
     return sorted(events,key=lambda e:(e["event_timestamp"],e["event_id"])),sorted(snapshots,key=lambda r:r["player_id"])
