@@ -31,7 +31,7 @@ SELECT a.universe_id,a.registration_date,a.registration_region_id,a.age_day,a.ma
  CASE WHEN a.mature THEN count(*) FILTER(WHERE d.active) END,
  CASE WHEN a.mature AND a.age_day=30 THEN count(*) FILTER(WHERE r.retained) END
 FROM a LEFT JOIN mart_player_daily d ON a.universe_id=d.universe_id AND a.player_id=d.player_id AND d.date_key=a.registration_date+a.age_day
-LEFT JOIN rolling r USING(universe_id,player_id) GROUP BY 1,2,3,4,5;
+LEFT JOIN rolling r ON a.universe_id=r.universe_id AND a.player_id=r.player_id GROUP BY 1,2,3,4,5;
 
 -- mart_revenue_daily
 SELECT universe_id,date_key,region_id,platform_id,sum(gross_minor),sum(refund_minor),sum(tax_minor),sum(fee_minor),sum(net_minor) FROM payment_postings GROUP BY 1,2,3,4;
@@ -77,11 +77,11 @@ WITH assets AS (
  SELECT universe_id,player_id,CAST(occurred_at AS DATE) AS date_key,'currency' AS asset_type,currency_id AS asset_id,sum(greatest(signed_amount,0)) AS credits,sum(greatest(-signed_amount,0)) AS debits,sum(signed_amount) AS signed_net,sum(greatest(signed_amount,0)) AS nonadjustment_credits,sum(greatest(-signed_amount,0)) AS nonadjustment_debits FROM fact_currency_transaction GROUP BY 1,2,3,4,5
  UNION ALL
  SELECT universe_id,player_id,CAST(occurred_at AS DATE),'item',item_id,sum(greatest(signed_quantity,0)),sum(greatest(-signed_quantity,0)),sum(signed_quantity),sum(greatest(signed_quantity,0)),sum(greatest(-signed_quantity,0)) FROM fact_inventory_transaction GROUP BY 1,2,3,4,5
-), rows AS (
+), asset_rows AS (
  SELECT p.universe_id,p.player_id,p.date_key,a.asset_type,a.asset_id,coalesce(d.credits,0) AS credits,coalesce(d.debits,0) AS debits,coalesce(d.signed_net,0) AS signed_net,coalesce(d.nonadjustment_credits,0) AS nonadjustment_credits,coalesce(d.nonadjustment_debits,0) AS nonadjustment_debits
  FROM assets a JOIN mart_player_daily p ON a.universe_id=p.universe_id AND a.player_id=p.player_id AND p.date_key>=a.first_date LEFT JOIN daily d ON p.universe_id=d.universe_id AND p.player_id=d.player_id AND p.date_key=d.date_key AND a.asset_type=d.asset_type AND a.asset_id=d.asset_id
 )
-SELECT *,sum(signed_net) OVER(PARTITION BY universe_id,player_id,asset_type,asset_id ORDER BY date_key ROWS UNBOUNDED PRECEDING) AS closing_balance FROM rows;
+SELECT *,sum(signed_net) OVER(PARTITION BY universe_id,player_id,asset_type,asset_id ORDER BY date_key ROWS UNBOUNDED PRECEDING) AS closing_balance FROM asset_rows;
 
 -- mart_social_daily
 WITH interaction AS (
