@@ -60,6 +60,8 @@ jobs:
         if: github.event_name == 'pull_request'
       - run: python scripts/ci_evidence_shards.py --self-test
         if: github.event_name == 'pull_request'
+      - run: python scripts/validate_experience_observation.py
+        if: github.event_name == 'pull_request'
   data:
     if: github.event_name == 'pull_request'
     needs: preflight
@@ -191,6 +193,8 @@ jobs:
       - run: python scripts/validate_measurement_coverage.py --self-test
         if: github.event_name != 'push'
       - run: python scripts/validate_sql_preflight.py
+        if: github.event_name != 'push'
+      - run: python scripts/validate_experience_observation.py
         if: github.event_name != 'push'
       - run: python scripts/validate_retention_suppression.py
         if: github.event_name != 'push'
