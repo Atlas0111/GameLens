@@ -24,7 +24,7 @@ def main():
     rejected(lambda:analyze("fixture","E01","test-v1",[bad],stop))
     censored=Unit("new","player","NA","control",date(2024,2,27),("new",),False,False,None,None)
     assert analyze("fixture","E01","test-v1",rows+[censored],stop)["censored_units"]==1
-    d=date(2025,1,10);stop=date(2025,2,8)
+    d=date(2025,1,10);stop=date(2025,2,7)
     clusters=[Unit("a","server","size","control",d,("p1",),True,True,10.,1.),Unit("b","server","size","control",d,("p2","p3","p4"),True,False,0.,3.),Unit("c","server","size","treatment",d,("p5","p6"),True,True,10.,2.),Unit("d","server","size","treatment",d,("p7","p8"),True,False,10.,2.)]
     r=analyze("fixture","E07","test-v1",clusters,stop)
     assert r["arms"]["control"]["mean"]==2.5 and r["arms"]["treatment"]["mean"]==5 and r["experiment_itt_effect"]==2.5 and r["srm"]["units"]==4
