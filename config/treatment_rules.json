@@ -1,0 +1,36 @@
+{
+  "version": "e01-fixture-v1",
+  "status": "unapproved_fixture",
+  "implemented": [
+    "E01"
+  ],
+  "held": [
+    "E02",
+    "E03"
+  ],
+  "pending": [
+    "E04",
+    "E05",
+    "E06",
+    "E07",
+    "E08",
+    "E09",
+    "E10",
+    "E11",
+    "E12"
+  ],
+  "e01": {
+    "removed_step": "inventory",
+    "control_tutorial_version": "tutorial-v1",
+    "treatment_tutorial_version": "tutorial-v1-e01-simplified",
+    "assignment_window": "original_protocol_only",
+    "exposure": "first tutorial start within inclusive D7 followup; variant sticky thereafter",
+    "outcome": "qualified combat activity on assignment UTC day +7"
+  },
+  "assumptions": [
+    "Removed inventory step is a candidate implementation of redundant-step removal, not approved design change.",
+    "Treatment changes the actual tutorial sequence and time budget, not the outcome or assignment probability.",
+    "Counterfactual replay shares keyed RNG and population; no forced arm data is published or mixed with randomized evidence.",
+    "No causal claims beyond isolated synthetic mechanism; no protocol MDE or enrollment change."
+  ]
+}

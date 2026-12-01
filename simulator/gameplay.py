@@ -11,9 +11,13 @@ from liveops import LiveOps,UNIVERSE as LIVEOPS_UNIVERSE
 from social import schedule_social
 
 UNIVERSE="aether-gameplay-fixture-v1"
-def generate(n=300,seed=202601,reverse=False,commerce=False,liveops=False):
+def generate(n=300,seed=202601,reverse=False,commerce=False,liveops=False,experiment=False,private_forced_arm=None):
+    if private_forced_arm not in (None,"control","treatment") or private_forced_arm and not experiment:raise ValueError("invalid private replay")
+    if experiment and (commerce or liveops):raise ValueError("E01 fixture isolated from other interventions")
+    if experiment:
+        from experiment_runtime import E01,UNIVERSE as EXP_UNIVERSE
     commerce=commerce or liveops
-    universe=LIVEOPS_UNIVERSE if liveops else COMMERCE_UNIVERSE if commerce else UNIVERSE
+    universe=EXP_UNIVERSE if experiment else LIVEOPS_UNIVERSE if liveops else COMMERCE_UNIVERSE if commerce else UNIVERSE
     ac=Acquisition(seed,universe)
     events=ac.generate(n, reversed(range(n)) if reverse else None)
     cutoff=datetime.combine(ac.g.stop,datetime.min.time(),tzinfo=timezone.utc)
@@ -24,6 +28,7 @@ def generate(n=300,seed=202601,reverse=False,commerce=False,liveops=False):
         pid=p["player_id"];registered=datetime.fromisoformat(p["registered_at"]);reg=registered.date()
         platform=p["registration_platform_id"];region=p["registration_region_id"]
         s=eng.create(pid,reg);features=set();tutorial_started=False
+        trial=E01(universe,pid,region,reg,private_forced_arm) if experiment else None
         stop=min(reg+timedelta(days=cfg["observation_days_per_account"]),ac.g.stop)
         shop=Commerce(eng,s,stop,season_enabled=liveops) if commerce else None
         ops=LiveOps(eng,s,shop) if liveops else None
@@ -34,6 +39,7 @@ def generate(n=300,seed=202601,reverse=False,commerce=False,liveops=False):
             currency,ref,reason,amount,day=row
             emit("currency_earned" if amount>0 else "currency_spent",t,{"currency_txn_id":stable_id(pid,currency,ref,reason),"currency_id":currency,"amount":abs(amount),"reason":reason,"reference_id":ref},sid)
         posting(s.ledger[0],registered+timedelta(minutes=2))
+        if trial:trial.assign(registered+timedelta(minutes=3),emit)
         for offset in range(cfg["observation_days_per_account"]):
             day=reg+timedelta(days=offset)
             if day>=ac.g.stop:break
@@ -62,7 +68,10 @@ def generate(n=300,seed=202601,reverse=False,commerce=False,liveops=False):
                 steps=eng.game.rules["tutorial"]["steps"];version=eng.game.rules["tutorial"]["version"]
                 if s.completed_steps<len(steps) and not s.tutorial_skipped:
                     if not tutorial_started:
-                        emit("tutorial_started",t,{"tutorial_version":version},sid);tutorial_started=True;t+=timedelta(seconds=1)
+                        if trial and trial.expose(day,t,emit,sid):t+=timedelta(seconds=1)
+                        tutorial_started=True
+                        emit("tutorial_started",t,{"tutorial_version":trial.version(version) if trial else version},sid);t+=timedelta(seconds=1)
+                    if trial:version=trial.version(version);trial.omit_redundant(s,steps)
                     while s.completed_steps<len(steps) and room(cfg["tutorial"]["step_seconds"]):
                         idx=s.completed_steps;step=steps[idx];aid=f"{sid}:tutorial:{idx}"
                         emit("tutorial_step_started",t,{"step_attempt_id":aid,"step_id":step,"tutorial_version":version},sid)
@@ -72,6 +81,7 @@ def generate(n=300,seed=202601,reverse=False,commerce=False,liveops=False):
                             eng.skip_tutorial(s);emit("tutorial_skipped",t,{"step_attempt_id":aid,"step_id":step},sid);t+=timedelta(seconds=1);break
                         if u>=cfg["tutorial"]["skip_probability"]+cfg["tutorial"]["completion_probability"]:break
                         eng.complete_step(s,step);emit("tutorial_step_completed",t,{"step_attempt_id":aid,"step_id":step},sid);t+=timedelta(seconds=1)
+                        if trial:trial.omit_redundant(s,steps)
                 unlock()
                 if s.completed_steps==len(steps) or s.tutorial_skipped:
                     for j in range(eng.cfg["combat"]["max_attempts_per_session"]):

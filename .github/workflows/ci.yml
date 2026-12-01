@@ -1,7 +1,9 @@
 name: Phase 0 design validation
 on:
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,48 +19,92 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        if: github.event_name != 'push'
         with:
           python-version: '3.12.16'
-      - run: |
+          cache: 'pip'
+          cache-dependency-path: requirements-phase0c.lock
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        if: github.event_name == 'push'
+        with:
+          python-version: '3.12.16'
+      - name: Install locked runtime
+        if: github.event_name != 'push'
+        run: |
           python -m venv .venv
           .venv/bin/python -m pip install -r requirements-phase0c.lock
           echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
       - run: python scripts/validate_dependency_lock.py
+        if: github.event_name != 'push'
       - run: python scripts/validate_design.py
       - run: python scripts/validate_phase0_acceptance.py
+      - name: Compile Python sources
+        run: python -m compileall -q scripts simulator pilot publishing
       - run: python scripts/validate_canonical_config.py
+        if: github.event_name != 'push'
       - run: python scripts/validate_agent_engine.py
+        if: github.event_name != 'push'
       - run: python scripts/validate_acquisition.py
+        if: github.event_name != 'push'
       - run: python scripts/validate_gameplay.py
+        if: github.event_name != 'push'
       - run: python scripts/validate_commerce.py
+        if: github.event_name != 'push'
       - run: python scripts/validate_liveops.py
+        if: github.event_name != 'push'
+      - run: python scripts/validate_experiment_treatment.py
+        if: github.event_name != 'push'
       - run: python pilot/sql_checks.py
+        if: github.event_name != 'push'
       - run: python scripts/validate_phase0b.py
+        if: github.event_name != 'push'
       - run: python scripts/validate_phase0c_slice.py
+        if: github.event_name != 'push'
       - run: python scripts/validate_measurement_edges.py
+        if: github.event_name != 'push'
       - run: python scripts/validate_phase0c_core.py
+        if: github.event_name != 'push'
       - run: python scripts/validate_phase0c_experiments.py
+        if: github.event_name != 'push'
       - run: python pilot/recruitment.py --profile SMOKE
+        if: github.event_name != 'push'
+      - run: python scripts/validate_event_pilot.py
+        if: github.event_name == 'pull_request'
+      - run: python scripts/validate_warehouse_pilot.py
+        if: github.event_name == 'pull_request'
+      - run: python publishing/export_pilot.py
+        if: github.event_name == 'pull_request'
       - run: python scripts/benchmark_phase0c.py
+        if: github.event_name == 'workflow_dispatch'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: github.event_name != 'push'
         with:
-          name: phase0c-experiment-calibration
+          name: phase0c-validation-evidence
           path: |
-            build/phase0c/experiment_calibration.json
-            build/phase0c/e02_sensitivity.json
             build/phase0c/event_pilot_evidence.json
             build/phase0c/warehouse_pilot_evidence.json
             build/phase0c/bi_export_evidence.json
-            build/phase0c/resource_benchmark.json
             build/phase0c/configuration/evidence.json
             build/phase0c/agent_evidence.json
             build/phase0c/acquisition_evidence.json
             build/phase0c/gameplay_evidence.json
             build/phase0c/commerce_evidence.json
             build/phase0c/liveops_evidence.json
+            build/phase0c/experiment_treatment_evidence.json
           if-no-files-found: error
           retention-days: 14
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: phase0c-experiment-calibration
+          path: |
+            build/phase0c/experiment_calibration.json
+            build/phase0c/e02_sensitivity.json
+            build/phase0c/resource_benchmark.json
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: github.event_name != 'push'
         with:
           name: phase0c-private-bi-export
           path: build/phase0c/bi_export_pilot/
