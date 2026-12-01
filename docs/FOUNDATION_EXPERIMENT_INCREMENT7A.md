@@ -1,0 +1,9 @@
+# Foundation closure increment 7A — E01 treatment vertical slice
+
+PR #15 merged at 3474b5d; pre-merge CI 46566195060 passed. LiveOps fixture: 600 accounts, 96,112 events, 38 observed event types, 260 claims, zero paid passes and zero observed co-op missions. Focused social pairing fixture passed; population coverage remains sparse. Post-merge CI was in progress at initial review.
+
+Implement only E01 in a separate experiment fixture. Original Feb 1–Mar 15 enrollment, assignment at registration before tutorial, salted Registry, one exposure at first tutorial within D7, sticky variant. Proposed redundant step is inventory. The treatment advances internal tutorial cursor past that step without emitting a false completion, and uses a distinct tutorial version. Activation means completing the assigned tutorial and first combat win. Control and treatment both use same keyed RNG, behavior coefficients and original followup. No hard-coded outcome. Existing baseline modes preserved.
+
+Replay assigned D7 qualified combat outcomes for all assigned, including unexposed, report exact binomial SRM diagnostic and descriptive risk difference. Separate in-memory forced-arm runs share population and random streams to verify observed consistency and produce an aggregate finite-population potential-outcome difference under the fixture. Forced-arm data never uploaded; truth aggregate stored separately under ignored build/private_truth and not used as an analytical feature or estimator input. No CI inference or ship decision; insufficient sample, no guardrail tests or statistical effect recovery at power.
+
+E01 extension remains unapproved; E02/E03 held pending recruitment and cross-layer interaction review. E04–E12 mechanisms pending, including server-level interference and E11 estimand. This is increment 7A, not full experiment completion. No formal freeze or production release.
