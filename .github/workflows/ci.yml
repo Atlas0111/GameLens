@@ -97,6 +97,8 @@ jobs:
         if: github.event_name == 'pull_request'
       - run: python scripts/benchmark_phase0c.py
         if: github.event_name == 'workflow_dispatch'
+      - run: python scripts/validate_measurement_coverage.py
+        if: github.event_name != 'push'
       - run: python scripts/validate_artifact_budget.py
         if: github.event_name == 'pull_request'
       - run: python scripts/validate_artifact_budget.py --manual
