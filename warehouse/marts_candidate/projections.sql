@@ -151,3 +151,17 @@ WITH a AS (
  FROM acquisition_attribution_detail i CROSS JOIN (VALUES (0),(30),(90)) ages(age_day) JOIN payment_postings p ON i.universe_id=p.universe_id AND i.player_id=p.player_id AND i.is_initial_attribution AND p.date_key BETWEEN i.cohort_date AND i.cohort_date+ages.age_day GROUP BY 1,2,3,4,5,6
 )
 SELECT a.universe_id,a.cohort_date,a.channel_id,a.campaign_id,a.region_id,a.age_day,a.installs,a.paid_installs,a.registrations,a.spend_minor,CASE WHEN a.mature THEN a.registrations ELSE 0 END,CASE WHEN a.mature THEN coalesce(r.cumulative_net,0) END,CASE WHEN a.mature THEN coalesce(r.paid_net,0) END FROM a LEFT JOIN receipts r USING(universe_id,cohort_date,channel_id,campaign_id,region_id,age_day);
+
+-- mart_liveops_event
+WITH flags AS (
+ SELECT e.universe_id,e.player_id,e.liveops_id,count(*) FILTER(WHERE p.active AND p.date_key>=CAST(d.starts_at AS DATE) AND p.date_key<CAST(d.ends_at AS DATE)) AS active_days,coalesce(bool_or(p.active AND p.date_key>=CAST(d.ends_at AS DATE) AND p.date_key<CAST(d.ends_at AS DATE)+7),false) AS post_active
+ FROM fact_liveops_participation e JOIN dim_liveops_event d USING(universe_id,liveops_id) LEFT JOIN mart_player_daily p ON e.universe_id=p.universe_id AND e.player_id=p.player_id AND p.date_key>=CAST(d.starts_at AS DATE) AND p.date_key<CAST(d.ends_at AS DATE)+7 GROUP BY 1,2,3
+)
+SELECT e.universe_id,e.player_id,e.liveops_id,e.eligible_at,e.joined_at,e.completed_at,e.eligible_reward_count,e.claimed_reward_count,f.active_days,CAST(d.ends_at AS DATE)+7<=c.as_of_exclusive,CASE WHEN CAST(d.ends_at AS DATE)+7<=c.as_of_exclusive THEN f.post_active END
+FROM fact_liveops_participation e JOIN dim_liveops_event d USING(universe_id,liveops_id) JOIN mart_context c USING(universe_id) JOIN flags f USING(universe_id,player_id,liveops_id);
+
+-- mart_season_performance
+SELECT universe_id,player_id,season_id,true,first_progress_at IS NOT NULL,first_order_at IS NOT NULL,highest_tier,tier_count,gross_minor FROM season_entitlement_detail;
+
+-- mart_feature_adoption
+SELECT f.universe_id,CAST(f.eligible_at AS DATE),f.feature_id,ages.age_day,f.registration_region_id,count(*),count(*) FILTER(WHERE f.eligible_at+ages.age_day*INTERVAL 1 DAY<=CAST(f.as_of_exclusive AS TIMESTAMPTZ)),CASE WHEN count(*) FILTER(WHERE f.eligible_at+ages.age_day*INTERVAL 1 DAY<=CAST(f.as_of_exclusive AS TIMESTAMPTZ))>0 THEN count(*) FILTER(WHERE f.eligible_at+ages.age_day*INTERVAL 1 DAY<=CAST(f.as_of_exclusive AS TIMESTAMPTZ) AND f.first_use_at<f.eligible_at+ages.age_day*INTERVAL 1 DAY) END FROM feature_anchor_detail f CROSS JOIN (VALUES (7),(14)) ages(age_day) GROUP BY 1,2,3,4,5;
