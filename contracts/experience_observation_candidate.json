@@ -1,0 +1,10 @@
+{
+  "status": "candidate_not_approved",
+  "scope": "isolated synthetic feedback observation fixture; not canonical telemetry generation",
+  "survey_response_days": 7,
+  "session_anchor": "session start UTC day",
+  "support_anchor": "ticket UTC day, qualified active player in selected window",
+  "rating_anchor": "latest valid response UTC timestamp per player in selected window, invitation-linked",
+  "response_anchor": "first mature invitation per player in selected invitation-date window, fixed survey ID",
+  "missing_coverage": "reject absent coverage; never infer zero from no event"
+}

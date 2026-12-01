@@ -37,3 +37,5 @@ Experiment measurement draft: small constructed unit fixtures in early CI, no ne
 Measurement coverage draft: aggregate per-metric evidence contexts and independent comparison IDs within existing analytical_marts_evidence.json, no new artifact or simulation. Manual and PR budget gate retained. Public release stays false. Keep manual stacked branches; native GitHub stack linking changes CI semantics and needs a separate workflow/API review.
 
 T-PUBLIC candidate suppression tests are constructed isolated retention partitions only; no public assets or new artifacts. Publication remains disabled; cross-query and temporal differencing analysis pending.
+
+Experience observation constructed fixture tests only; no new simulator run, artifact or claim of canonical telemetry. Integrated measurement coverage unchanged until actual source integration.

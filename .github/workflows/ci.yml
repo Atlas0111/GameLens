@@ -45,6 +45,8 @@ jobs:
         if: github.event_name != 'push'
       - run: python scripts/validate_sql_preflight.py
         if: github.event_name != 'push'
+      - run: python scripts/validate_experience_observation.py
+        if: github.event_name != 'push'
       - run: python scripts/validate_retention_suppression.py
         if: github.event_name != 'push'
       - run: python scripts/validate_experiment_measurement.py
