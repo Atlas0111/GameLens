@@ -20,7 +20,8 @@ def evaluate(con,start,end,sku_id="cosmetic_basic",currency_id="gold",item_id="c
     values={}
     registry={r["metric_id"] for r in read("contracts/metric_calculations_phase0c.json")}
     for family,q in queries("warehouse/marts_candidate/metrics.sql").items():
-        cursor=con.execute(q);names=[c[0] for c in cursor.description];rows=cursor.fetchall()
+        try:cursor=con.execute(q);names=[c[0] for c in cursor.description];rows=cursor.fetchall()
+        except duckdb.Error as exc:raise RuntimeError(f"Metric family {family}: {exc}") from exc
         assert len(rows)==1 and set(names)<=registry and not set(names)&set(values),(family,names)
         for name,val in zip(names,rows[0]):
             assert val is None or isinstance(val,(int,float)) and math.isfinite(val),(name,val)
