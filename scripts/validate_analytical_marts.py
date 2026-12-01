@@ -16,7 +16,7 @@ def ratio(a,b):return a/b if b else None
 def validate(db,reference,core):
     stop=date.fromisoformat(reference["calendar_end_exclusive"]);start=date.fromisoformat(reference["calendar_start"]);end=stop-timedelta(days=1)
     report=build_marts(db,stop.isoformat())
-    assert report["materialized_marts"]==17
+    assert report["materialized_marts"]==18
     with duckdb.connect(str(db),read_only=True) as c:
         c.execute("SET TimeZone='UTC'");c.execute("SET threads=1");c.execute("SET memory_limit='512MB'")
         scalar=lambda q:c.execute(q).fetchone()[0]
@@ -63,7 +63,7 @@ def validate(db,reference,core):
         expected["rolling_d7_to_d30"]=ratio(sum(any(7<=(x-registered[p]).days<=30 for x in active[p]) for p in eligible),len(eligible))
         vals=evaluate(c,start,end)
         known={x["metric_id"] for x in read("contracts/metric_calculations_phase0c.json")}
-        assert len(vals)==90 and set(vals)<=known and "network_error_rate" not in vals
+        assert len(vals)==98 and set(vals)<=known and "network_error_rate" not in vals
         active_players=set(active);active_players={p for p in active_players if active[p]}
         orders=c.execute("SELECT player_id,gross_minor,sku_id FROM fact_purchase").fetchall()
         payer_gross=Counter()
@@ -152,6 +152,25 @@ def validate(db,reference,core):
         assert scalar("SELECT count(*) FROM fact_battle_pass_progress p WHERE NOT EXISTS(SELECT 1 FROM season_entitlement_detail s WHERE p.universe_id=s.universe_id AND p.player_id=s.player_id AND p.season_id=s.season_id AND p.occurred_at>=s.eligible_at AND p.occurred_at<s.ends_at)")==0
         assert sum(r[7] for r in srows)==scalar("SELECT coalesce(sum(gross_minor),0) FROM fact_purchase WHERE sku_id='battle_pass'")
         expected.update(pass_purchase_rate=ratio(sum(r[4] for r in srows),len(srows)),pass_completion_rate=ratio(sum(r[3] and r[5]>=r[6] for r in srows),sum(r[3] for r in srows)),pass_gross_bookings=sum(r[7] for r in srows))
+        # Feature-specific observed unlocks and first-use mapping, not latent state.
+        feature_rows=c.execute("SELECT player_id,eligible_at,first_use_at,as_of_exclusive FROM feature_anchor_detail WHERE feature_id='store'").fetchall()
+        assert len(feature_rows)==scalar("SELECT count(DISTINCT player_id) FROM fact_player_event WHERE event_name='feature_unlocked' AND json_extract_string(properties,'$.feature_id')='store'")
+        use_dates=defaultdict(list)
+        for p,t in c.execute("SELECT player_id,event_timestamp FROM fact_player_event WHERE event_name='store_viewed' ORDER BY event_timestamp").fetchall():use_dates[p].append(t)
+        mature=[];repeat=[]
+        for p,a,f,cutoff in feature_rows:
+            stop_at=datetime.combine(cutoff,datetime.min.time(),tzinfo=a.tzinfo)
+            uses=[t for t in use_dates[p] if t>=a]
+            assert f==(uses[0] if uses else None)
+            if a+timedelta(days=7)<=stop_at:mature.append(f is not None and f<a+timedelta(days=7))
+            if f is not None and f+timedelta(days=14)<=stop_at:repeat.append(len({t.date() for t in uses if f<=t<f+timedelta(days=14)})>=2)
+        expected.update(feature_eligibles=len(feature_rows),feature_adoption_d7=ratio(sum(mature),len(mature)),feature_repeat_rate=ratio(sum(repeat),len(repeat)))
+        assert scalar("SELECT count(*) FROM mart_feature_adoption WHERE mature_players>eligible_players OR adopted_players>mature_players OR (mature_players=0 AND adopted_players IS NOT NULL)")==0
+        milestones=c.execute("SELECT p.registered_at,l.reached_at FROM dim_player p JOIN progression_anchor_detail l USING(universe_id,player_id)").fetchall()
+        mature=[(a,b) for a,b in milestones if a+timedelta(days=14)<=datetime.combine(stop,datetime.min.time(),tzinfo=a.tzinfo)]
+        expected["progression_milestone_d14"]=ratio(sum(b is not None and a<=b<a+timedelta(days=14) for a,b in mature),len(mature))
+        assert vals["guild_leave_rate"] is None  # no memberships before calendar start
+        assert scalar("SELECT count(*) FROM feature_anchor_detail WHERE first_use_at<eligible_at")==0
         for key,v in expected.items():close(vals[key],v,key)
         cov=coverage(c,start,end)
         assert cov["ftue_registrations"]==len(registered) and cov["latency_sampled_sessions"]<=cov["latency_eligible_sessions"]
@@ -161,5 +180,5 @@ def validate(db,reference,core):
         try:evaluate(c,start,stop)
         except ValueError:pass
         else:raise AssertionError("future window accepted")
-        report.update(status="PASS",candidate_metrics=len(vals),independent_metric_comparisons=len(expected),metric_ids=sorted(vals),pending_metric_ids=sorted(known-set(vals)),full_window_metrics=vals,coverage=cov,metric_window={"start":start.isoformat(),"end_inclusive":end.isoformat(),"as_of_exclusive":stop.isoformat(),"sku_id":"cosmetic_basic","currency_id":"gold","item_id":"cosmetic_basic","step_id":"movement"},inactive_player_days=scalar("SELECT count(*) FROM mart_player_daily WHERE NOT active"),qualified_player_days=len(actual),mature_retention_null_edges=True,limitations="17 candidate marts; all-market fixed observation vintage, no public export, no arbitrary segmentation. Metric execution is not production validation. Source lacks network error telemetry, feedback and feature-use coverage. Two marts and remaining metrics blocked; no prediction results, dbt migration or full-scale acceptance.")
+        report.update(status="PASS",candidate_metrics=len(vals),independent_metric_comparisons=len(expected),metric_ids=sorted(vals),pending_metric_ids=sorted(known-set(vals)),full_window_metrics=vals,coverage=cov,metric_window={"start":start.isoformat(),"end_inclusive":end.isoformat(),"as_of_exclusive":stop.isoformat(),"sku_id":"cosmetic_basic","currency_id":"gold","item_id":"cosmetic_basic","step_id":"movement","feature_id":"store"},inactive_player_days=scalar("SELECT count(*) FROM mart_player_daily WHERE NOT active"),qualified_player_days=len(actual),mature_retention_null_edges=True,limitations="18 candidate marts; all-market fixed observation vintage, no public export, no arbitrary segmentation. Metric execution is not production validation. Source lacks network error telemetry and feedback; feature use is an explicitly mapped candidate. One mart and remaining metrics blocked; no prediction results, dbt migration or full-scale acceptance.")
     return report

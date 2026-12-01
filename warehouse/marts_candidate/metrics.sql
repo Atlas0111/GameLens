@@ -140,3 +140,32 @@ SELECT count(*) FILTER(WHERE joined_at IS NOT NULL)::DOUBLE/nullif(count(*),0) A
 
 -- season
 SELECT count(*) FILTER(WHERE eligible AND pass_purchased)::DOUBLE/nullif(count(*) FILTER(WHERE eligible),0) AS pass_purchase_rate,count(*) FILTER(WHERE participated AND highest_tier>=final_tier)::DOUBLE/nullif(count(*) FILTER(WHERE participated),0) AS pass_completion_rate,coalesce(sum(pass_gross_minor),0) AS pass_gross_bookings FROM mart_season_performance p JOIN dim_season s USING(universe_id,season_id) CROSS JOIN measure_window w WHERE CAST(s.starts_at AS DATE) BETWEEN w.start_day AND w.end_day;
+
+-- feature
+WITH anchors AS (SELECT f.* FROM feature_anchor_detail f CROSS JOIN measure_window w WHERE f.feature_id=w.feature_id AND CAST(f.eligible_at AS DATE) BETWEEN w.start_day AND w.end_day),
+rates AS (SELECT count(*) AS feature_eligibles,count(*) FILTER(WHERE eligible_at+INTERVAL 7 DAY<=CAST(as_of_exclusive AS TIMESTAMPTZ) AND first_use_at<eligible_at+INTERVAL 7 DAY)::DOUBLE/nullif(count(*) FILTER(WHERE eligible_at+INTERVAL 7 DAY<=CAST(as_of_exclusive AS TIMESTAMPTZ)),0) AS feature_adoption_d7 FROM anchors),
+adopters AS (SELECT a.universe_id,a.player_id,count(DISTINCT CAST(u.used_at AS DATE)) AS use_days FROM anchors a LEFT JOIN feature_use_detail u ON a.universe_id=u.universe_id AND a.player_id=u.player_id AND a.feature_id=u.feature_id AND u.used_at>=a.first_use_at AND u.used_at<a.first_use_at+INTERVAL 14 DAY WHERE a.first_use_at+INTERVAL 14 DAY<=CAST(a.as_of_exclusive AS TIMESTAMPTZ) GROUP BY 1,2)
+SELECT rates.*, (SELECT count(*) FILTER(WHERE use_days>=2)::DOUBLE/nullif(count(*),0) FROM adopters) AS feature_repeat_rate FROM rates;
+
+-- level_anchors
+WITH failed AS (
+ SELECT a.* FROM level_attempt_detail a CROSS JOIN measure_window w WHERE outcome='failed' AND CAST(ended_at AS DATE) BETWEEN w.start_day AND w.end_day QUALIFY row_number() OVER(PARTITION BY universe_id,player_id ORDER BY ended_at,attempt_id)=1
+), retry AS (
+ SELECT count(*) FILTER(WHERE next_attempt_at>=ended_at AND next_attempt_at<ended_at+INTERVAL 24 HOUR)::DOUBLE/nullif(count(*),0) AS retry_rate FROM failed f JOIN mart_context c USING(universe_id) WHERE f.ended_at+INTERVAL 24 HOUR<=CAST(c.as_of_exclusive AS TIMESTAMPTZ)
+), first_attempt AS (
+ SELECT universe_id,player_id,level_id,version_id,started_at FROM level_attempt_detail WHERE attempt_number=1
+), first_win AS (
+ SELECT universe_id,player_id,level_id,version_id,min(attempt_number) AS attempts FROM level_attempt_detail WHERE outcome='completed' GROUP BY 1,2,3,4
+), wins AS (
+ SELECT median(v.attempts) AS attempts_to_first_win FROM first_attempt a JOIN first_win v USING(universe_id,player_id,level_id,version_id) CROSS JOIN measure_window w WHERE CAST(a.started_at AS DATE) BETWEEN w.start_day AND w.end_day
+) SELECT retry.*,wins.* FROM retry CROSS JOIN wins;
+
+-- progression_anchor
+SELECT count(*) FILTER(WHERE reached_at>=eligible_at AND reached_at<eligible_at+INTERVAL 14 DAY)::DOUBLE/nullif(count(*),0) AS progression_milestone_d14 FROM progression_anchor_detail a CROSS JOIN measure_window w WHERE CAST(a.eligible_at AS DATE) BETWEEN w.start_day AND w.end_day AND a.eligible_at+INTERVAL 14 DAY<=CAST(a.as_of_exclusive AS TIMESTAMPTZ);
+
+-- guild_anchors
+WITH joins AS (
+ SELECT count(*) FILTER(WHERE first_join_at>=eligible_at AND first_join_at<eligible_at+INTERVAL 14 DAY)::DOUBLE/nullif(count(*),0) AS guild_join_rate FROM social_anchor_detail a CROSS JOIN measure_window w WHERE CAST(a.eligible_at AS DATE) BETWEEN w.start_day AND w.end_day AND a.eligible_at+INTERVAL 14 DAY<=CAST(a.as_of_exclusive AS TIMESTAMPTZ)
+), leaves AS (
+ SELECT count(*) FILTER(WHERE valid_to>=CAST(w.start_day AS TIMESTAMPTZ) AND valid_to<CAST(w.end_day+1 AS TIMESTAMPTZ))::DOUBLE/nullif(count(*),0) AS guild_leave_rate FROM fact_guild_membership g CROSS JOIN measure_window w WHERE g.valid_from<CAST(w.start_day AS TIMESTAMPTZ) AND (g.valid_to IS NULL OR g.valid_to>=CAST(w.start_day AS TIMESTAMPTZ))
+) SELECT joins.*,leaves.* FROM joins CROSS JOIN leaves;

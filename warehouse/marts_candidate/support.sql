@@ -104,3 +104,29 @@ WITH launch AS (
  SELECT p.universe_id,p.player_id,s.season_id,min(p.settled_at) AS first_order_at,sum(p.gross_minor) AS gross_minor,count(*) AS orders FROM fact_purchase p JOIN dim_sku s ON p.universe_id=s.universe_id AND p.sku_id=s.sku_id AND p.region_id=s.region_id AND p.platform_id=s.platform_id AND p.settled_at>=s.valid_from AND p.settled_at<s.valid_to WHERE s.sku_type='pass' GROUP BY 1,2,3
 )
 SELECT e.*,p.first_progress_at,coalesce(p.highest_tier,0) AS highest_tier,o.first_order_at,coalesce(o.gross_minor,0) AS gross_minor,coalesce(o.orders,0) AS orders FROM eligible e LEFT JOIN progression p USING(universe_id,player_id,season_id) LEFT JOIN pass_orders o USING(universe_id,player_id,season_id) WHERE e.eligible_at<e.ends_at;
+
+-- feature_use_detail
+SELECT universe_id,player_id,event_timestamp AS used_at,CASE event_name WHEN 'store_viewed' THEN 'store' WHEN 'guild_joined' THEN 'guild' WHEN 'coop_completed' THEN 'coop' WHEN 'pass_progressed' THEN 'season' END AS feature_id FROM fact_player_event WHERE event_name IN ('store_viewed','guild_joined','coop_completed','pass_progressed');
+
+-- feature_anchor_detail
+WITH unlocked AS (
+ SELECT universe_id,player_id,json_extract_string(properties,'$.feature_id') AS feature_id,min(event_timestamp) AS unlocked_at FROM fact_player_event WHERE event_name='feature_unlocked' GROUP BY 1,2,3
+), launch AS (
+ SELECT universe_id,min(valid_from) AS available_at FROM dim_sku WHERE sku_type='pass' GROUP BY 1
+), eligible AS (
+ SELECT u.universe_id,u.player_id,u.feature_id,CASE WHEN u.feature_id='season' THEN greatest(u.unlocked_at,l.available_at) ELSE u.unlocked_at END AS eligible_at,p.registration_region_id,c.as_of_exclusive FROM unlocked u JOIN dim_player p USING(universe_id,player_id) JOIN mart_context c USING(universe_id) LEFT JOIN launch l USING(universe_id) WHERE u.feature_id<>'season' OR l.available_at IS NOT NULL
+), adoption AS (
+ SELECT e.universe_id,e.player_id,e.feature_id,min(a.used_at) AS first_use_at FROM eligible e LEFT JOIN feature_use_detail a ON e.universe_id=a.universe_id AND e.player_id=a.player_id AND e.feature_id=a.feature_id AND a.used_at>=e.eligible_at GROUP BY 1,2,3
+)
+SELECT e.*,a.first_use_at FROM eligible e JOIN adoption a USING(universe_id,player_id,feature_id) WHERE e.eligible_at<CAST(e.as_of_exclusive AS TIMESTAMPTZ);
+
+-- level_attempt_detail
+SELECT a.*,row_number() OVER(PARTITION BY universe_id,player_id,level_id,version_id ORDER BY started_at,attempt_id) AS attempt_number,lead(started_at) OVER(PARTITION BY universe_id,player_id,level_id,version_id ORDER BY started_at,attempt_id) AS next_attempt_at FROM fact_level_attempt a;
+
+-- progression_anchor_detail
+WITH level10 AS (SELECT universe_id,player_id,min(occurred_at) AS reached_at FROM fact_progression WHERE progression_type='player_level_up' AND new_level>=10 GROUP BY 1,2)
+SELECT p.universe_id,p.player_id,p.registered_at AS eligible_at,l.reached_at,c.as_of_exclusive FROM dim_player p JOIN mart_context c USING(universe_id) LEFT JOIN level10 l USING(universe_id,player_id);
+
+-- social_anchor_detail
+WITH first_join AS (SELECT universe_id,player_id,min(valid_from) AS first_join_at FROM fact_guild_membership GROUP BY 1,2)
+SELECT f.universe_id,f.player_id,f.eligible_at,f.as_of_exclusive,j.first_join_at FROM feature_anchor_detail f LEFT JOIN first_join j USING(universe_id,player_id) WHERE f.feature_id='guild';

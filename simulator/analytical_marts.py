@@ -8,7 +8,6 @@ from core_warehouse import ident,zero
 from partitioned_pipeline import quote
 ROOT=Path(__file__).resolve().parents[1]
 BLOCKED={
- "mart_feature_adoption":"Feature use telemetry not generated; eligibility cannot be inferred from use.",
  "mart_experiment_outcomes":"Joint assignment, frozen unit membership and registered estimators pending."
 }
 def queries(path):

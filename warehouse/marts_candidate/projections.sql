@@ -162,3 +162,6 @@ FROM fact_liveops_participation e JOIN dim_liveops_event d USING(universe_id,liv
 
 -- mart_season_performance
 SELECT universe_id,player_id,season_id,true,first_progress_at IS NOT NULL,first_order_at IS NOT NULL,highest_tier,tier_count,gross_minor FROM season_entitlement_detail;
+
+-- mart_feature_adoption
+SELECT f.universe_id,CAST(f.eligible_at AS DATE),f.feature_id,ages.age_day,f.registration_region_id,count(*),count(*) FILTER(WHERE f.eligible_at+ages.age_day*INTERVAL 1 DAY<=CAST(f.as_of_exclusive AS TIMESTAMPTZ)),CASE WHEN count(*) FILTER(WHERE f.eligible_at+ages.age_day*INTERVAL 1 DAY<=CAST(f.as_of_exclusive AS TIMESTAMPTZ))>0 THEN count(*) FILTER(WHERE f.eligible_at+ages.age_day*INTERVAL 1 DAY<=CAST(f.as_of_exclusive AS TIMESTAMPTZ) AND f.first_use_at<f.eligible_at+ages.age_day*INTERVAL 1 DAY) END FROM feature_anchor_detail f CROSS JOIN (VALUES (7),(14)) ages(age_day) GROUP BY 1,2,3,4,5;
