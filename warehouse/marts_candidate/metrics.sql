@@ -87,3 +87,50 @@ WITH daily AS (
 ), latency AS (
  SELECT quantile_cont(t.latency_ms,.95) AS latency_p95 FROM fact_technical_event t JOIN fact_session s USING(universe_id,session_id) CROSS JOIN measure_window w WHERE t.event_type='performance_sampled' AND CAST(s.started_at AS DATE) BETWEEN w.start_day AND w.end_day
 ) SELECT daily.*,player_rate.*,latency.* FROM daily CROSS JOIN player_rate CROSS JOIN latency;
+
+-- lifecycle
+WITH snap AS (
+ SELECT l.* FROM mart_player_lifetime l,measure_window w WHERE registration_date BETWEEN w.start_day AND w.end_day
+), rates AS (
+ SELECT count(*) FILTER(WHERE activated_d1)::DOUBLE/nullif(count(*) FILTER(WHERE d1_mature),0) AS activation_rate,count(*) FILTER(WHERE activated AND inactive_days BETWEEN 7 AND 29)::DOUBLE/nullif(count(*) FILTER(WHERE activated),0) AS dormancy_rate,count(*) FILTER(WHERE activated AND inactive_days>=30)::DOUBLE/nullif(count(*) FILTER(WHERE activated),0) AS churn_proxy_rate FROM snap
+), anchors AS (
+ SELECT a.* FROM lifecycle_anchor_detail a,measure_window w WHERE dormant_anchor BETWEEN w.start_day AND w.end_day AND dormant_anchor+14<=as_of_exclusive QUALIFY row_number() OVER(PARTITION BY universe_id,player_id ORDER BY dormant_anchor)=1
+), returns AS (
+ SELECT count(*) FILTER(WHERE next_active>=dormant_anchor AND next_active<dormant_anchor+14)::DOUBLE/nullif(count(*),0) AS reactivation_rate FROM anchors
+), survival AS (
+ SELECT date_diff('day',CAST(p.activated_at AS DATE),coalesce(s.first_churn_confirmed_date,s.as_of_date)) AS duration,s.first_churn_confirmed_date IS NOT NULL AS failed FROM snap s JOIN lifecycle_player_detail p USING(universe_id,player_id) WHERE s.activated
+), times AS (
+ SELECT duration,count(*) AS exits,count(*) FILTER(WHERE failed) AS failures FROM survival GROUP BY 1
+), risk AS (
+ SELECT *,sum(exits) OVER(ORDER BY duration DESC ROWS UNBOUNDED PRECEDING) AS at_risk FROM times
+), curve AS (
+ SELECT duration,sum(CASE WHEN failures=at_risk THEN 1 ELSE 0 END) OVER(ORDER BY duration ROWS UNBOUNDED PRECEDING) AS zero_survival,sum(CASE WHEN failures<at_risk THEN ln(1-failures::DOUBLE/at_risk) ELSE 0 END) OVER(ORDER BY duration ROWS UNBOUNDED PRECEDING) AS log_survival FROM risk
+), median_churn AS (
+ SELECT min(duration) FILTER(WHERE zero_survival>0 OR log_survival<=ln(.5)) AS median_time_to_churn FROM curve
+) SELECT rates.*,returns.*,median_churn.* FROM rates CROSS JOIN returns CROSS JOIN median_churn;
+
+-- commerce
+WITH rates AS (
+ SELECT sum(converted_count) FILTER(WHERE anchor_type='registration')::DOUBLE/nullif(sum(mature_count) FILTER(WHERE anchor_type='registration'),0) AS first_purchase_d14,sum(converted_count) FILTER(WHERE anchor_type='first_settlement')::DOUBLE/nullif(sum(mature_count) FILTER(WHERE anchor_type='first_settlement'),0) AS repeat_purchase_d30,sum(converted_count) FILTER(WHERE anchor_type='checkout_attempt')::DOUBLE/nullif(sum(mature_count) FILTER(WHERE anchor_type='checkout_attempt'),0) AS checkout_success_rate FROM mart_purchase_funnel,measure_window w WHERE anchor_date BETWEEN w.start_day AND w.end_day
+), active AS (
+ SELECT DISTINCT player_id FROM mart_player_daily,measure_window w WHERE active AND date_key BETWEEN w.start_day AND w.end_day
+), visitors AS (
+ SELECT DISTINCT player_id FROM fact_player_event,measure_window w WHERE event_name='store_viewed' AND CAST(event_timestamp AS DATE) BETWEEN w.start_day AND w.end_day
+), visit_rate AS (
+ SELECT count(*) FILTER(WHERE v.player_id IS NOT NULL)::DOUBLE/nullif(count(*),0) AS store_visit_rate FROM active a LEFT JOIN visitors v USING(player_id)
+), first_offers AS (
+ SELECT o.* FROM commerce_offer_detail o,measure_window w WHERE CAST(exposed_at AS DATE) BETWEEN w.start_day AND w.end_day QUALIFY row_number() OVER(PARTITION BY universe_id,player_id ORDER BY exposed_at,exposure_id)=1
+), offer_rate AS (
+ SELECT count(*) FILTER(WHERE exposed_at+INTERVAL 24 HOUR<=CAST(as_of_exclusive AS TIMESTAMPTZ) AND first_checkout_at>=exposed_at AND first_checkout_at<exposed_at+INTERVAL 24 HOUR)::DOUBLE/nullif(count(*) FILTER(WHERE exposed_at+INTERVAL 24 HOUR<=CAST(as_of_exclusive AS TIMESTAMPTZ)),0) AS offer_checkout_rate FROM first_offers
+) SELECT rates.*,visit_rate.*,offer_rate.* FROM rates CROSS JOIN visit_rate CROSS JOIN offer_rate;
+
+-- acquisition
+WITH cohorts AS (
+ SELECT a.* FROM mart_acquisition_cohort a,measure_window w WHERE cohort_date BETWEEN w.start_day AND w.end_day
+), base AS (
+ SELECT coalesce(sum(installs),0) AS installs,coalesce(sum(paid_installs),0) AS paid_installs,coalesce(sum(spend_minor),0) AS marketing_spend,coalesce(sum(spend_minor),0)::DOUBLE/nullif(sum(paid_installs),0) AS cpi,coalesce(sum(spend_minor),0)::DOUBLE/nullif(sum(registrations) FILTER(WHERE ch.paid),0) AS cac FROM cohorts a JOIN dim_channel ch USING(universe_id,channel_id) WHERE age_day=0
+), roas AS (
+ SELECT sum(paid_install_net_minor) FILTER(WHERE age_day=30)::DOUBLE/nullif(sum(spend_minor) FILTER(WHERE age_day=30 AND paid_install_net_minor IS NOT NULL),0) AS roas_d30,sum(paid_install_net_minor) FILTER(WHERE age_day=90)::DOUBLE/nullif(sum(spend_minor) FILTER(WHERE age_day=90 AND paid_install_net_minor IS NOT NULL),0) AS roas_d90 FROM cohorts a JOIN dim_channel ch USING(universe_id,channel_id) WHERE ch.paid
+), ltv AS (
+ SELECT sum(cumulative_net) FILTER(WHERE age_day=30 AND mature)::DOUBLE/nullif(count(*) FILTER(WHERE age_day=30 AND mature),0) AS ltv_d30,sum(cumulative_net) FILTER(WHERE age_day=90 AND mature)::DOUBLE/nullif(count(*) FILTER(WHERE age_day=90 AND mature),0) AS ltv_d90 FROM registration_ltv_detail,measure_window w WHERE registration_date BETWEEN w.start_day AND w.end_day
+) SELECT base.*,roas.*,ltv.* FROM base CROSS JOIN roas CROSS JOIN ltv;

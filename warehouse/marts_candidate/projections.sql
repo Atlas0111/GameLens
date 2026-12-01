@@ -119,3 +119,35 @@ WITH a AS (SELECT universe_id,date_key,count(*) FILTER(WHERE active) AS dau FROM
  r AS (SELECT universe_id,date_key,sum(gross_bookings_minor) AS gross,sum(refunds_minor) AS refunds,sum(net_receipts_minor) AS net FROM mart_revenue_daily GROUP BY 1,2)
 SELECT d.universe_id,d.date_key,coalesce(a.dau,0),coalesce(r.gross,0),coalesce(r.refunds,0),coalesce(r.net,0),coalesce(r.net,0)::DOUBLE/nullif(a.dau,0)
 FROM dim_date d JOIN mart_context c USING(universe_id) LEFT JOIN a USING(universe_id,date_key) LEFT JOIN r USING(universe_id,date_key) WHERE d.date_key<c.as_of_exclusive;
+
+-- mart_player_lifetime
+WITH churn AS (
+ SELECT universe_id,player_id,min(churn_anchor) FILTER(WHERE churn_anchor<as_of_exclusive AND (next_active IS NULL OR next_active>churn_anchor)) AS first_churn FROM lifecycle_anchor_detail GROUP BY 1,2
+)
+SELECT l.universe_id,l.player_id,l.as_of_exclusive-1,l.registration_date,l.activated_at IS NOT NULL,l.d1_mature,coalesce(l.d1_mature AND l.activated_at<CAST(l.end_d1 AS TIMESTAMPTZ),false),CASE WHEN l.activated_at IS NOT NULL THEN date_diff('day',l.last_active,l.as_of_exclusive-1)::INTEGER END,c.first_churn FROM lifecycle_player_detail l LEFT JOIN churn c USING(universe_id,player_id);
+
+-- mart_purchase_funnel
+WITH registration AS (
+ SELECT universe_id,registration_date AS anchor_date,'registration' AS anchor_type,'first_purchase_d14' AS step_id,registration_region_id,registration_date+14<as_of_exclusive AS mature,coalesce(CAST(first_order_at AS DATE)<=registration_date+14,false) AS converted FROM commerce_player_detail
+), repeat AS (
+ SELECT universe_id,CAST(first_order_at AS DATE),'first_settlement','repeat_purchase_d30',registration_region_id,first_order_at+INTERVAL 30 DAY<=CAST(as_of_exclusive AS TIMESTAMPTZ),coalesce(second_order_at<first_order_at+INTERVAL 30 DAY,false) FROM commerce_player_detail WHERE first_order_at IS NOT NULL
+), offers AS (
+ SELECT universe_id,CAST(exposed_at AS DATE),'offer_exposure','offer_checkout_rate',registration_region_id,exposed_at+INTERVAL 24 HOUR<=CAST(as_of_exclusive AS TIMESTAMPTZ),coalesce(first_checkout_at>=exposed_at AND first_checkout_at<exposed_at+INTERVAL 24 HOUR,false)
+ FROM commerce_offer_detail QUALIFY row_number() OVER(PARTITION BY universe_id,player_id,CAST(exposed_at AS DATE) ORDER BY exposed_at,exposure_id)=1
+), terminals AS (
+ SELECT universe_id,CAST(occurred_at AS DATE),'checkout_attempt','checkout_success_rate',registration_region_id,true,settled FROM commerce_attempt_detail
+), visits AS (
+ SELECT DISTINCT universe_id,player_id,CAST(event_timestamp AS DATE) AS date_key FROM fact_player_event WHERE event_name='store_viewed'
+), active AS (
+ SELECT d.universe_id,d.date_key,'activity_day','store_visit_rate',d.registration_region_id,true,v.player_id IS NOT NULL FROM mart_player_daily d LEFT JOIN visits v USING(universe_id,player_id,date_key) WHERE d.active
+), all_rows AS (SELECT * FROM registration UNION ALL SELECT * FROM repeat UNION ALL SELECT * FROM offers UNION ALL SELECT * FROM terminals UNION ALL SELECT * FROM active)
+SELECT universe_id,anchor_date,anchor_type,step_id,registration_region_id,count(*),CASE WHEN count(*) FILTER(WHERE mature)>0 THEN count(*) FILTER(WHERE mature AND converted) END,count(*) FILTER(WHERE mature) FROM all_rows GROUP BY 1,2,3,4,5;
+
+-- mart_acquisition_cohort
+WITH a AS (
+ SELECT b.*,ages.age_day,b.cohort_date+ages.age_day<c.as_of_exclusive AS mature FROM acquisition_cohort_base b JOIN mart_context c USING(universe_id) CROSS JOIN (VALUES (0),(30),(90)) ages(age_day)
+), receipts AS (
+ SELECT i.universe_id,i.cohort_date,i.channel_id,i.campaign_id,i.region_id,ages.age_day,sum(p.net_minor) AS cumulative_net,sum(p.net_minor) FILTER(WHERE i.paid) AS paid_net
+ FROM acquisition_attribution_detail i CROSS JOIN (VALUES (0),(30),(90)) ages(age_day) JOIN payment_postings p ON i.universe_id=p.universe_id AND i.player_id=p.player_id AND i.is_initial_attribution AND p.date_key BETWEEN i.cohort_date AND i.cohort_date+ages.age_day GROUP BY 1,2,3,4,5,6
+)
+SELECT a.universe_id,a.cohort_date,a.channel_id,a.campaign_id,a.region_id,a.age_day,a.installs,a.paid_installs,a.registrations,a.spend_minor,CASE WHEN a.mature THEN a.registrations ELSE 0 END,CASE WHEN a.mature THEN coalesce(r.cumulative_net,0) END,CASE WHEN a.mature THEN coalesce(r.paid_net,0) END FROM a LEFT JOIN receipts r USING(universe_id,cohort_date,channel_id,campaign_id,region_id,age_day);
