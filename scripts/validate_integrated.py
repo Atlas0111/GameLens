@@ -9,6 +9,7 @@ from canonical_config import GameConfig,read
 from scenario_policy import ScenarioPolicy
 from acquisition import Acquisition
 from event_validation import EventValidator
+from partitioned_pipeline import source_hash
 
 def focused(policy,g):
     d=date.fromisoformat
@@ -117,7 +118,7 @@ def evaluate(n,seed):
     spend=Acquisition(seed,policy.cfg["universe"],scenario=policy).spend(n)
     for row in spend:month[row["date_key"][:7]]["marketing_spend_minor"]+=row["spend_minor"]
     for m in month:month[m]["distinct_active_players"]=len(month_players[m])
-    return {"status":"PASS","universe":policy.cfg["universe"],"players":n,"seed":seed,"calendar_start":g.start.isoformat(),"calendar_end_exclusive":g.stop.isoformat(),"observed_account_days":sum((g.stop-d).days for d in registered.values()),"events":len(events),"event_types":len(counts),"event_counts":dict(counts),"scenario_event_counts":dict(tags),"retention":retention,"registered_channel_mix":dict(channels),"activated_players":sum(s["activated"] for s in states),"distinct_payers":len({p for p,a in orders.values()}),"net_receipts_minor":sum(net.values()),"recruitment_diagnostics":recruitment,"months":dict(sorted(month.items())),"sha256":hashlib.sha256(json.dumps(events,sort_keys=True,separators=(",",":")).encode()).hexdigest(),"elapsed_seconds":round(time.perf_counter()-start,3),"limitations":"Full calendar 300-account candidate, not calibrated; no joint experiment assignments, daily state table, streaming or DEV/STANDARD acceptance. Scenario tags are contextual, not effects."}
+    return {"status":"PASS","universe":policy.cfg["universe"],"players":n,"seed":seed,"calendar_start":g.start.isoformat(),"calendar_end_exclusive":g.stop.isoformat(),"observed_account_days":sum((g.stop-d).days for d in registered.values()),"events":len(events),"event_types":len(counts),"event_counts":dict(counts),"scenario_event_counts":dict(tags),"retention":retention,"registered_channel_mix":dict(channels),"activated_players":sum(s["activated"] for s in states),"distinct_payers":len({p for p,a in orders.values()}),"net_receipts_minor":sum(net.values()),"recruitment_diagnostics":recruitment,"months":dict(sorted(month.items())),"sha256":hashlib.sha256(json.dumps(events,sort_keys=True,separators=(",",":")).encode()).hexdigest(),"logical_sha256":source_hash(events),"elapsed_seconds":round(time.perf_counter()-start,3),"limitations":"Full calendar 300-account candidate, not calibrated; no joint experiment assignments, daily state table, streaming or DEV/STANDARD acceptance. Scenario tags are contextual, not effects."}
 
 def main():
     assert generate(12,202601,integrated=True)==generate(12,202601,reverse=True,integrated=True)

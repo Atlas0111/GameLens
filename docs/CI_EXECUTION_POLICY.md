@@ -19,3 +19,5 @@ Run 46572564704 canceled at 15 minutes during E06; E07–E12 and downstream ware
 ## Full-horizon candidate resource policy
 
 Regular PRs retain aggregate evidence 14 days; manual calibration 30 days, benchmark 90 days. Private BI export only on manual dispatch; generate and verify in PR but do not persist. Pre-upload allowlist and uncompressed budget: aggregate evidence 1 MB, manual calibration/benchmark 1 MB, manual BI export 2 MB. No raw event, Parquet, database, truth or latent data uploads. 500 MB user storage limit; internal 50 MB target, not account-wide measured usage. No paid runner or additional paid storage authorized. Full 300-account horizon fixture on PR, DEV and STANDARD event runs deferred until bounded-memory pipeline.
+
+Partitioned pipeline PR: compare full 300-account logical hash with disk-backed Parquet and test smaller alternate shards. Raw files local temporary only; add partitioned_evidence.json to 1 MB aggregate allowlist. DEV/STANDARD CLI explicit local opt-in, blocked in Actions. No new dependencies or runners.

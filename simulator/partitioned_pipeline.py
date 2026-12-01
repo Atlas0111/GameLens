@@ -21,6 +21,11 @@ SOCIAL_NAMES=("account_created","session_start","session_end","level_started","g
 def canonical(event):return json.dumps(event,sort_keys=True,separators=(",",":"),ensure_ascii=True,allow_nan=False)
 def row_event(row):
     e=dict(zip(FIELDS,row));e["properties"]=json.loads(e["properties"]);return e
+def file_sha(path):
+    digest=sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda:stream.read(1024*1024),b""):digest.update(block)
+    return digest.hexdigest()
 def quote(p):return "'"+str(p).replace("'","''")+"'"
 def batches(cursor,amount=4096):
     while True:
@@ -50,11 +55,12 @@ def verify_parquet(root,expected=None):
     m=json.loads((root/"manifest.json").read_text())
     files=sorted(root.glob("events/event_month=*/event_name=*/*.parquet"))
     listed={f["path"]:f for f in m["files"]}
-    if {p.relative_to(root).as_posix() for p in files}!=set(listed):raise ValueError("partition file inventory mismatch")
+    if len(listed)!=len(m["files"]) or {p.relative_to(root).as_posix() for p in root.rglob("*.parquet")}!=set(listed) or {p.relative_to(root).as_posix() for p in files}!=set(listed):raise ValueError("partition file inventory mismatch")
     for p in files:
         f=listed[p.relative_to(root).as_posix()]
-        if p.stat().st_size!=f["bytes"] or sha256(p.read_bytes()).hexdigest()!=f["sha256"]:raise ValueError("partition file checksum mismatch")
-    with duckdb.connect() as con:
+        if p.stat().st_size!=f["bytes"] or file_sha(p)!=f["sha256"]:raise ValueError("partition file checksum mismatch")
+    with TemporaryDirectory(prefix=".gamelens-verify-",dir=root.parent) as spill, duckdb.connect() as con:
+        con.execute("SET temp_directory="+quote(spill))
         con.execute("SET memory_limit='256MB'");con.execute("SET threads=1")
         src="read_parquet("+quote(root/"events/**/*.parquet")+",hive_partitioning=true)"
         count,bad=con.execute(f"SELECT count(*),count(*) FILTER(WHERE cast(event_month AS VARCHAR)<>substr(event_timestamp,1,7)) FROM {src}").fetchone()
@@ -75,6 +81,7 @@ def build(out,n=300,seed=202601,batch_size=50,reverse=False,server_row_limit=250
         with duckdb.connect(str(staging)) as con:
             con.execute("SET memory_limit='256MB'");con.execute("SET threads=1")
             con.execute("SET temp_directory="+quote(work/"spill"))
+            con.execute("SET partitioned_write_max_open_files=16")
             con.execute(f"CREATE TABLE events ({SCHEMA})")
             starts=list(range(0,n,batch_size))
             if reverse:starts.reverse()
@@ -103,10 +110,10 @@ def build(out,n=300,seed=202601,batch_size=50,reverse=False,server_row_limit=250
             count,digest=logical_hash(con.execute(f"SELECT {COLUMNS} FROM events ORDER BY event_timestamp,event_id"))
             assert count==total
             kinds=dict(con.execute("SELECT event_name,count(*) FROM events GROUP BY event_name").fetchall())
-            con.execute(f"COPY (SELECT {COLUMNS},substr(event_timestamp,1,7) AS event_month FROM events ORDER BY event_timestamp,event_id) TO {quote(dest/'events')} (FORMAT PARQUET,PARTITION_BY(event_month,event_name),COMPRESSION ZSTD,ROW_GROUP_SIZE 16384)")
+            con.execute(f"COPY (SELECT {COLUMNS},substr(event_timestamp,1,7) AS event_month FROM events ORDER BY event_month,event_name,event_timestamp,event_id) TO {quote(dest/'events')} (FORMAT PARQUET,PARTITION_BY(event_month,event_name),COMPRESSION ZSTD,ROW_GROUP_SIZE 16384)")
         inventory=[]
         for p in sorted((dest/"events").rglob("*.parquet")):
-            inventory.append({"path":p.relative_to(dest).as_posix(),"bytes":p.stat().st_size,"sha256":sha256(p.read_bytes()).hexdigest()})
+            inventory.append({"path":p.relative_to(dest).as_posix(),"bytes":p.stat().st_size,"sha256":file_sha(p)})
         manifest={"version":1,"universe":policy.cfg["universe"],"seed":seed,"players":n,"scenario_enabled":scenario_enabled,"calendar_start":"2024-01-01","calendar_end_exclusive":"2026-01-01","events":total,"event_counts":dict(sorted(kinds.items())),"logical_sha256":digest,"hash_encoding":"sorted event_timestamp,event_id; canonical JSON plus newline","partitions":["event_month","event_name"],"files":inventory,"file_bytes":sum(f["bytes"] for f in inventory),"peak_batch_rows":peak_batch,"peak_social_input_rows":peak_server,"server_row_limit":server_row_limit,"duckdb_memory_limit_mb":256,"batch_size":batch_size,"elapsed_seconds":round(time.perf_counter()-started,3),"limitations":"Private candidate; batch event lists and whole single-server social input bounded by configuration, DuckDB memory setting is not process RSS limit. Full scale not certified."}
         (dest/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
         verify_parquet(dest,digest)
