@@ -9,8 +9,9 @@ def season_at(game,day):
     return next(s for s in game.seasons() if s["starts_at"][:10]<=day.isoformat()<s["ends_at"][:10])
 
 class LiveOps:
-    def __init__(self,eng,s,shop):
+    def __init__(self,eng,s,shop,pass_trial=None):
         self.eng=eng;self.s=s;self.shop=shop;self.cfg=read("config/liveops_rules.json")
+        self.pass_trial=pass_trial
         self.xp=defaultdict(int);self.joined=set();self.completed=set();self.entitled=set()
     def reward(self,ref,kind,reward,amount,t,emit,posting,sid,item=None):
         eid=f"{self.s.player_id}:{ref}:{reward}"
@@ -27,6 +28,7 @@ class LiveOps:
     def visit(self,day,si,sid,t,emit,posting,wins,room):
         e=self.eng;s=self.s;c=self.cfg
         if not s.day_active:return t
+        if self.pass_trial and e.feature(s,"season") and room(5) and self.pass_trial.expose(day,t,emit,sid):t+=timedelta(seconds=1)
         if e.feature(s,"season") and wins and room(10):
             season=season_at(e.game,day)["season_id"];p=e.game.rules["pass"]
             old=self.xp[season];new=min(old+wins*c["pass_xp_per_win"],p["tier_count"]*p["xp_per_tier"])
@@ -38,7 +40,8 @@ class LiveOps:
                     t=self.reward(season,"season",f"free_tier_{k}",p["free_gold_per_tier"],t,emit,posting,sid)
         if e.feature(s,"season") and room(4):
             season=season_at(e.game,day)["season_id"];p=e.game.rules["pass"];item=p["paid_final_tier_item_id"]
-            if season in self.shop.paid_seasons and self.xp[season]>=p["tier_count"]*p["xp_per_tier"] and not self.shop.inventory[item]:
+            threshold=self.pass_trial.reward_tier(day) if self.pass_trial else p["tier_count"]
+            if season in self.shop.paid_seasons and self.xp[season]>=threshold*p["xp_per_tier"] and not self.shop.inventory[item]:
                 t=self.reward(season,"season","paid_final",0,t,emit,posting,sid,item)
         for event in e.game.rules["liveops"]:
             ref=event["id"]

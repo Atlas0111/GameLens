@@ -11,8 +11,12 @@ from liveops import LiveOps,UNIVERSE as LIVEOPS_UNIVERSE
 from social import schedule_social
 
 UNIVERSE="aether-gameplay-fixture-v1"
-def generate(n=300,seed=202601,reverse=False,commerce=False,liveops=False,experiment=False,private_forced_arm=None,pricing_experiment=False,navigation_experiment=False):
+def generate(n=300,seed=202601,reverse=False,commerce=False,liveops=False,experiment=False,private_forced_arm=None,pricing_experiment=False,navigation_experiment=False,pass_experiment=False):
     if private_forced_arm not in (None,"control","treatment") or private_forced_arm and not experiment:raise ValueError("invalid private replay")
+    if pass_experiment and (experiment or pricing_experiment or navigation_experiment):raise ValueError("pass experiment isolated")
+    if pass_experiment:
+        from pass_experiment import PassTrial,UNIVERSE as PASS_UNIVERSE
+        liveops=True
     if navigation_experiment and (experiment or pricing_experiment or liveops):raise ValueError("navigation experiment isolated")
     if navigation_experiment:
         from navigation_experiment import NavigationTrial,UNIVERSE as NAV_UNIVERSE
@@ -23,7 +27,7 @@ def generate(n=300,seed=202601,reverse=False,commerce=False,liveops=False,experi
     if experiment:
         from experiment_runtime import E01,UNIVERSE as EXP_UNIVERSE
     commerce=commerce or liveops or pricing_experiment or navigation_experiment
-    universe=NAV_UNIVERSE if navigation_experiment else PRICE_UNIVERSE if pricing_experiment else EXP_UNIVERSE if experiment else LIVEOPS_UNIVERSE if liveops else COMMERCE_UNIVERSE if commerce else UNIVERSE
+    universe=PASS_UNIVERSE if pass_experiment else NAV_UNIVERSE if navigation_experiment else PRICE_UNIVERSE if pricing_experiment else EXP_UNIVERSE if experiment else LIVEOPS_UNIVERSE if liveops else COMMERCE_UNIVERSE if commerce else UNIVERSE
     ac=Acquisition(seed,universe)
     events=ac.generate(n, reversed(range(n)) if reverse else None)
     cutoff=datetime.combine(ac.g.stop,datetime.min.time(),tzinfo=timezone.utc)
@@ -38,8 +42,9 @@ def generate(n=300,seed=202601,reverse=False,commerce=False,liveops=False,experi
         stop=min(reg+timedelta(days=cfg["observation_days_per_account"]),ac.g.stop)
         pricing=PricingTrial(universe,pid,region) if pricing_experiment else None
         nav=NavigationTrial(universe,pid,region) if navigation_experiment else None
-        shop=Commerce(eng,s,stop,season_enabled=liveops,pricing=pricing,navigation=nav) if commerce else None
-        ops=LiveOps(eng,s,shop) if liveops else None
+        pass_trial=PassTrial(universe,pid,region) if pass_experiment else None
+        shop=Commerce(eng,s,stop,season_enabled=liveops,pricing=pricing,navigation=nav,pass_trial=pass_trial) if commerce else None
+        ops=LiveOps(eng,s,shop,pass_trial=pass_trial) if liveops else None
         device="low" if eng.draw(s,"device",reg)<cfg["session"]["low_device_share"] else "standard"
         def emit(name,t,props,sid=None):
             events.append({"event_id":stable_id(universe,seed,pid,name,t.isoformat(),props),"universe_id":universe,"scenario_id":"S01","player_id":pid,"platform":platform,"region":region,"game_version":ac.g.version_at(t.date())["id"],"event_name":name,"schema_version":1,"session_id":sid,"event_timestamp":t.isoformat(),"ingested_at":(t+timedelta(seconds=1)).isoformat(),"properties":props})
@@ -57,6 +62,7 @@ def generate(n=300,seed=202601,reverse=False,commerce=False,liveops=False,experi
                 emit("player_level_up",datetime.combine(day,datetime.min.time(),tzinfo=timezone.utc),{"progression_id":stable_id(pid,str(day),"version_unlock"),"old_level":old_level,"new_level":s.level})
             if pricing:pricing.begin_day(day,datetime.combine(day,datetime.min.time(),tzinfo=timezone.utc),emit)
             if nav:nav.begin_day(day,datetime.combine(day,datetime.min.time(),tzinfo=timezone.utc),emit,s,shop.ever_paid)
+            if pass_trial:pass_trial.begin_day(day,datetime.combine(day,datetime.min.time(),tzinfo=timezone.utc),emit,s,old_level>=10)
             if shop:shop.due(day,emit)
             if not wants_session:continue
             for si,hour in enumerate(cfg["session"]["start_hours"]):

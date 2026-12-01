@@ -1,0 +1,15 @@
+{
+  "version": "e06-fixture-v1",
+  "status": "unapproved_fixture",
+  "experiment_id": "E06",
+  "control_reward_tier": 30,
+  "treatment_reward_tier": 15,
+  "pass_purchase_log_odds_bonus": 0.4,
+  "assumptions": [
+    "Earlier paid cosmetic unlock is a candidate reward ladder revision; same cosmetic, no power, unchanged price and free gold ladder.",
+    "Hypothetical perceived value mechanism increases pass purchase log odds by 0.4 only when revised reward is displayed and cosmetic not owned. Not estimated from data.",
+    "Original November enrollment, 30 elapsed day outcome; season eligibility and prior seven complete days qualified activity required.",
+    "Treatment applies during follow-up only; previously claimed cosmetics retained. No new early claim after expiry. Candidate bounded test policy; persistent production entitlement promise requires review.",
+    "Isolated E06 fixture, no joint E05 interference or guardrail approval."
+  ]
+}

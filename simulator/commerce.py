@@ -12,11 +12,11 @@ def refund_delta(gross,tax,fee,already,amount):
     return {"refund_minor":amount,"tax_reversal_minor":tax*(already+amount)//gross-tax*already//gross,"fee_reversal_minor":fee*(already+amount)//gross-fee*already//gross}
 
 class Commerce:
-    def __init__(self,eng,s,stop,season_enabled=False,pricing=None,navigation=None):
+    def __init__(self,eng,s,stop,season_enabled=False,pricing=None,navigation=None,pass_trial=None):
         self.eng=eng;self.s=s;self.stop=stop;self.cfg=read("config/commerce_rules.json")
         self.inventory=Counter();self.pending=defaultdict(list);self.ever_paid=False
         self.skus={x["id"]:x for x in eng.game.rules["skus"]}
-        self.pricing=pricing;self.navigation=navigation
+        self.pricing=pricing;self.navigation=navigation;self.pass_trial=pass_trial
         self.orders={};self.season_enabled=season_enabled;self.paid_seasons=set()
     def item(self,item,delta,reason,ref,t,emit,sid=None):
         if self.inventory[item]+delta<0:raise ValueError("negative inventory")
@@ -33,6 +33,7 @@ class Commerce:
     def visit(self,day,si,sid,t,emit,posting):
         s=self.s;e=self.eng;c=self.cfg
         if not s.day_active or not e.feature(s,"store") or e.draw(s,"store_visit",day,si)>=c["store_visit_probability"]:return t
+        if self.pass_trial and e.feature(s,"season") and self.pass_trial.expose(day,t,emit,sid):t+=timedelta(seconds=1)
         if self.pricing and self.pricing.store(day,t,emit,sid):t+=timedelta(seconds=1)
         if self.navigation and self.navigation.store(day,t,emit,sid):t+=timedelta(seconds=1)
         emit("store_viewed",t,{"surface_id":self.navigation.surface(day) if self.navigation else "main_store"},sid);t+=timedelta(seconds=1)
@@ -56,7 +57,10 @@ class Commerce:
         if not eligible:return t
         sku=weighted(e.draw(s,"sku_choice",day,si),eligible,[c["sku_weights"].get(x["id"],read("config/liveops_rules.json")["pass_sku_weight"] if self.season_enabled else 0) for x in eligible])
         price=self.pricing.price(sku,day) if self.pricing else sku["price_minor"]
-        if e.draw(s,"purchase_intent",day,si)>=e.purchase_probability(s,price):return t
+        probability=e.purchase_probability(s,price)
+        if self.pass_trial:
+            probability=self.pass_trial.purchase_probability(day,sku["id"],probability,bool(self.inventory[e.game.rules["pass"]["paid_final_tier_item_id"]]))
+        if e.draw(s,"purchase_intent",day,si)>=probability:return t
         oid=sid+":order";ex=exposure if offer and offer["sku_id"]==sku["id"] else None
         for attempt in range(2):
             pay=oid+f":attempt:{attempt}"
