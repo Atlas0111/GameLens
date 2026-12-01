@@ -11,7 +11,11 @@ from liveops import LiveOps,UNIVERSE as LIVEOPS_UNIVERSE
 from social import schedule_social
 
 UNIVERSE="aether-gameplay-fixture-v1"
-def generate(n=300,seed=202601,reverse=False,commerce=False,liveops=False,experiment=False,private_forced_arm=None,pricing_experiment=False,navigation_experiment=False,pass_experiment=False,event_experiment=False,event_plan=None,batch_experiment=None,cluster_plan=None,integrated=False,scenario_enabled=True):
+def generate(n=300,seed=202601,reverse=False,commerce=False,liveops=False,experiment=False,private_forced_arm=None,pricing_experiment=False,navigation_experiment=False,pass_experiment=False,event_experiment=False,event_plan=None,batch_experiment=None,cluster_plan=None,integrated=False,scenario_enabled=True,player_indices=None,defer_social=False):
+    if (player_indices is not None or defer_social) and not integrated:raise ValueError("batch generation is integrated-only")
+    if player_indices is not None:
+        player_indices=list(player_indices)
+        if len(set(player_indices))!=len(player_indices) or any(type(i) is not int or not 0<=i<n for i in player_indices):raise ValueError("invalid player indices")
     if integrated and any((experiment,pricing_experiment,navigation_experiment,pass_experiment,event_experiment,batch_experiment,cluster_plan,event_plan,private_forced_arm)):raise ValueError("integrated candidate has no joint experiments yet")
     scenario=None
     if integrated:
@@ -45,7 +49,8 @@ def generate(n=300,seed=202601,reverse=False,commerce=False,liveops=False,experi
     commerce=commerce or liveops or pricing_experiment or navigation_experiment
     universe=scenario.cfg["universe"] if integrated else universe_for(batch_experiment) if batch_experiment else EVENT_UNIVERSE if event_experiment else PASS_UNIVERSE if pass_experiment else NAV_UNIVERSE if navigation_experiment else PRICE_UNIVERSE if pricing_experiment else EXP_UNIVERSE if experiment else LIVEOPS_UNIVERSE if liveops else COMMERCE_UNIVERSE if commerce else UNIVERSE
     ac=Acquisition(seed,universe,scenario=scenario)
-    events=ac.generate(n, reversed(range(n)) if reverse else None)
+    indices=range(n) if player_indices is None else player_indices
+    events=ac.generate(n, sorted(indices,reverse=reverse))
     cutoff=datetime.combine(ac.g.stop,datetime.min.time(),tzinfo=timezone.utc)
     players=project(events,cutoff,universe)["dim_player"]
     eng=AgentEngine(seed,universe);cfg=read("config/gameplay_rules.json")
@@ -186,7 +191,7 @@ def generate(n=300,seed=202601,reverse=False,commerce=False,liveops=False,experi
         if shop:snapshot.update(shop.snapshot())
         if ops:snapshot.update(ops.snapshot())
         snapshots.append(snapshot)
-    if liveops:events.extend(schedule_social(events,seed,universe,cluster_plan if batch_experiment=="E10" else None,scenario=scenario))
+    if liveops and not defer_social:events.extend(schedule_social(events,seed,universe,cluster_plan if batch_experiment=="E10" else None,scenario=scenario))
     if cluster_plan:events.extend(cluster_plan.assignments())
     if event_plan:events.extend(event_plan.assignments())
     return sorted(events,key=lambda e:(e["event_timestamp"],e["event_id"])),sorted(snapshots,key=lambda r:r["player_id"])
