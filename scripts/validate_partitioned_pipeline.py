@@ -7,6 +7,7 @@ R=Path(__file__).resolve().parents[1];sys.path[:0]=[str(R/"simulator"),str(R)]
 from partitioned_pipeline import build,verify_parquet,source_hash
 from gameplay import generate
 from validate_core_warehouse import validate as validate_core
+from validate_analytical_marts import validate as validate_marts
 
 def main():
     start=time.perf_counter()
@@ -21,6 +22,7 @@ def main():
         assert full["write_strategy"]=="sequential_month_event_type" and full["max_open_partition_writers"]==1
         assert full["partition_count"]==len(full["files"]) and full["duckdb_memory_limit_mb"]==256
         core=validate_core(root/"full",root/"core.duckdb",evidence)
+        marts=validate_marts(root/"core.duckdb",evidence,core)
         # Changed batch boundary and traversal with the same complete population.
         small=build(root/"small",60,202601,batch_size=13)
         other=build(root/"other",60,202601,batch_size=37,reverse=True)
@@ -44,6 +46,7 @@ def main():
         else:raise AssertionError("server budget not enforced")
         assert not (root/"failed").exists() and not list(root.glob(".gamelens-*"))
         report={"status":"PASS","universe":full["universe"],"players":300,"events":full["events"],"logical_sha256":full["logical_sha256"],"parquet_files":len(full["files"]),"parquet_bytes":full["file_bytes"],"peak_batch_rows":full["peak_batch_rows"],"peak_social_input_rows":full["peak_social_input_rows"],"duckdb_memory_limit_mb":full["duckdb_memory_limit_mb"],"write_strategy":full["write_strategy"],"max_open_partition_writers":full["max_open_partition_writers"],"peak_partition_rows":full["peak_partition_rows"],"full_reference_equivalence":True,"batch_boundary_equivalence":True,"overwrite_rejected":True,"corruption_rejected":True,"failed_build_cleaned":True,"elapsed_seconds":round(time.perf_counter()-start,3),"limitations":"SMOKE only. Per-batch and per-server Python lists; no measured process RSS, incremental append, resume, late arrivals or scale certification."}
+    (evidence_path.parent/"analytical_marts_evidence.json").write_text(json.dumps(marts,indent=2)+"\n");print(json.dumps(marts,indent=2))
     (evidence_path.parent/"core_warehouse_evidence.json").write_text(json.dumps(core,indent=2)+"\n");print(json.dumps(core,indent=2))
     out=evidence_path.parent/"partitioned_evidence.json";out.write_text(json.dumps(report,indent=2)+"\n");print(json.dumps(report,indent=2))
 if __name__=="__main__":main()

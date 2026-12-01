@@ -23,3 +23,5 @@ Regular PRs retain aggregate evidence 14 days; manual calibration 30 days, bench
 Partitioned pipeline PR: compare full 300-account logical hash with disk-backed Parquet and test smaller alternate shards. Raw files local temporary only; add partitioned_evidence.json to 1 MB aggregate allowlist. DEV/STANDARD CLI explicit local opt-in, blocked in Actions. No new dependencies or runners.
 
 Core candidate validation reuses the 300-account temporary Parquet output in validate_partitioned_pipeline.py; no additional full simulation. Core evidence JSON only, same 1 MB and 14-day budget. Warehouse temporary DuckDB setting 512 MB, original pipeline unchanged. No new runner, dependency or raw data upload.
+
+Analytical mart validation reuses the same temporary core warehouse in partition validation. Aggregate analytical_marts_evidence.json added to existing 1 MB/14-day allowlist. No additional full simulation, runner, package, or raw artifact.
