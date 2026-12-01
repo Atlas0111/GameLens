@@ -11,7 +11,7 @@ FIGURES={
  "C03":(("Ordered FTUE funnel","ordered_funnel"),("D1 outcomes","mutually_exclusive_d1_outcomes"),("Level difficulty","level_version_difficulty")),
  "C04":(("Matched LiveOps windows","mature_nonempty_event_windows"),),
  "C05":(("Currency conservation","currency_ledgers"),("Tenure balances","mature_tenure_balances"),("Static currency stress","currency_flow_sensitivity")),
- "C06":(("Mature channel economics","channel_age_economics"),("Temporal LTV prediction","temporal_ltv_prediction"),),
+ "C06":(("Mature channel economics","channel_age_economics"),("Temporal LTV prediction","temporal_ltv_prediction"),("Conditional budget scenarios","budget_scenarios"),),
  "C07":(("Session reliability","reliability_segments"),("Hypothetical crash sensitivity","hypothetical_additional_crashes")),
  "C08":(("Historical daily diagnostics","daily_diagnostics"),("Rolling-origin forecast","forecast_summaries"),("Matched candidate comparison","forecast_candidate_comparison")),
 }
@@ -53,6 +53,9 @@ def render(marts,specs,coverage):
         summary+="## Observed candidate evidence\n\n"+(lines or "Structured results are available in results.json and figures.json.")+"\n\n"
         summary+=f"## Decision status\n\n{e['decision']}\n\n## Limitations\n\n{e['limitations']}\n"
         decision=heading+f"## Current decision\n\n{e['decision']}\n\n## Required decision standard\n\n{spec['decision']}\n\n## Outstanding validation\n\n{spec['validation']}\n\n{e['limitations']}\n\nNo ship, allocation, causal or publication approval is implied.\n"
+        linked=e.get("linked_experiment_decisions",[])
+        if linked:
+            decision+="\n## Linked experiment decisions\n\n"+"\n".join(f"- {r['experiment']}: {r['decision']}" for r in linked)+"\n"
         reproduce=heading+"## Reproduction\n\nRun the existing Phase 0C data and design CI stages at the same source revision, then execute `python scripts/generate_case_delivery.py` from the repository root. No additional simulation is needed when matching evidence exists.\n\n"
         reproduce+=f"Case evidence SHA-256: `{source_hash}`\n\n"
         reproduce+="\n".join(f"- `case_studies/{cid}/{name}`: `{h}`" for name,h in sorted(meta["source_sha256"].items()))+"\n\n"
