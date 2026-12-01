@@ -3,8 +3,8 @@ import sys,json,hashlib
 from collections import defaultdict,Counter
 from datetime import timedelta,datetime
 from pathlib import Path
-from jsonschema import Draft202012Validator,FormatChecker
 R=Path(__file__).resolve().parents[1];sys.path[:0]=[str(R/"simulator"),str(R)]
+from event_validation import EventValidator
 from gameplay import generate
 from event_experiment import EventPlan,ANCHOR,STOP,UNIVERSE,utc
 from canonical_config import read
@@ -37,7 +37,7 @@ def main():
     assert before(pre)==before(events)
     replay=EventPlan(events,seed)
     assert replay.rows==plan.rows
-    schema=Draft202012Validator(read("contracts/event.schema.json"),format_checker=FormatChecker())
+    schema=EventValidator(read("contracts/event.schema.json"))
     ids=set();servers={};assigned={};exposed=set();postings=defaultdict(int);active=defaultdict(set);joins=Counter()
     for e in events:
         schema.validate(e);assert e["universe_id"]==UNIVERSE and e["event_id"] not in ids;ids.add(e["event_id"])

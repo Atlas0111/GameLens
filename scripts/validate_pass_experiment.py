@@ -4,8 +4,8 @@ from collections import defaultdict,Counter
 from datetime import date,datetime,timedelta,timezone
 from pathlib import Path
 from types import SimpleNamespace
-from jsonschema import Draft202012Validator,FormatChecker
 R=Path(__file__).resolve().parents[1];sys.path[:0]=[str(R/"simulator"),str(R)]
+from event_validation import EventValidator
 from gameplay import generate
 from pass_experiment import PassTrial,UNIVERSE
 from commerce import Commerce
@@ -51,7 +51,7 @@ def focused(g):
 def main():
     g=GameConfig();mechanism=focused(g);events,states=generate(600,pass_experiment=True)
     assert generate(20,pass_experiment=True)==generate(20,reverse=True,pass_experiment=True)
-    schema=Draft202012Validator(read("contracts/event.schema.json"),format_checker=FormatChecker())
+    schema=EventValidator(read("contracts/event.schema.json"))
     registered={};levels=defaultdict(lambda:1);active=defaultdict(set);assigned={};exposed={};orders={};postings=defaultdict(list);paid=defaultdict(set);xp=defaultdict(Counter);claims=set();entitlements={};seen=set()
     for e in events:
         schema.validate(e);assert e["universe_id"]==UNIVERSE and e["event_id"] not in seen;seen.add(e["event_id"])

@@ -4,8 +4,8 @@ from collections import defaultdict,Counter
 from datetime import date,datetime,timedelta
 from pathlib import Path
 from types import SimpleNamespace
-from jsonschema import Draft202012Validator,FormatChecker
 R=Path(__file__).resolve().parents[1];sys.path[:0]=[str(R/"simulator"),str(R)]
+from event_validation import EventValidator
 from gameplay import generate
 from experiment_batch import PlayerTrial,ClusterPlan,campaign_cap,universe_for,utc,odds
 from canonical_config import read,GameConfig
@@ -78,7 +78,7 @@ def evaluate(exp,n=180):
         before=lambda es:[e for e in es if datetime.fromisoformat(e["event_timestamp"])<utc(plan.anchor)]
         assert before(pre)==before(events)
         assert ClusterPlan(exp,events,seed).rows==plan.rows
-    schema=Draft202012Validator(read("contracts/event.schema.json"),format_checker=FormatChecker())
+    schema=EventValidator(read("contracts/event.schema.json"))
     registered={};consent={};servers={};levels=defaultdict(lambda:1);active=defaultdict(set);lastwin=set();completed=Counter();sessions=defaultdict(set);session_device={};crashes=defaultdict(set);assign={};exposed={};notifications=set();opened=set();opted=set();quests=set();gold=Counter();milestones=defaultdict(list);counts=Counter();seen=set()
     g=GameConfig();protocol=PROTOCOL[exp];duration=protocol["followup_days"]
     for e in events:

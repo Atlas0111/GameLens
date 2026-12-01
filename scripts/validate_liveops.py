@@ -3,8 +3,8 @@ import sys,json,hashlib
 from collections import Counter,defaultdict
 from datetime import datetime,timedelta,timezone
 from pathlib import Path
-from jsonschema import Draft202012Validator,FormatChecker
 R=Path(__file__).resolve().parents[1];sys.path.insert(0,str(R/"simulator"))
+from event_validation import EventValidator
 from gameplay import generate
 from liveops import UNIVERSE,season_at
 from social import schedule_social
@@ -13,7 +13,7 @@ from canonical_config import GameConfig,read
 def main():
     g=GameConfig();events,states=generate(600,liveops=True)
     assert generate(20,liveops=True)==generate(20,reverse=True,liveops=True)
-    schema=Draft202012Validator(read("contracts/event.schema.json"),format_checker=FormatChecker())
+    schema=EventValidator(read("contracts/event.schema.json"))
     counts=Counter();ids=set();servers={};sessions={};unlocks={};xp=defaultdict(Counter);paid=defaultdict(set);entitled={};claimed=set();grants=set();joined=set();missions=set();guilds={};members={};parties={};coop=defaultdict(list);balances=defaultdict(Counter);net=Counter();orders={};refunds=set()
     for e in events:
         schema.validate(e);assert e["universe_id"]==UNIVERSE and e["event_id"] not in ids;ids.add(e["event_id"])
