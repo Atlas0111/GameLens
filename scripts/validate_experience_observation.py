@@ -39,7 +39,10 @@ def main():
     rejected(lambda:run([dict(events[0],session_id="missing")]+events[1:]))
     empty=evaluate([],[],[],d(1),d(2),d(2),"q",C)
     assert all(v is None for v in empty["metrics"].values())
-    no_events=evaluate(sessions,active,[],d(1),d(2),d(2),"q",C)
+    # Future active-day input must still fail at the exclusive as-of cutoff.
+    rejected(lambda:evaluate(sessions,active,[],d(1),d(2),d(2),"q",C))
+    # The fixture also contains Jan 2 activity; retain it with a valid later vintage.
+    no_events=evaluate(sessions,active,[],d(1),d(2),d(3),"q",C)
     assert no_events["metrics"]=={"network_error_rate":0.,"support_ticket_rate":0.,"survey_rating_mean":None,"survey_response_rate":None}
     print("PASS: constructed experience observation fixtures; complete coverage, distinct session/ticket counts, invitation maturity, late response, latest rating, null/zero separation")
 if __name__=="__main__":main()
