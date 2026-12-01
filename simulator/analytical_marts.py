@@ -36,13 +36,16 @@ def build_marts(db,as_of_exclusive):
             # Current observed tutorial is the ordered baseline; variants must not be silently mixed.
             zero(con,"SELECT count(*) FROM fact_tutorial_step WHERE tutorial_version<>"+quote(read("config/canonical_rules.json")["tutorial"]["version"])+" OR step_id NOT IN (SELECT step_id FROM tutorial_steps)","tutorial protocol mismatch")
             zero(con,"SELECT count(*) FROM (SELECT universe_id,payment_attempt_id FROM fact_payment_event WHERE event_type IN ('payment_failed','purchase_completed') GROUP BY 1,2 HAVING count(*)>1)","duplicate terminal payment attempt")
-            for name,q in support.items():con.execute(f"CREATE VIEW {ident(name)} AS {q}")
+            for name,q in support.items():
+                try:con.execute(f"CREATE VIEW {ident(name)} AS {q}")
+                except duckdb.Error as exc:raise RuntimeError(f"Support view {name}: {exc}") from exc
             counts={}
             for name,q in models.items():
                 c=contracts[name]
                 ddl=", ".join(ident(x["name"])+" "+x["type"]+("" if x["nullable"] else " NOT NULL") for x in c["columns"])
                 con.execute(f"CREATE TABLE {ident(name)} ({ddl})")
-                con.execute(f"INSERT INTO {ident(name)} {q}")
+                try:con.execute(f"INSERT INTO {ident(name)} {q}")
+                except duckdb.Error as exc:raise RuntimeError(f"Mart {name}: {exc}") from exc
                 key=", ".join(ident(x) for x in c["primary_key"])
                 zero(con,f"SELECT count(*) FROM (SELECT {key} FROM {ident(name)} GROUP BY {key} HAVING count(*)>1)",name+":PK")
                 cols=con.execute(f"DESCRIBE {ident(name)}").fetchall()

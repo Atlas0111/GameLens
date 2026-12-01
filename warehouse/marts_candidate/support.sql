@@ -97,7 +97,7 @@ WITH launch AS (
  SELECT universe_id,player_id,min(occurred_at) AS level10_at FROM fact_progression WHERE progression_type='player_level_up' AND new_level>=10 GROUP BY 1,2
 ), eligible AS (
  SELECT l.universe_id,l.player_id,s.season_id,greatest(l.level10_at,a.available_at,s.starts_at) AS eligible_at,s.ends_at,s.tier_count
- FROM level10 l JOIN dim_season s ON l.universe_id=s.universe_id AND l.level10_at<s.ends_at JOIN launch a USING(universe_id,season_id)
+ FROM level10 l JOIN dim_season s ON l.universe_id=s.universe_id AND l.level10_at<s.ends_at JOIN launch a ON a.universe_id=l.universe_id AND a.season_id=s.season_id
 ), progression AS (
  SELECT universe_id,player_id,season_id,min(occurred_at) AS first_progress_at,max(tier_after) AS highest_tier FROM fact_battle_pass_progress GROUP BY 1,2,3
 ), pass_orders AS (
