@@ -1,0 +1,30 @@
+{
+  "version": "0.1.0-candidate",
+  "status": "uncalibrated_candidate",
+  "store_visit_probability": 0.3,
+  "payment_failure_probability": 0.12,
+  "retry_probability": 0.55,
+  "cosmetic_refund_probability": 0.15,
+  "refund_delay_days": 2,
+  "gem_cosmetic": {
+    "item_id": "cosmetic_basic",
+    "price_gems": 300,
+    "choice_probability": 0.3
+  },
+  "sku_weights": {
+    "cosmetic_basic": 3,
+    "cosmetic_deluxe": 2,
+    "cosmetic_premium": 1,
+    "starter_bundle": 3,
+    "gems_small": 3,
+    "gems_medium": 2,
+    "gems_large": 1
+  },
+  "assumptions": [
+    "Qualified gameplay day and unlocked store required for checkout; price response uses agent purchase propensity.",
+    "One checkout order per store visit, at most two payment attempts; failed attempts do not create receipts.",
+    "Only direct cosmetic/bundle full refunds are generated, with item revocation; partial allocation utility tested separately.",
+    "Gem pack purchases grant configured gems; optional gem redemption for basic cosmetic does not create revenue.",
+    "Pass purchase and entitlements deferred to season integration. No fee correction generation yet."
+  ]
+}
