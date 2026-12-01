@@ -35,3 +35,5 @@ Inherited PR #26 SQL preflight and explicit season eligibility join. Early bindi
 Experiment measurement draft: small constructed unit fixtures in early CI, no new simulation or artifact. Actual observed event adapters and exact elapsed-time maturity still pending. No protocol approval.
 
 Measurement coverage draft: aggregate per-metric evidence contexts and independent comparison IDs within existing analytical_marts_evidence.json, no new artifact or simulation. Manual and PR budget gate retained. Public release stays false. Keep manual stacked branches; native GitHub stack linking changes CI semantics and needs a separate workflow/API review.
+
+T-PUBLIC candidate suppression tests are constructed isolated retention partitions only; no public assets or new artifacts. Publication remains disabled; cross-query and temporal differencing analysis pending.
