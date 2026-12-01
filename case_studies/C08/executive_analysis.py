@@ -27,7 +27,7 @@ def bridge(before,after):
     require(activity+yield_change==m-n,"nonzero bridge residual")
     return {"net_delta_minor":m-n,"drivers":{"activity_minor":float(activity),"yield_minor":float(yield_change)},"residual_minor":0}
 
-def validate(c,metrics,forecast):
+def validate(c,metrics,forecast,candidate):
     from datetime import date
     x=date(2024,1,1)
     fixture=[(x+timedelta(days=i),10,100) for i in range(28)]+[(x+timedelta(days=28),5,10)]
@@ -50,5 +50,5 @@ def validate(c,metrics,forecast):
     require(sum(n for days in series.values() for _,_,n in days)==metrics["net_receipts"],"total receipts mismatch")
     return {"case_id":"C08","status":"candidate_private_fixture_only","daily_diagnostics":reports,
             "payment_success_rate":metrics["payment_success_rate"],"forecast_baseline_status":forecast["status"],
-            "forecast_summaries":forecast["summaries"],"decision":"hold_incident_attribution_pending_investigation",
-            "limitations":"Lagged heuristic alerts, not calibrated anomaly detection; signed net receipts, adjacent 28-day player-day bridge. No causal root cause or outage onset inference. Existing rolling-origin baseline only; candidate forecasts and scenarios pending."}
+            "forecast_summaries":forecast["summaries"],"forecast_candidate_comparison":candidate["summaries"],"decision":"hold_incident_attribution_pending_investigation",
+            "limitations":"Lagged heuristic alerts, not calibrated anomaly detection; signed net receipts, adjacent 28-day player-day bridge. No causal root cause or outage onset inference. Matched rolling-origin baseline and fixed weekday mean candidate; external validation and scenarios pending."}

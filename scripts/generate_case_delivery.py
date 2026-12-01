@@ -13,7 +13,7 @@ FIGURES={
  "C05":(("Currency conservation","currency_ledgers"),("Tenure balances","mature_tenure_balances")),
  "C06":(("Mature channel economics","channel_age_economics"),),
  "C07":(("Session reliability","reliability_segments"),("Hypothetical crash sensitivity","hypothetical_additional_crashes")),
- "C08":(("Historical daily diagnostics","daily_diagnostics"),("Rolling-origin forecast","forecast_summaries")),
+ "C08":(("Historical daily diagnostics","daily_diagnostics"),("Rolling-origin forecast","forecast_summaries"),("Matched candidate comparison","forecast_candidate_comparison")),
 }
 
 def encode(obj):
