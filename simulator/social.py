@@ -5,7 +5,7 @@ from acquisition import stable_id
 from agent_engine import uniform
 from canonical_config import read
 
-def schedule_social(events,seed,universe):
+def schedule_social(events,seed,universe,cluster_plan=None):
     cfg=read("config/liveops_rules.json");servers={};sessions={};unlocks={};active=set();crashed=set()
     for e in sorted(events,key=lambda r:(r["event_timestamp"],r["event_id"])):
         p=e["player_id"];sid=e["session_id"];name=e["event_name"];v=e["properties"];t=datetime.fromisoformat(e["event_timestamp"])
@@ -31,7 +31,14 @@ def schedule_social(events,seed,universe):
         if p in members:
             if draw(p,"leave",t)<cfg["guild_leave_probability"]:
                 emit(src,"guild_left",t,{"guild_id":members.pop(p)})
-        elif draw(p,"join",t)<cfg["guild_join_probability"]:
+        else:
+            probability=cfg["guild_join_probability"]
+            if cluster_plan:
+                # Same server UI for all nonmembers; exposure only for frozen analysis members.
+                if cluster_plan.anchor<=t.date()<cluster_plan.stop:
+                    cluster_plan.expose(p,t.date(),t-timedelta(microseconds=2),lambda n,ts,v,sid:emit(src,n,ts,v),sid)
+                if cluster_plan.treated(server,t.date()):probability=cluster_plan.cfg["recommendation_join_probability"]
+            if draw(p,"join",t)>=probability:continue
             guild=guilds.get(server)
             if guild is None:
                 guild=server+":guild";guilds[server]=guild

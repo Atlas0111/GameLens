@@ -1,0 +1,35 @@
+{
+  "version": "batch-fixture-v1",
+  "status": "unapproved_fixture",
+  "E08": {
+    "quest_gold": 50,
+    "treatment_quest_gold": 55
+  },
+  "E09": {
+    "campaign_id": "e09_return_fixture",
+    "open_probability": 0.35,
+    "optout_probability": 0.02,
+    "open_activity_odds_multiplier": 2
+  },
+  "E10": {
+    "recommendation_join_probability": 0.7
+  },
+  "E11": {
+    "crash_multiplier": 0.65,
+    "base_latency_ms": 120,
+    "optimized_latency_ms": 100
+  },
+  "E12": {
+    "old_cap": 40,
+    "first_cap": 45,
+    "final_cap": 50,
+    "stagger_days": 14
+  },
+  "assumptions": [
+    "E08 daily quest is first combat win; ledger evidence uses quest_reward, no new solo mission schema.",
+    "E09 single consented message; open triggers temporary activity odds multiplier on send day only; opt-out suppresses opening.",
+    "E10 directory recommendations change joining probability in social overlay, no social-to-activity causal feedback.",
+    "E11 low tier only; crash-free conditional observation estimand remains unresolved; report coverage and crash counts without ITT claim.",
+    "E12 isolated campaign availability: hold levels 41–50 until November anchor, then release 50 at once vs 45 then 50 after 14 days; not a change to canonical version catalog."
+  ]
+}

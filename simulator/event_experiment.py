@@ -13,17 +13,17 @@ class EventPlan:
         self.rules=read("config/event_experiment_rules.json")
         policy=read("contracts/experiment_policy_phase0c.json");policy["enrollment_override"]={}
         self.registry=Registry(policy,read("contracts/experiments.json"))
-        self.seed=seed;self.servers={};levels=defaultdict(lambda:1);recent=set()
+        self.seed=seed;self.servers={};registered={};levels=defaultdict(lambda:1);recent=set()
         for e in sorted(events,key=lambda x:(x["event_timestamp"],x["event_id"])):
             t=datetime.fromisoformat(e["event_timestamp"])
             if t>=utc(ANCHOR):break
             p=e["player_id"];n=e["event_name"];v=e["properties"]
-            if n=="account_created":self.servers[p]=v["server_id"]
+            if n=="account_created":self.servers[p]=v["server_id"];registered[p]=t.date()
             elif n=="player_level_up":levels[p]=v["new_level"]
             elif n=="level_started" and ANCHOR-timedelta(days=7)<=t.date()<ANCHOR:recent.add(p)
         members=defaultdict(list)
         for p in sorted(recent):
-            if p in self.servers and levels[p]>=10:members[self.servers[p]].append(p)
+            if p in self.servers and registered[p]+timedelta(days=45)>=ANCHOR and levels[p]>=10:members[self.servers[p]].append(p)
         self.rows={};self.member_rows={}
         for server,people in sorted(members.items()):
             stratum="small" if len(people)<5 else "medium" if len(people)<20 else "large"
