@@ -11,16 +11,19 @@ from liveops import LiveOps,UNIVERSE as LIVEOPS_UNIVERSE
 from social import schedule_social
 
 UNIVERSE="aether-gameplay-fixture-v1"
-def generate(n=300,seed=202601,reverse=False,commerce=False,liveops=False,experiment=False,private_forced_arm=None,pricing_experiment=False):
+def generate(n=300,seed=202601,reverse=False,commerce=False,liveops=False,experiment=False,private_forced_arm=None,pricing_experiment=False,navigation_experiment=False):
     if private_forced_arm not in (None,"control","treatment") or private_forced_arm and not experiment:raise ValueError("invalid private replay")
+    if navigation_experiment and (experiment or pricing_experiment or liveops):raise ValueError("navigation experiment isolated")
+    if navigation_experiment:
+        from navigation_experiment import NavigationTrial,UNIVERSE as NAV_UNIVERSE
     if pricing_experiment and (experiment or liveops):raise ValueError("pricing experiment isolated")
     if pricing_experiment:
         from pricing_experiment import PricingTrial,UNIVERSE as PRICE_UNIVERSE
     if experiment and (commerce or liveops):raise ValueError("E01 fixture isolated from other interventions")
     if experiment:
         from experiment_runtime import E01,UNIVERSE as EXP_UNIVERSE
-    commerce=commerce or liveops or pricing_experiment
-    universe=PRICE_UNIVERSE if pricing_experiment else EXP_UNIVERSE if experiment else LIVEOPS_UNIVERSE if liveops else COMMERCE_UNIVERSE if commerce else UNIVERSE
+    commerce=commerce or liveops or pricing_experiment or navigation_experiment
+    universe=NAV_UNIVERSE if navigation_experiment else PRICE_UNIVERSE if pricing_experiment else EXP_UNIVERSE if experiment else LIVEOPS_UNIVERSE if liveops else COMMERCE_UNIVERSE if commerce else UNIVERSE
     ac=Acquisition(seed,universe)
     events=ac.generate(n, reversed(range(n)) if reverse else None)
     cutoff=datetime.combine(ac.g.stop,datetime.min.time(),tzinfo=timezone.utc)
@@ -34,7 +37,8 @@ def generate(n=300,seed=202601,reverse=False,commerce=False,liveops=False,experi
         trial=E01(universe,pid,region,reg,private_forced_arm) if experiment else None
         stop=min(reg+timedelta(days=cfg["observation_days_per_account"]),ac.g.stop)
         pricing=PricingTrial(universe,pid,region) if pricing_experiment else None
-        shop=Commerce(eng,s,stop,season_enabled=liveops,pricing=pricing) if commerce else None
+        nav=NavigationTrial(universe,pid,region) if navigation_experiment else None
+        shop=Commerce(eng,s,stop,season_enabled=liveops,pricing=pricing,navigation=nav) if commerce else None
         ops=LiveOps(eng,s,shop) if liveops else None
         device="low" if eng.draw(s,"device",reg)<cfg["session"]["low_device_share"] else "standard"
         def emit(name,t,props,sid=None):
@@ -52,6 +56,7 @@ def generate(n=300,seed=202601,reverse=False,commerce=False,liveops=False,experi
             if s.level!=old_level:
                 emit("player_level_up",datetime.combine(day,datetime.min.time(),tzinfo=timezone.utc),{"progression_id":stable_id(pid,str(day),"version_unlock"),"old_level":old_level,"new_level":s.level})
             if pricing:pricing.begin_day(day,datetime.combine(day,datetime.min.time(),tzinfo=timezone.utc),emit)
+            if nav:nav.begin_day(day,datetime.combine(day,datetime.min.time(),tzinfo=timezone.utc),emit,s,shop.ever_paid)
             if shop:shop.due(day,emit)
             if not wants_session:continue
             for si,hour in enumerate(cfg["session"]["start_hours"]):

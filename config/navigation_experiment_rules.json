@@ -1,0 +1,16 @@
+{
+  "version": "e05-fixture-v1",
+  "status": "unapproved_fixture",
+  "experiment_id": "E05",
+  "control_surface": "main_store",
+  "treatment_surface": "simplified_categories",
+  "control_discovery_probability": 0.65,
+  "treatment_discovery_probability": 0.85,
+  "assumptions": [
+    "Candidate category navigation changes probability of finding an eligible SKU after store entry; does not change price, payment success, visit probability or purchase propensity.",
+    "Control discovery friction is new to this isolated fixture only, not retroactively applied to baseline commerce.",
+    "Assignment based on prior seven complete days qualified combat activity and never-payer status; no current-day eligibility leakage.",
+    "Original enrollment and 14 elapsed day window retained. E04/E06 isolated; shared-layer exclusions not yet integrated across experiments.",
+    "Discovery itself has no dedicated event schema; store surface identifies displayed experience."
+  ]
+}
