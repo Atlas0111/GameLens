@@ -1,0 +1,27 @@
+{
+  "version": "0.1.0-candidate",
+  "status": "uncalibrated_candidate",
+  "tutorial": {
+    "step_seconds": 20,
+    "completion_probability": 0.8,
+    "skip_probability": 0.06
+  },
+  "session": {
+    "start_hours": [
+      12,
+      16,
+      20
+    ],
+    "crash_probability_standard": 0.015,
+    "crash_probability_low": 0.045,
+    "low_device_share": 0.3,
+    "upgrade_request_probability": 0.35
+  },
+  "observation_days_per_account": 45,
+  "assumptions": [
+    "Tutorial steps persist between sessions; incomplete attempts have no fabricated completion. Combat begins only after tutorial completion or explicit skip.",
+    "Crash may terminate session after tutorial/combat actions; no mid-attempt abandonment yet.",
+    "Sessions use primary registration platform; linked secondary devices are not used for gameplay in this increment.",
+    "Age-limited fixture: up to 45 days per account within canonical calendar; not full historical simulation."
+  ]
+}
