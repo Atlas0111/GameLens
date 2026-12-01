@@ -205,6 +205,11 @@ def validate(db,reference,core):
         sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"case_studies/C06"))
         from growth_analysis import validate as validate_c06
         report["case_c06"]=validate_c06(c,vals,stop)
+        from validate_player_prediction import validate as validate_player_prediction
+        prediction=validate_player_prediction(c)
+        report["case_c02"]["temporal_inactivity_prediction"]=dict(prediction["inactivity"],split_date=prediction["split_date"],purged_players=prediction["purged_players"],limitations=prediction["limitations"])
+        report["case_c06"]["temporal_ltv_prediction"]=dict(prediction["ltv"],split_date=prediction["split_date"],purged_players=prediction["purged_players"],limitations=prediction["limitations"])
+        report["player_prediction"]=prediction
         sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"case_studies/C07"))
         from experience_analysis import validate as validate_c07
         report["case_c07"]=validate_c07(c,vals)
