@@ -23,5 +23,7 @@ def main():
     lock=[l for l in (R/"requirements-phase0c.lock").read_text().splitlines() if l and not l.startswith("#")]
     assert len(lock)==e["locked_runtime_packages"]
     assert "exit 1" in (R/".github/workflows/release.yml").read_text()
+    from validate_native_bi_scope import validate_scope
+    validate_scope(read("contracts/native_bi_scope.json"),read("contracts/static_query_phase0c.json"),a,read("contracts/metrics.json"))
     print("PASS: acceptance review references and blocked disposition; formal freeze remains blocked")
 if __name__=="__main__":main()

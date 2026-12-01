@@ -26,5 +26,8 @@ No real game client, live personal data, gambling, trading, production service S
 ## Delivery dependencies
 P0 contracts and design -> P1 simulator/raw/core -> P2 semantic/marts -> P3 BI -> P4 cases, experiments, predictive methods -> P5 public releases. Each milestone accepts evidence, not number of files. Scope changes via ADR and versioned contracts.
 
+## Presentation scope (ADR-0005)
+One compact four-page native Power BI report for BI capability demonstration. Web remains the primary public portfolio across all 12 domains and 8 cases. No Power BI Service deployment requirement.
+
 ## Acceptance
 Every domain has a decision, mart, metrics and planned test; every case has a single business question and decision; each experiment has a preregistration. Public site exposes approved aggregates only. Phase 0 freeze requires feasibility and sign-off; see gate.
