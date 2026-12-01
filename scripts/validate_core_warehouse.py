@@ -6,7 +6,7 @@ from core_warehouse import build_core
 
 def validate(dataset,output,reference):
     report=build_core(dataset,output)
-    assert report["materialized_tables"]==39 and report["accepted_events"]==reference["events"]
+    assert report["materialized_tables"]==40 and report["accepted_events"]==reference["events"]
     assert report["source_logical_sha256"]==reference["logical_sha256"]
     assert report["rows"]["dim_player"]==reference["players"]
     assert report["net_receipts_minor"]==reference["net_receipts_minor"]

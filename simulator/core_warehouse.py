@@ -14,7 +14,7 @@ from scenario_policy import ScenarioPolicy
 from partitioned_pipeline import verify_parquet,quote
 
 ROOT=Path(__file__).resolve().parents[1]
-BLOCKED={"fact_liveops_participation":"Eligible population/reward opportunity semantics not approved; join events are not eligibility."}
+BLOCKED={}
 EMPTY={"dim_experiment":"Integrated baseline has no assigned protocol versions; registry version binding pending.","fact_experiment_assignment":"No joint assignment in integrated baseline.","fact_experiment_exposure":"No joint exposure in integrated baseline.","fact_ad_impression":"Advertising disabled.","fact_player_feedback":"No feedback generation in current baseline."}
 def ident(s):return '"'+s.replace('"','""')+'"'
 def load_queries():
@@ -72,6 +72,8 @@ def validate_core(con,contracts):
     return counts,fk_checks
 def semantic_checks(con):
     checks={
+      "liveops_eligibility":"SELECT count(*) FROM fact_liveops_participation p JOIN dim_liveops_event e USING(universe_id,liveops_id) WHERE p.eligible_at<e.starts_at OR p.eligible_at>=e.ends_at OR p.joined_at<p.eligible_at OR p.joined_at>=e.ends_at OR (p.completed_at IS NOT NULL AND (p.joined_at IS NULL OR p.completed_at<p.joined_at OR p.completed_at>=e.ends_at)) OR p.claimed_reward_count>p.eligible_reward_count",
+      "liveops_observed_participation":"""SELECT count(*) FROM fact_player_event r WHERE r.event_name IN ('event_joined','event_mission_completed') AND NOT EXISTS(SELECT 1 FROM fact_liveops_participation p WHERE p.universe_id=r.universe_id AND p.player_id=r.player_id AND p.liveops_id=json_extract_string(r.properties,'$.liveops_id') AND p.eligible_at<=r.event_timestamp)""",
       "session_bounds":"SELECT count(*) FROM fact_session WHERE ended_at IS NULL OR ended_at<started_at OR active_seconds<0 OR active_seconds>date_diff('second',started_at,ended_at)",
       "session_owner":"SELECT count(*) FROM fact_player_event e LEFT JOIN fact_session s USING(universe_id,session_id) WHERE e.session_id IS NOT NULL AND (s.session_id IS NULL OR e.player_id IS DISTINCT FROM s.player_id OR e.event_timestamp<s.started_at OR e.event_timestamp>s.ended_at)",
       "heartbeat_overlap":"""WITH h AS (SELECT universe_id,session_id,event_timestamp,CAST(json_extract_string(properties,'$.interval_start') AS TIMESTAMPTZ) AS start_at,CAST(json_extract_string(properties,'$.active_seconds') AS BIGINT) AS seconds,lag(event_timestamp) OVER(PARTITION BY universe_id,session_id ORDER BY event_timestamp,event_id) AS prev_end FROM fact_player_event WHERE event_name='heartbeat') SELECT count(*) FROM h WHERE start_at>=event_timestamp OR start_at<prev_end OR seconds<>date_diff('second',start_at,event_timestamp)""",

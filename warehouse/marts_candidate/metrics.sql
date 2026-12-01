@@ -134,3 +134,9 @@ WITH cohorts AS (
 ), ltv AS (
  SELECT sum(cumulative_net) FILTER(WHERE age_day=30 AND mature)::DOUBLE/nullif(count(*) FILTER(WHERE age_day=30 AND mature),0) AS ltv_d30,sum(cumulative_net) FILTER(WHERE age_day=90 AND mature)::DOUBLE/nullif(count(*) FILTER(WHERE age_day=90 AND mature),0) AS ltv_d90 FROM registration_ltv_detail,measure_window w WHERE registration_date BETWEEN w.start_day AND w.end_day
 ) SELECT base.*,roas.*,ltv.* FROM base CROSS JOIN roas CROSS JOIN ltv;
+
+-- liveops
+SELECT count(*) FILTER(WHERE joined_at IS NOT NULL)::DOUBLE/nullif(count(*),0) AS event_participation_rate,count(*) FILTER(WHERE completed_at IS NOT NULL)::DOUBLE/nullif(count(*) FILTER(WHERE joined_at IS NOT NULL),0) AS event_completion_rate,sum(claimed_entitlements)::DOUBLE/nullif(sum(earned_entitlements),0) AS reward_claim_rate,coalesce(sum(active_days),0) AS event_active_days,count(*) FILTER(WHERE joined_at IS NOT NULL AND post7_mature AND post7_active)::DOUBLE/nullif(count(*) FILTER(WHERE joined_at IS NOT NULL AND post7_mature),0) AS post_event_active_rate FROM mart_liveops_event e JOIN dim_liveops_event d USING(universe_id,liveops_id) CROSS JOIN measure_window w WHERE CAST(d.starts_at AS DATE) BETWEEN w.start_day AND w.end_day;
+
+-- season
+SELECT count(*) FILTER(WHERE eligible AND pass_purchased)::DOUBLE/nullif(count(*) FILTER(WHERE eligible),0) AS pass_purchase_rate,count(*) FILTER(WHERE participated AND highest_tier>=final_tier)::DOUBLE/nullif(count(*) FILTER(WHERE participated),0) AS pass_completion_rate,coalesce(sum(pass_gross_minor),0) AS pass_gross_bookings FROM mart_season_performance p JOIN dim_season s USING(universe_id,season_id) CROSS JOIN measure_window w WHERE CAST(s.starts_at AS DATE) BETWEEN w.start_day AND w.end_day;

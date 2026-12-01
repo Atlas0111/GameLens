@@ -85,3 +85,22 @@ WITH ages AS (
 )
 SELECT a.universe_id,a.player_id,a.registration_date,a.age_day,a.mature,CASE WHEN a.mature THEN coalesce(sum(p.net_minor),0) END AS cumulative_net
 FROM ages a LEFT JOIN payment_postings p ON a.universe_id=p.universe_id AND a.player_id=p.player_id AND p.date_key BETWEEN a.registration_date AND a.registration_date+a.age_day GROUP BY 1,2,3,4,5;
+
+-- event_entitlement_detail
+SELECT e.universe_id,e.player_id,e.liveops_id,json_extract_string(r.properties,'$.entitlement_id') AS entitlement_id,min(r.event_timestamp) FILTER(WHERE r.event_name='reward_entitled') AS earned_at,min(r.event_timestamp) FILTER(WHERE r.event_name='reward_claimed') AS claimed_at,e.eligible_at,d.ends_at
+FROM fact_liveops_participation e JOIN dim_liveops_event d USING(universe_id,liveops_id) JOIN fact_player_event r ON e.universe_id=r.universe_id AND e.player_id=r.player_id AND json_extract_string(r.properties,'$.reference_type')='liveops' AND json_extract_string(r.properties,'$.reference_id')=e.liveops_id AND r.event_name IN ('reward_entitled','reward_claimed') GROUP BY 1,2,3,4,7,8;
+
+-- season_entitlement_detail
+WITH launch AS (
+ SELECT universe_id,season_id,min(valid_from) AS available_at FROM dim_sku WHERE sku_type='pass' AND season_id IS NOT NULL GROUP BY 1,2
+), level10 AS (
+ SELECT universe_id,player_id,min(occurred_at) AS level10_at FROM fact_progression WHERE progression_type='player_level_up' AND new_level>=10 GROUP BY 1,2
+), eligible AS (
+ SELECT l.universe_id,l.player_id,s.season_id,greatest(l.level10_at,a.available_at,s.starts_at) AS eligible_at,s.ends_at,s.tier_count
+ FROM level10 l JOIN dim_season s ON l.universe_id=s.universe_id AND l.level10_at<s.ends_at JOIN launch a USING(universe_id,season_id)
+), progression AS (
+ SELECT universe_id,player_id,season_id,min(occurred_at) AS first_progress_at,max(tier_after) AS highest_tier FROM fact_battle_pass_progress GROUP BY 1,2,3
+), pass_orders AS (
+ SELECT p.universe_id,p.player_id,s.season_id,min(p.settled_at) AS first_order_at,sum(p.gross_minor) AS gross_minor,count(*) AS orders FROM fact_purchase p JOIN dim_sku s ON p.universe_id=s.universe_id AND p.sku_id=s.sku_id AND p.region_id=s.region_id AND p.platform_id=s.platform_id AND p.settled_at>=s.valid_from AND p.settled_at<s.valid_to WHERE s.sku_type='pass' GROUP BY 1,2,3
+)
+SELECT e.*,p.first_progress_at,coalesce(p.highest_tier,0) AS highest_tier,o.first_order_at,coalesce(o.gross_minor,0) AS gross_minor,coalesce(o.orders,0) AS orders FROM eligible e LEFT JOIN progression p USING(universe_id,player_id,season_id) LEFT JOIN pass_orders o USING(universe_id,player_id,season_id) WHERE e.eligible_at<e.ends_at;

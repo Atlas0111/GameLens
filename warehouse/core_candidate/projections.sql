@@ -63,3 +63,15 @@ WITH a AS (SELECT universe_id,player_id,json_extract_string(properties,'$.step_a
 
 -- fact_guild_membership
 WITH t AS (SELECT universe_id,player_id,json_extract_string(properties,'$.guild_id') AS guild_id,event_timestamp,event_name,lead(event_timestamp) OVER w AS next_at,lead(event_name) OVER w AS next_name FROM fact_player_event WHERE event_name IN ('guild_joined','guild_left') WINDOW w AS (PARTITION BY universe_id,player_id ORDER BY event_timestamp,event_id)) SELECT universe_id,player_id,guild_id,event_timestamp AS valid_from,CASE WHEN next_name='guild_left' THEN next_at END AS valid_to FROM t WHERE event_name='guild_joined';
+
+-- fact_liveops_participation
+WITH level10 AS (
+ SELECT universe_id,player_id,min(occurred_at) AS level10_at FROM fact_progression WHERE progression_type='player_level_up' AND new_level>=10 GROUP BY 1,2
+), eligible AS (
+ SELECT l.universe_id,l.player_id,e.liveops_id,greatest(l.level10_at,e.starts_at) AS eligible_at,e.ends_at FROM level10 l JOIN dim_liveops_event e ON l.universe_id=e.universe_id AND l.level10_at<e.ends_at
+), participation AS (
+ SELECT universe_id,player_id,json_extract_string(properties,'$.liveops_id') AS liveops_id,min(event_timestamp) FILTER(WHERE event_name='event_joined') AS joined_at,min(event_timestamp) FILTER(WHERE event_name='event_mission_completed') AS completed_at FROM fact_player_event WHERE event_name IN ('event_joined','event_mission_completed') GROUP BY 1,2,3
+), rewards AS (
+ SELECT e.universe_id,e.player_id,e.liveops_id,count(DISTINCT json_extract_string(r.properties,'$.entitlement_id')) FILTER(WHERE r.event_name='reward_entitled') AS earned,count(DISTINCT json_extract_string(r.properties,'$.entitlement_id')) FILTER(WHERE r.event_name='reward_claimed') AS claimed FROM eligible e LEFT JOIN fact_player_event r ON e.universe_id=r.universe_id AND e.player_id=r.player_id AND r.event_name IN ('reward_entitled','reward_claimed') AND json_extract_string(r.properties,'$.reference_type')='liveops' AND json_extract_string(r.properties,'$.reference_id')=e.liveops_id AND r.event_timestamp>=e.eligible_at AND r.event_timestamp<e.ends_at GROUP BY 1,2,3
+)
+SELECT e.universe_id,e.player_id,e.liveops_id,e.eligible_at,p.joined_at,p.completed_at,coalesce(r.earned,0),coalesce(r.claimed,0) FROM eligible e LEFT JOIN participation p USING(universe_id,player_id,liveops_id) LEFT JOIN rewards r USING(universe_id,player_id,liveops_id);

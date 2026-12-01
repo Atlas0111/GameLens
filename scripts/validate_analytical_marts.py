@@ -16,7 +16,7 @@ def ratio(a,b):return a/b if b else None
 def validate(db,reference,core):
     stop=date.fromisoformat(reference["calendar_end_exclusive"]);start=date.fromisoformat(reference["calendar_start"]);end=stop-timedelta(days=1)
     report=build_marts(db,stop.isoformat())
-    assert report["materialized_marts"]==15
+    assert report["materialized_marts"]==17
     with duckdb.connect(str(db),read_only=True) as c:
         c.execute("SET TimeZone='UTC'");c.execute("SET threads=1");c.execute("SET memory_limit='512MB'")
         scalar=lambda q:c.execute(q).fetchone()[0]
@@ -63,7 +63,7 @@ def validate(db,reference,core):
         expected["rolling_d7_to_d30"]=ratio(sum(any(7<=(x-registered[p]).days<=30 for x in active[p]) for p in eligible),len(eligible))
         vals=evaluate(c,start,end)
         known={x["metric_id"] for x in read("contracts/metric_calculations_phase0c.json")}
-        assert len(vals)==82 and set(vals)<=known and "network_error_rate" not in vals
+        assert len(vals)==90 and set(vals)<=known and "network_error_rate" not in vals
         active_players=set(active);active_players={p for p in active_players if active[p]}
         orders=c.execute("SELECT player_id,gross_minor,sku_id FROM fact_purchase").fetchall()
         payer_gross=Counter()
@@ -129,6 +129,29 @@ def validate(db,reference,core):
             mature_paid=[p for p,d in paid_initial.items() if d+timedelta(days=age)<stop]
             expected[f"roas_d{age}"]=ratio(sum(a for p in mature_paid for d,a in receipts[p] if paid_initial[p]<=d<=paid_initial[p]+timedelta(days=age)),mature_cost)
         assert scalar("SELECT count(*) FROM mart_purchase_funnel WHERE converted_count>mature_count OR mature_count>eligible_count OR (mature_count=0 AND converted_count IS NOT NULL)")==0
+        # Independent eligibility reconstruction from monotonic level-up observations.
+        level10=dict(c.execute("SELECT player_id,min(occurred_at) FROM fact_progression WHERE progression_type='player_level_up' AND new_level>=10 GROUP BY 1").fetchall())
+        event_defs=c.execute("SELECT liveops_id,starts_at,ends_at FROM dim_liveops_event").fetchall()
+        expected_event={(p,event):max(t,a) for event,a,b in event_defs for p,t in level10.items() if t<b}
+        observed_event={(p,event):t for p,event,t in c.execute("SELECT player_id,liveops_id,eligible_at FROM fact_liveops_participation").fetchall()}
+        assert observed_event==expected_event
+        assert counts["mart_liveops_event"]==len(expected_event)
+        erows=c.execute("SELECT player_id,liveops_id,joined_at,completed_at,earned_entitlements,claimed_entitlements,active_days,post7_mature,post7_active FROM mart_liveops_event").fetchall()
+        event_times={i:(a,b) for i,a,b in event_defs}
+        for p,event,join,done,earned,claimed,ndays,mature,post in erows:
+            a,b=event_times[event]
+            assert ndays==sum(a.date()<=d<b.date() for d in active[p])
+            assert mature==(b.date()+timedelta(days=7)<=stop)
+            assert post==(any(b.date()<=d<b.date()+timedelta(days=7) for d in active[p]) if mature else None)
+            assert claimed<=earned
+        expected.update(event_participation_rate=ratio(sum(r[2] is not None for r in erows),len(erows)),event_completion_rate=ratio(sum(r[3] is not None for r in erows),sum(r[2] is not None for r in erows)),reward_claim_rate=ratio(sum(r[5] for r in erows),sum(r[4] for r in erows)),event_active_days=sum(r[6] for r in erows),post_event_active_rate=ratio(sum(r[2] is not None and r[7] and bool(r[8]) for r in erows),sum(r[2] is not None and r[7] for r in erows)))
+        launches=c.execute("SELECT s.season_id,min(k.valid_from),s.ends_at FROM dim_season s JOIN dim_sku k USING(universe_id,season_id) WHERE k.sku_type='pass' GROUP BY 1,3").fetchall()
+        season_expected={(p,season) for season,a,b in launches for p,t in level10.items() if max(t,a)<b}
+        srows=c.execute("SELECT player_id,season_id,eligible,participated,pass_purchased,highest_tier,final_tier,pass_gross_minor FROM mart_season_performance").fetchall()
+        assert {(r[0],r[1]) for r in srows}==season_expected and all(r[2] and 0<=r[5]<=r[6] for r in srows)
+        assert scalar("SELECT count(*) FROM fact_battle_pass_progress p WHERE NOT EXISTS(SELECT 1 FROM season_entitlement_detail s WHERE p.universe_id=s.universe_id AND p.player_id=s.player_id AND p.season_id=s.season_id AND p.occurred_at>=s.eligible_at AND p.occurred_at<s.ends_at)")==0
+        assert sum(r[7] for r in srows)==scalar("SELECT coalesce(sum(gross_minor),0) FROM fact_purchase WHERE sku_id='battle_pass'")
+        expected.update(pass_purchase_rate=ratio(sum(r[4] for r in srows),len(srows)),pass_completion_rate=ratio(sum(r[3] and r[5]>=r[6] for r in srows),sum(r[3] for r in srows)),pass_gross_bookings=sum(r[7] for r in srows))
         for key,v in expected.items():close(vals[key],v,key)
         cov=coverage(c,start,end)
         assert cov["ftue_registrations"]==len(registered) and cov["latency_sampled_sessions"]<=cov["latency_eligible_sessions"]
@@ -138,5 +161,5 @@ def validate(db,reference,core):
         try:evaluate(c,start,stop)
         except ValueError:pass
         else:raise AssertionError("future window accepted")
-        report.update(status="PASS",candidate_metrics=len(vals),independent_metric_comparisons=len(expected),metric_ids=sorted(vals),pending_metric_ids=sorted(known-set(vals)),full_window_metrics=vals,coverage=cov,metric_window={"start":start.isoformat(),"end_inclusive":end.isoformat(),"as_of_exclusive":stop.isoformat(),"sku_id":"cosmetic_basic","currency_id":"gold","item_id":"cosmetic_basic","step_id":"movement"},inactive_player_days=scalar("SELECT count(*) FROM mart_player_daily WHERE NOT active"),qualified_player_days=len(actual),mature_retention_null_edges=True,limitations="15 candidate marts; all-market fixed observation vintage, no public export, no arbitrary segmentation. Metric execution is not production validation. Source lacks network error telemetry, feedback and feature-use coverage. Four marts and remaining metrics blocked; no prediction results, dbt migration or full-scale acceptance.")
+        report.update(status="PASS",candidate_metrics=len(vals),independent_metric_comparisons=len(expected),metric_ids=sorted(vals),pending_metric_ids=sorted(known-set(vals)),full_window_metrics=vals,coverage=cov,metric_window={"start":start.isoformat(),"end_inclusive":end.isoformat(),"as_of_exclusive":stop.isoformat(),"sku_id":"cosmetic_basic","currency_id":"gold","item_id":"cosmetic_basic","step_id":"movement"},inactive_player_days=scalar("SELECT count(*) FROM mart_player_daily WHERE NOT active"),qualified_player_days=len(actual),mature_retention_null_edges=True,limitations="17 candidate marts; all-market fixed observation vintage, no public export, no arbitrary segmentation. Metric execution is not production validation. Source lacks network error telemetry, feedback and feature-use coverage. Two marts and remaining metrics blocked; no prediction results, dbt migration or full-scale acceptance.")
     return report
