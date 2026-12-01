@@ -25,3 +25,5 @@ Partitioned pipeline PR: compare full 300-account logical hash with disk-backed 
 Core candidate validation reuses the 300-account temporary Parquet output in validate_partitioned_pipeline.py; no additional full simulation. Core evidence JSON only, same 1 MB and 14-day budget. Warehouse temporary DuckDB setting 512 MB, original pipeline unchanged. No new runner, dependency or raw data upload.
 
 Analytical mart validation reuses the same temporary core warehouse in partition validation. Aggregate analytical_marts_evidence.json added to existing 1 MB/14-day allowlist. No additional full simulation, runner, package, or raw artifact.
+
+Stacked draft: one ready main-target PR and at most one dependent draft targeting its feature branch. Full CI is main-target only; retarget after parent merges and require exact-head successful pull_request CI. Do not treat draft status or skipped CI as validation. Batch B shares existing analytical_marts_evidence.json and storage limits.

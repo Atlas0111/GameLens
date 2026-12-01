@@ -26,3 +26,62 @@ SELECT universe_id,json_extract_string(properties,'$.request_id') AS request_id,
 
 -- calendar_version
 SELECT d.universe_id,d.date_key,max(CAST(substr(l.level_id,2) AS INTEGER)) AS level_cap FROM dim_date d JOIN dim_game_version v ON d.universe_id=v.universe_id AND d.date_key>=CAST(v.released_at AS DATE) AND (v.retired_at IS NULL OR d.date_key<CAST(v.retired_at AS DATE)) JOIN dim_level l ON v.universe_id=l.universe_id AND v.version_id=l.version_id GROUP BY 1,2;
+
+-- lifecycle_player_detail
+WITH completed AS (
+ SELECT universe_id,player_id,CASE WHEN count(DISTINCT step_id)=(SELECT count(*) FROM tutorial_steps) THEN max(first_done) END AS tutorial_done_at
+ FROM (SELECT universe_id,player_id,step_id,min(ended_at) AS first_done FROM fact_tutorial_step WHERE outcome='completed' GROUP BY 1,2,3) t GROUP BY 1,2
+), active AS (
+ SELECT universe_id,player_id,max(CAST(event_timestamp AS DATE)) AS last_active FROM fact_player_event WHERE event_name IN ('level_started','level_completed','level_failed','level_abandoned','xp_earned','player_level_up','equipment_upgraded','mission_completed','coop_completed') GROUP BY 1,2
+)
+SELECT f.*,CASE WHEN t.tutorial_done_at IS NOT NULL AND f.first_win_at IS NOT NULL THEN greatest(t.tutorial_done_at,f.first_win_at) END AS activated_at,a.last_active,c.as_of_exclusive
+FROM ftue_player_detail f LEFT JOIN completed t USING(universe_id,player_id) LEFT JOIN active a USING(universe_id,player_id) JOIN mart_context c USING(universe_id);
+
+-- lifecycle_anchor_detail
+WITH days AS (
+ SELECT DISTINCT universe_id,player_id,CAST(event_timestamp AS DATE) AS active_day FROM fact_player_event WHERE event_name IN ('level_started','level_completed','level_failed','level_abandoned','xp_earned','player_level_up','equipment_upgraded','mission_completed','coop_completed')
+), eligible AS (
+ SELECT d.universe_id,d.player_id,d.active_day,l.as_of_exclusive,lead(d.active_day) OVER(PARTITION BY d.universe_id,d.player_id ORDER BY d.active_day) AS next_active
+ FROM days d JOIN lifecycle_player_detail l USING(universe_id,player_id) WHERE l.activated_at IS NOT NULL AND d.active_day>=CAST(l.activated_at AS DATE)
+)
+SELECT universe_id,player_id,active_day,active_day+7 AS dormant_anchor,active_day+30 AS churn_anchor,next_active,as_of_exclusive
+FROM eligible WHERE date_diff('day',active_day,coalesce(next_active,as_of_exclusive))>7;
+
+-- commerce_player_detail
+WITH ranked AS (
+ SELECT universe_id,player_id,settled_at,row_number() OVER(PARTITION BY universe_id,player_id ORDER BY settled_at,order_id) AS rn FROM fact_purchase
+), orders AS (
+ SELECT universe_id,player_id,min(settled_at) FILTER(WHERE rn=1) AS first_order_at,min(settled_at) FILTER(WHERE rn=2) AS second_order_at FROM ranked GROUP BY 1,2
+)
+SELECT p.universe_id,p.player_id,p.registered_at,CAST(p.registered_at AS DATE) AS registration_date,p.registration_region_id,o.first_order_at,o.second_order_at,c.as_of_exclusive
+FROM dim_player p JOIN mart_context c USING(universe_id) LEFT JOIN orders o USING(universe_id,player_id);
+
+-- commerce_offer_detail
+WITH checkout AS (
+ SELECT universe_id,player_id,offer_exposure_id,min(occurred_at) AS first_checkout_at FROM fact_payment_event WHERE event_type='checkout_started' AND offer_exposure_id IS NOT NULL GROUP BY 1,2,3
+)
+SELECT e.universe_id,e.player_id,e.exposure_id,e.occurred_at AS exposed_at,p.registration_region_id,x.first_checkout_at,c.as_of_exclusive
+FROM fact_offer_exposure e JOIN dim_player p USING(universe_id,player_id) JOIN mart_context c USING(universe_id) LEFT JOIN checkout x ON e.universe_id=x.universe_id AND e.player_id=x.player_id AND e.exposure_id=x.offer_exposure_id;
+
+-- commerce_attempt_detail
+SELECT e.universe_id,e.player_id,e.payment_attempt_id,e.occurred_at,p.registration_region_id,e.event_type='purchase_completed' AS settled FROM fact_payment_event e JOIN dim_player p USING(universe_id,player_id) WHERE e.event_type IN ('payment_failed','purchase_completed');
+
+-- acquisition_attribution_detail
+SELECT i.*,CAST(i.installed_at AS DATE) AS cohort_date,c.paid,CASE WHEN i.is_initial_attribution THEN CAST(p.registered_at AS DATE) END AS registration_date
+FROM fact_install i JOIN dim_channel c USING(universe_id,channel_id) LEFT JOIN dim_player p USING(universe_id,player_id);
+
+-- acquisition_cohort_base
+WITH installs AS (
+ SELECT universe_id,cohort_date,channel_id,campaign_id,region_id,count(*) AS installs,count(*) FILTER(WHERE paid) AS paid_installs,count(*) FILTER(WHERE is_initial_attribution) AS registrations FROM acquisition_attribution_detail GROUP BY 1,2,3,4,5
+), spend AS (
+ SELECT universe_id,date_key AS cohort_date,channel_id,campaign_id,region_id,sum(spend_minor) AS spend_minor FROM fact_marketing_spend GROUP BY 1,2,3,4,5
+)
+SELECT universe_id,cohort_date,channel_id,campaign_id,region_id,coalesce(i.installs,0) AS installs,coalesce(i.paid_installs,0) AS paid_installs,coalesce(i.registrations,0) AS registrations,coalesce(s.spend_minor,0) AS spend_minor FROM installs i FULL OUTER JOIN spend s USING(universe_id,cohort_date,channel_id,campaign_id,region_id);
+
+-- registration_ltv_detail
+WITH ages AS (
+ SELECT p.universe_id,p.player_id,CAST(p.registered_at AS DATE) AS registration_date,a.age_day,CAST(p.registered_at AS DATE)+a.age_day<c.as_of_exclusive AS mature
+ FROM dim_player p JOIN mart_context c USING(universe_id) CROSS JOIN (VALUES (30),(90)) a(age_day)
+)
+SELECT a.universe_id,a.player_id,a.registration_date,a.age_day,a.mature,CASE WHEN a.mature THEN coalesce(sum(p.net_minor),0) END AS cumulative_net
+FROM ages a LEFT JOIN payment_postings p ON a.universe_id=p.universe_id AND a.player_id=p.player_id AND p.date_key BETWEEN a.registration_date AND a.registration_date+a.age_day GROUP BY 1,2,3,4,5;

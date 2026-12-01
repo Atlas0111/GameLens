@@ -16,7 +16,7 @@ def ratio(a,b):return a/b if b else None
 def validate(db,reference,core):
     stop=date.fromisoformat(reference["calendar_end_exclusive"]);start=date.fromisoformat(reference["calendar_start"]);end=stop-timedelta(days=1)
     report=build_marts(db,stop.isoformat())
-    assert report["materialized_marts"]==12
+    assert report["materialized_marts"]==15
     with duckdb.connect(str(db),read_only=True) as c:
         c.execute("SET TimeZone='UTC'");c.execute("SET threads=1");c.execute("SET memory_limit='512MB'")
         scalar=lambda q:c.execute(q).fetchone()[0]
@@ -63,7 +63,7 @@ def validate(db,reference,core):
         expected["rolling_d7_to_d30"]=ratio(sum(any(7<=(x-registered[p]).days<=30 for x in active[p]) for p in eligible),len(eligible))
         vals=evaluate(c,start,end)
         known={x["metric_id"] for x in read("contracts/metric_calculations_phase0c.json")}
-        assert len(vals)>=60 and set(vals)<=known and "network_error_rate" not in vals
+        assert len(vals)==82 and set(vals)<=known and "network_error_rate" not in vals
         active_players=set(active);active_players={p for p in active_players if active[p]}
         orders=c.execute("SELECT player_id,gross_minor,sku_id FROM fact_purchase").fetchall()
         payer_gross=Counter()
@@ -75,6 +75,60 @@ def validate(db,reference,core):
         expected["arpdau"]=ratio(scalar("SELECT net_receipts_minor FROM mart_executive_kpi WHERE date_key=DATE '2025-12-31'"),expected["dau"])
         gsrc,gsink=c.execute("SELECT sum(greatest(signed_amount,0)),sum(greatest(-signed_amount,0)) FROM fact_currency_transaction WHERE currency_id='gold'").fetchone()
         expected.update(currency_sources=gsrc,currency_sinks=gsink,currency_net_flow=gsrc-gsink,currency_balance_total=gsrc-gsink,source_sink_ratio=ratio(gsrc,gsink))
+        # Independent lifecycle, first/second purchase, acquisition and LTV references.
+        activated={}
+        completed=defaultdict(dict)
+        for p,step,t in c.execute("SELECT player_id,step_id,min(ended_at) FROM fact_tutorial_step WHERE outcome='completed' GROUP BY 1,2").fetchall():completed[p][step]=t
+        wins_at=dict(c.execute("SELECT player_id,min(ended_at) FROM fact_level_attempt WHERE outcome='completed' GROUP BY 1").fetchall())
+        all_steps=set(read("config/canonical_rules.json")["tutorial"]["steps"])
+        for p in registered:
+            if all_steps==set(completed[p]) and p in wins_at:activated[p]=max(max(completed[p].values()),wins_at[p]).date()
+        first_churn={};first_dormant={};inactive={}
+        for p,a in activated.items():
+            observed=sorted(d for d in active[p] if d>=a)
+            inactive[p]=(end-max(active[p])).days
+            for j,d in enumerate(observed):
+                next_day=observed[j+1] if j+1<len(observed) else stop
+                if (next_day-d).days>30 and d+timedelta(days=30)<stop:first_churn.setdefault(p,d+timedelta(days=30))
+                anchor=d+timedelta(days=7)
+                if (next_day-d).days>7 and anchor+timedelta(days=14)<=stop:first_dormant.setdefault(p,(next_day-anchor).days<14)
+        snapshots={p:(a,d,m,ch) for p,a,d,m,ch in c.execute("SELECT player_id,activated,activated_d1,inactive_days,first_churn_confirmed_date FROM mart_player_lifetime").fetchall()}
+        assert len(snapshots)==len(registered)
+        for p,r in registered.items():
+            assert snapshots[p]==(p in activated,p in activated and r+timedelta(days=1)<stop and activated[p]<=r+timedelta(days=1),inactive.get(p),first_churn.get(p)),(p,snapshots[p])
+        expected.update(activation_rate=ratio(sum(s[1] for s in snapshots.values()),sum(d+timedelta(days=1)<stop for d in registered.values())),dormancy_rate=ratio(sum(7<=d<=29 for d in inactive.values()),len(activated)),churn_proxy_rate=ratio(sum(d>=30 for d in inactive.values()),len(activated)),reactivation_rate=ratio(sum(first_dormant.values()),len(first_dormant)))
+        survival=[((first_churn.get(p,end)-a).days,p in first_churn) for p,a in activated.items()]
+        km=1.0;km_median=None
+        for t in sorted({d for d,f in survival}):
+            risk=sum(d>=t for d,f in survival);fail=sum(d==t and f for d,f in survival)
+            km*=1-fail/risk
+            if km<=.5:km_median=t;break
+        expected["median_time_to_churn"]=km_median
+        by_player=defaultdict(list)
+        for p,t in c.execute("SELECT player_id,settled_at FROM fact_purchase ORDER BY settled_at,order_id").fetchall():by_player[p].append(t)
+        mature14=[p for p,d in registered.items() if d+timedelta(days=14)<stop]
+        mature_repeat=[p for p,ts in by_player.items() if ts[0]+timedelta(days=30)<=datetime.combine(stop,datetime.min.time(),tzinfo=ts[0].tzinfo)]
+        visitors={p for p, in c.execute("SELECT DISTINCT player_id FROM fact_player_event WHERE event_name='store_viewed'").fetchall()}
+        expected.update(first_purchase_d14=ratio(sum(bool(by_player[p]) and by_player[p][0].date()<=registered[p]+timedelta(days=14) for p in mature14),len(mature14)),repeat_purchase_d30=ratio(sum(len(by_player[p])>1 and by_player[p][1]<by_player[p][0]+timedelta(days=30) for p in mature_repeat),len(mature_repeat)),store_visit_rate=ratio(len(visitors&active_players),len(active_players)),checkout_success_rate=expected["payment_success_rate"])
+        installs=scalar("SELECT count(*) FROM fact_install")
+        paid_installs=scalar("SELECT count(*) FROM fact_install JOIN dim_channel USING(universe_id,channel_id) WHERE paid")
+        paid_regs=scalar("SELECT count(*) FROM fact_install JOIN dim_channel USING(universe_id,channel_id) WHERE paid AND is_initial_attribution")
+        spend=scalar("SELECT sum(spend_minor) FROM fact_marketing_spend")
+        assert scalar("SELECT sum(installs) FROM mart_acquisition_cohort WHERE age_day=0")==installs
+        assert scalar("SELECT sum(registrations) FROM mart_acquisition_cohort WHERE age_day=0")==len(registered)
+        assert scalar("SELECT sum(spend_minor) FROM mart_acquisition_cohort WHERE age_day=0")==spend
+        assert scalar("SELECT count(*) FROM mart_acquisition_cohort WHERE cohort_date+age_day>=DATE '2026-01-01' AND (cumulative_net_minor IS NOT NULL OR paid_install_net_minor IS NOT NULL OR mature_registrations<>0)")==0
+        expected.update(installs=installs,paid_installs=paid_installs,marketing_spend=spend,cpi=ratio(spend,paid_installs),cac=ratio(spend,paid_regs))
+        receipts=defaultdict(list)
+        for p,d,a in c.execute("SELECT player_id,date_key,net_minor FROM payment_postings").fetchall():receipts[p].append((d,a))
+        paid_initial={p:d for p,d in c.execute("SELECT i.player_id,CAST(i.installed_at AS DATE) FROM fact_install i JOIN dim_channel ch USING(universe_id,channel_id) WHERE i.is_initial_attribution AND ch.paid").fetchall()}
+        for age in (30,90):
+            mature=[p for p,d in registered.items() if d+timedelta(days=age)<stop]
+            expected[f"ltv_d{age}"]=ratio(sum(a for p in mature for d,a in receipts[p] if registered[p]<=d<=registered[p]+timedelta(days=age)),len(mature))
+            mature_cost=scalar(f"SELECT coalesce(sum(spend_minor),0) FROM fact_marketing_spend WHERE date_key+{age}<DATE '2026-01-01'")
+            mature_paid=[p for p,d in paid_initial.items() if d+timedelta(days=age)<stop]
+            expected[f"roas_d{age}"]=ratio(sum(a for p in mature_paid for d,a in receipts[p] if paid_initial[p]<=d<=paid_initial[p]+timedelta(days=age)),mature_cost)
+        assert scalar("SELECT count(*) FROM mart_purchase_funnel WHERE converted_count>mature_count OR mature_count>eligible_count OR (mature_count=0 AND converted_count IS NOT NULL)")==0
         for key,v in expected.items():close(vals[key],v,key)
         cov=coverage(c,start,end)
         assert cov["ftue_registrations"]==len(registered) and cov["latency_sampled_sessions"]<=cov["latency_eligible_sessions"]
@@ -84,5 +138,5 @@ def validate(db,reference,core):
         try:evaluate(c,start,stop)
         except ValueError:pass
         else:raise AssertionError("future window accepted")
-        report.update(status="PASS",candidate_metrics=len(vals),independent_metric_comparisons=len(expected),metric_ids=sorted(vals),pending_metric_ids=sorted(known-set(vals)),full_window_metrics=vals,coverage=cov,metric_window={"start":start.isoformat(),"end_inclusive":end.isoformat(),"as_of_exclusive":stop.isoformat(),"sku_id":"cosmetic_basic","currency_id":"gold","item_id":"cosmetic_basic","step_id":"movement"},inactive_player_days=scalar("SELECT count(*) FROM mart_player_daily WHERE NOT active"),qualified_player_days=len(actual),mature_retention_null_edges=True,limitations="12 candidate marts; all-market fixed observation vintage, no public export, no arbitrary segmentation. Metric execution is not production validation. Source lacks network error telemetry, feedback and feature-use coverage. Seven marts and remaining metrics blocked; no prediction results, dbt migration or full-scale acceptance.")
+        report.update(status="PASS",candidate_metrics=len(vals),independent_metric_comparisons=len(expected),metric_ids=sorted(vals),pending_metric_ids=sorted(known-set(vals)),full_window_metrics=vals,coverage=cov,metric_window={"start":start.isoformat(),"end_inclusive":end.isoformat(),"as_of_exclusive":stop.isoformat(),"sku_id":"cosmetic_basic","currency_id":"gold","item_id":"cosmetic_basic","step_id":"movement"},inactive_player_days=scalar("SELECT count(*) FROM mart_player_daily WHERE NOT active"),qualified_player_days=len(actual),mature_retention_null_edges=True,limitations="15 candidate marts; all-market fixed observation vintage, no public export, no arbitrary segmentation. Metric execution is not production validation. Source lacks network error telemetry, feedback and feature-use coverage. Four marts and remaining metrics blocked; no prediction results, dbt migration or full-scale acceptance.")
     return report

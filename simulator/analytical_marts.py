@@ -8,12 +8,9 @@ from core_warehouse import ident,zero
 from partitioned_pipeline import quote
 ROOT=Path(__file__).resolve().parents[1]
 BLOCKED={
- "mart_player_lifetime":"Activation/churn anchor and censor detail pending.",
- "mart_purchase_funnel":"Anchor-family detail and follow-up maturity pending.",
  "mart_feature_adoption":"Feature use telemetry not generated; eligibility cannot be inferred from use.",
  "mart_liveops_event":"Upstream eligibility fact blocked.",
  "mart_season_performance":"Season eligibility/entitlement anchors and complete zero-outcome population pending.",
- "mart_acquisition_cohort":"Separate install and registration age anchors, cost matching and payback detail pending.",
  "mart_experiment_outcomes":"Joint assignment, frozen unit membership and registered estimators pending."
 }
 def queries(path):
