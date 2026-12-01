@@ -7,10 +7,13 @@ from acquisition import Acquisition,project,stable_id
 from agent_engine import AgentEngine
 from canonical_config import read
 from commerce import Commerce,UNIVERSE as COMMERCE_UNIVERSE
+from liveops import LiveOps,UNIVERSE as LIVEOPS_UNIVERSE
+from social import schedule_social
 
 UNIVERSE="aether-gameplay-fixture-v1"
-def generate(n=300,seed=202601,reverse=False,commerce=False):
-    universe=COMMERCE_UNIVERSE if commerce else UNIVERSE
+def generate(n=300,seed=202601,reverse=False,commerce=False,liveops=False):
+    commerce=commerce or liveops
+    universe=LIVEOPS_UNIVERSE if liveops else COMMERCE_UNIVERSE if commerce else UNIVERSE
     ac=Acquisition(seed,universe)
     events=ac.generate(n, reversed(range(n)) if reverse else None)
     cutoff=datetime.combine(ac.g.stop,datetime.min.time(),tzinfo=timezone.utc)
@@ -22,7 +25,8 @@ def generate(n=300,seed=202601,reverse=False,commerce=False):
         platform=p["registration_platform_id"];region=p["registration_region_id"]
         s=eng.create(pid,reg);features=set();tutorial_started=False
         stop=min(reg+timedelta(days=cfg["observation_days_per_account"]),ac.g.stop)
-        shop=Commerce(eng,s,stop) if commerce else None
+        shop=Commerce(eng,s,stop,season_enabled=liveops) if commerce else None
+        ops=LiveOps(eng,s,shop) if liveops else None
         device="low" if eng.draw(s,"device",reg)<cfg["session"]["low_device_share"] else "standard"
         def emit(name,t,props,sid=None):
             events.append({"event_id":stable_id(universe,seed,pid,name,t.isoformat(),props),"universe_id":universe,"scenario_id":"S01","player_id":pid,"platform":platform,"region":region,"game_version":ac.g.version_at(t.date())["id"],"event_name":name,"schema_version":1,"session_id":sid,"event_timestamp":t.isoformat(),"ingested_at":(t+timedelta(seconds=1)).isoformat(),"properties":props})
@@ -54,6 +58,7 @@ def generate(n=300,seed=202601,reverse=False,commerce=False):
                         name=f["id"]
                         if name not in features and eng.feature(s,name):
                             emit("feature_unlocked",t,{"feature_id":name},sid);features.add(name);t+=timedelta(seconds=1)
+                wins_before=s.wins
                 steps=eng.game.rules["tutorial"]["steps"];version=eng.game.rules["tutorial"]["version"]
                 if s.completed_steps<len(steps) and not s.tutorial_skipped:
                     if not tutorial_started:
@@ -94,6 +99,7 @@ def generate(n=300,seed=202601,reverse=False,commerce=False):
                             for row in s.ledger[before:]:posting(row,t,sid);t+=timedelta(seconds=1)
                             emit("equipment_upgraded",t,{"progression_id":sid+":equipment","item_id":"starter_equipment","upgrade_level":s.upgrade_level},sid);t+=timedelta(seconds=1)
                 if shop and room(20):t=shop.visit(day,si,sid,t,emit,posting)
+                if ops and room(30):t=ops.visit(day,si,sid,t,emit,posting,s.wins-wins_before,room)
                 # Model actual elapsed foreground, not planned budget. No idle padding.
                 crashed=eng.draw(s,"crash",day,si)<cfg["session"]["crash_probability_"+device]
                 end=t+timedelta(seconds=2)
@@ -104,5 +110,7 @@ def generate(n=300,seed=202601,reverse=False,commerce=False):
                 if crashed:break
         snapshot=eng.observed_snapshot(s)
         if shop:snapshot.update(shop.snapshot())
+        if ops:snapshot.update(ops.snapshot())
         snapshots.append(snapshot)
+    if liveops:events.extend(schedule_social(events,seed,universe))
     return sorted(events,key=lambda e:(e["event_timestamp"],e["event_id"])),sorted(snapshots,key=lambda r:r["player_id"])
