@@ -82,6 +82,13 @@ def main():
     diagnostics={eid:r["unit_measurement"]["decision_diagnostics"] for eid,r in e.items()}
     require(all(d["experiment"]==eid and d["ship_eligible"] is False and d["decision"]=="hold_not_approved" for eid,d in diagnostics.items()),"unsafe experiment decision")
     m["experiment_decision_diagnostics"]=diagnostics
+    from validate_business_decisions import validate as validate_business_decisions
+    matrix,scenarios=validate_business_decisions(read("contracts/experiments.json"),e,m["case_c06"]["channel_age_economics"])
+    m["experiment_decision_matrix"]=matrix
+    m["case_c06"]["budget_scenarios"]=scenarios
+    for row in m["case_evidence_inventory"]["cases"]:
+        cid=row["case_id"]
+        m["case_"+cid.lower()]["linked_experiment_decisions"]=[r for r in matrix["rows"] if cid in r["cases"]]
     from generate_case_delivery import verify_candidate
     m["case_delivery_generation"]=verify_candidate(m,read("contracts/cases.json"),out)
     tmp=path.with_suffix(".tmp");tmp.write_text(json.dumps(m,indent=2,allow_nan=False)+"\n");tmp.replace(path)
