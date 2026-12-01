@@ -1,0 +1,33 @@
+{
+  "status": "candidate_not_approved",
+  "gate": "T-PUBLIC",
+  "minimum_cell_size": 20,
+  "scope": "one fixed mature registration cohort and one retention age; disjoint registration regions plus exact ALL",
+  "regions": [
+    "NA",
+    "EU",
+    "APAC",
+    "LATAM"
+  ],
+  "ages": [
+    1,
+    3,
+    7,
+    14,
+    30
+  ],
+  "public_fields": [
+    "registration_date",
+    "age_day",
+    "registration_region",
+    "value",
+    "status"
+  ],
+  "rules": [
+    "eligible denominator, retained numerator and nonretained complement each >=20 before exposing any value",
+    "if any leaf unsafe, suppress entire partition including ALL",
+    "no support counts in output",
+    "only one isolated cohort/age per preview; no cross-query or temporal differencing assurance",
+    "publication always disabled"
+  ]
+}
