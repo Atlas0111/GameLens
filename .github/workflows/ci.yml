@@ -118,6 +118,7 @@ jobs:
             build/phase0c/integrated_evidence.json
             build/phase0c/partitioned_evidence.json
             build/phase0c/core_warehouse_evidence.json
+            build/phase0c/analytical_marts_evidence.json
           if-no-files-found: error
           retention-days: 14
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

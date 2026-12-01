@@ -77,7 +77,7 @@ WITH flags AS (
 
 -- experience
 WITH daily AS (
- SELECT (sum(valid_sessions)-sum(crashed_sessions))::DOUBLE/nullif(sum(valid_sessions),0) AS crash_free_session_rate,sum(network_error_sessions)::DOUBLE/nullif(sum(valid_sessions),0) AS network_error_rate,sum(settled_payments)::DOUBLE/nullif(sum(terminal_payments),0) AS payment_success_rate FROM mart_experience_daily,measure_window w WHERE date_key BETWEEN w.start_day AND w.end_day
+ SELECT (sum(valid_sessions)-sum(crashed_sessions))::DOUBLE/nullif(sum(valid_sessions),0) AS crash_free_session_rate,sum(settled_payments)::DOUBLE/nullif(sum(terminal_payments),0) AS payment_success_rate FROM mart_experience_daily,measure_window w WHERE date_key BETWEEN w.start_day AND w.end_day
 ), active AS (
  SELECT DISTINCT player_id FROM mart_player_daily,measure_window w WHERE active AND date_key BETWEEN w.start_day AND w.end_day
 ), crash AS (
