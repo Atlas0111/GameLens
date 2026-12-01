@@ -1,5 +1,3 @@
 # C01 — Revenue Growth & Monetization Strategy
 
-Design only. Business question: After a shop update, which driver explains booking change and which offer merits further rollout?
-
-Protocol: `docs/SP10_cases.md` and `contracts/cases.json`. No results yet.
+Candidate private fixture implementation: adjacent matched-weekday 28-day windows around 2024-09-01; exact rational fixed-order activity/conversion/frequency/basket bridge plus non-active order exceptions. Independent source reconciliation, SKU mix and top payer sensitivity; undefined factors return null. Reuses current mart CI and aggregate evidence. No causal rollout claim, no final case memo, chart or release; cohort mix, guardrails and adequately powered E03–E05 remain pending.
