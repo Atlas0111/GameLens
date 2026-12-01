@@ -202,6 +202,10 @@ def validate(db,reference,core):
         sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"case_studies/C05"))
         from economy_analysis import validate as validate_c05
         report["case_c05"]=validate_c05(c,vals,end)
+        from validate_rfm_economy import validate as validate_rfm_economy
+        rfm,economy_stress=validate_rfm_economy(c,end)
+        report["case_c01"]["rfm_segmentation"]=rfm
+        report["case_c05"]["currency_flow_sensitivity"]=economy_stress
         sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"case_studies/C06"))
         from growth_analysis import validate as validate_c06
         report["case_c06"]=validate_c06(c,vals,stop)

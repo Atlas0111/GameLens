@@ -6,11 +6,11 @@ from tempfile import TemporaryDirectory
 from validate_case_evidence import inventory, CASES, FILES, ROOT, require
 
 FIGURES={
- "C01":(("Matched revenue windows","before"),("Revenue bridge","bridge"),("Matched comparison","after")),
+ "C01":(("Matched revenue windows","before"),("Revenue bridge","bridge"),("Matched comparison","after"),("RFM segmentation","rfm_segmentation")),
  "C02":(("First-churn survival","first_churn_survival.curve"),("Lifecycle snapshot","snapshot"),("Temporal inactivity prediction","temporal_inactivity_prediction")),
  "C03":(("Ordered FTUE funnel","ordered_funnel"),("D1 outcomes","mutually_exclusive_d1_outcomes"),("Level difficulty","level_version_difficulty")),
  "C04":(("Matched LiveOps windows","mature_nonempty_event_windows"),),
- "C05":(("Currency conservation","currency_ledgers"),("Tenure balances","mature_tenure_balances")),
+ "C05":(("Currency conservation","currency_ledgers"),("Tenure balances","mature_tenure_balances"),("Static currency stress","currency_flow_sensitivity")),
  "C06":(("Mature channel economics","channel_age_economics"),("Temporal LTV prediction","temporal_ltv_prediction"),),
  "C07":(("Session reliability","reliability_segments"),("Hypothetical crash sensitivity","hypothetical_additional_crashes")),
  "C08":(("Historical daily diagnostics","daily_diagnostics"),("Rolling-origin forecast","forecast_summaries"),("Matched candidate comparison","forecast_candidate_comparison")),
