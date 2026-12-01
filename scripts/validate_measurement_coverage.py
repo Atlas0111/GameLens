@@ -76,6 +76,8 @@ def main():
     require(out["public_release_eligible"]==0 and len(out["metrics"])==119,"unsafe release coverage")
     require(out["candidate_executed_distinct"]==len(set(m["metric_ids"])|FORECAST|EXPERIMENT),"coverage union mismatch")
     out["registry_sha256"]=sha256((R/"contracts/metrics.json").read_bytes()).hexdigest()
+    from validate_case_evidence import validate as validate_cases
+    m["case_evidence_inventory"]=validate_cases(m,read("contracts/cases.json"),out)
     m["measurement_coverage"]=out
     tmp=path.with_suffix(".tmp");tmp.write_text(json.dumps(m,indent=2,allow_nan=False)+"\n");tmp.replace(path)
     print(json.dumps({k:v for k,v in out.items() if k!="metrics"},indent=2))
