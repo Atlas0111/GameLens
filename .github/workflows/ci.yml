@@ -73,6 +73,8 @@ jobs:
         if: github.event_name != 'push'
       - run: python scripts/validate_partitioned_pipeline.py
         if: github.event_name != 'push'
+      - run: python scripts/validate_local_scale_diagnostic.py
+        if: github.event_name != 'push'
       - run: python pilot/sql_checks.py
         if: github.event_name != 'push'
       - run: python scripts/validate_phase0b.py
