@@ -32,8 +32,9 @@ def batches(cursor,amount=4096):
         rows=cursor.fetchmany(amount)
         if not rows:break
         yield rows
-def logical_hash(cursor):
-    digest=sha256();count=0
+def logical_hash(cursor,digest=None):
+    if digest is None:digest=sha256()
+    count=0
     for batch in batches(cursor):
         for row in batch:
             digest.update((canonical(row_event(row))+"\n").encode());count+=1
@@ -62,11 +63,20 @@ def verify_parquet(root,expected=None):
     with TemporaryDirectory(prefix=".gamelens-verify-",dir=root.parent) as spill, duckdb.connect() as con:
         con.execute("SET temp_directory="+quote(spill))
         con.execute("SET memory_limit='256MB'");con.execute("SET threads=1")
-        src="read_parquet("+quote(root/"events/**/*.parquet")+",hive_partitioning=true)"
-        count,bad=con.execute(f"SELECT count(*),count(*) FILTER(WHERE cast(event_month AS VARCHAR)<>substr(event_timestamp,1,7)) FROM {src}").fetchone()
-        if bad or count!=m["events"]:raise ValueError("partition row count or month mismatch")
-        n,h=logical_hash(con.execute(f"SELECT {COLUMNS} FROM {src} ORDER BY event_timestamp,event_id"))
-        if n!=count or h!=m["logical_sha256"] or expected is not None and h!=expected:raise ValueError("logical content mismatch")
+        con.execute("SET preserve_insertion_order=false")
+        digest=sha256();count=0;actual_kinds=Counter()
+        months=sorted({p.parent.parent.name for p in files})
+        for month in months:
+            src="read_parquet("+quote(root/"events"/month/"event_name=*/*.parquet")+",hive_partitioning=true)"
+            n,bad=con.execute(f"SELECT count(*),count(*) FILTER(WHERE cast(event_month AS VARCHAR)<>substr(event_timestamp,1,7)) FROM {src}").fetchone()
+            if bad:raise ValueError("partition month mismatch")
+            actual_kinds.update(dict(con.execute(f"SELECT event_name,count(*) FROM {src} GROUP BY event_name").fetchall()))
+            hashed,_=logical_hash(con.execute(f"SELECT {COLUMNS} FROM {src} ORDER BY event_timestamp,event_id"),digest)
+            if hashed!=n:raise ValueError("partition row count mismatch")
+            count+=n
+        h=digest.hexdigest()
+        if count!=m["events"] or dict(actual_kinds)!=m["event_counts"]:raise ValueError("partition row count or event count mismatch")
+        if h!=m["logical_sha256"] or expected is not None and h!=expected:raise ValueError("logical content mismatch")
     return m
 def build(out,n=300,seed=202601,batch_size=50,reverse=False,server_row_limit=250000,scenario_enabled=True):
     """Private local output only. Refuse overwrite; clean partial builds on failure."""
@@ -81,7 +91,7 @@ def build(out,n=300,seed=202601,batch_size=50,reverse=False,server_row_limit=250
         with duckdb.connect(str(staging)) as con:
             con.execute("SET memory_limit='256MB'");con.execute("SET threads=1")
             con.execute("SET temp_directory="+quote(work/"spill"))
-            con.execute("SET partitioned_write_max_open_files=16")
+            con.execute("SET preserve_insertion_order=false")
             con.execute(f"CREATE TABLE events ({SCHEMA})")
             starts=list(range(0,n,batch_size))
             if reverse:starts.reverse()
@@ -107,14 +117,34 @@ def build(out,n=300,seed=202601,batch_size=50,reverse=False,server_row_limit=250
             con.execute("DROP TABLE social_input")
             total,unique=con.execute("SELECT count(*),count(DISTINCT event_id) FROM events").fetchone()
             if total!=unique:raise ValueError("duplicate event ID")
-            count,digest=logical_hash(con.execute(f"SELECT {COLUMNS} FROM events ORDER BY event_timestamp,event_id"))
-            assert count==total
+            rolling=sha256();count=0
+            hash_months=[r[0] for r in con.execute("SELECT DISTINCT substr(event_timestamp,1,7) AS m FROM events ORDER BY m").fetchall()]
+            for month in hash_months:
+                nrows,_=logical_hash(con.execute(f"SELECT {COLUMNS} FROM events WHERE substr(event_timestamp,1,7)=? ORDER BY event_timestamp,event_id",[month]),rolling)
+                count+=nrows
+            digest=rolling.hexdigest();assert count==total
             kinds=dict(con.execute("SELECT event_name,count(*) FROM events GROUP BY event_name").fetchall())
-            con.execute(f"COPY (SELECT {COLUMNS},substr(event_timestamp,1,7) AS event_month FROM events ORDER BY event_month,event_name,event_timestamp,event_id) TO {quote(dest/'events')} (FORMAT PARQUET,PARTITION_BY(event_month,event_name),COMPRESSION ZSTD,ROW_GROUP_SIZE 16384)")
+            # The multi-partition COPY can retain a row-group buffer per partition
+            # even with a cap on open files. Materialize only one month on disk,
+            # then complete one single-file COPY before opening the next writer.
+            months=[r[0] for r in con.execute("SELECT DISTINCT substr(event_timestamp,1,7) AS m FROM events ORDER BY m").fetchall()]
+            payload_columns=", ".join(k for k in FIELDS if k!="event_name")
+            partition_count=0;peak_partition_rows=0
+            for month in months:
+                con.execute(f"CREATE TABLE month_stage AS SELECT {COLUMNS} FROM events WHERE substr(event_timestamp,1,7)=?",[month])
+                partitions=con.execute("SELECT event_name,count(*) FROM month_stage GROUP BY event_name ORDER BY event_name").fetchall()
+                for kind,rows in partitions:
+                    folder=dest/"events"/("event_month="+month)/("event_name="+kind)
+                    folder.mkdir(parents=True)
+                    file=folder/"data_0.parquet"
+                    con.execute(f"COPY (SELECT {payload_columns} FROM month_stage WHERE event_name={quote(kind)}) TO {quote(file)} (FORMAT PARQUET,COMPRESSION ZSTD,ROW_GROUP_SIZE 16384)")
+                    partition_count+=1;peak_partition_rows=max(peak_partition_rows,rows)
+                con.execute("DROP TABLE month_stage")
         inventory=[]
         for p in sorted((dest/"events").rglob("*.parquet")):
             inventory.append({"path":p.relative_to(dest).as_posix(),"bytes":p.stat().st_size,"sha256":file_sha(p)})
-        manifest={"version":1,"universe":policy.cfg["universe"],"seed":seed,"players":n,"scenario_enabled":scenario_enabled,"calendar_start":"2024-01-01","calendar_end_exclusive":"2026-01-01","events":total,"event_counts":dict(sorted(kinds.items())),"logical_sha256":digest,"hash_encoding":"sorted event_timestamp,event_id; canonical JSON plus newline","partitions":["event_month","event_name"],"files":inventory,"file_bytes":sum(f["bytes"] for f in inventory),"peak_batch_rows":peak_batch,"peak_social_input_rows":peak_server,"server_row_limit":server_row_limit,"duckdb_memory_limit_mb":256,"batch_size":batch_size,"elapsed_seconds":round(time.perf_counter()-started,3),"limitations":"Private candidate; batch event lists and whole single-server social input bounded by configuration, DuckDB memory setting is not process RSS limit. Full scale not certified."}
+        assert len(inventory)==partition_count
+        manifest={"version":1,"universe":policy.cfg["universe"],"seed":seed,"players":n,"scenario_enabled":scenario_enabled,"calendar_start":"2024-01-01","calendar_end_exclusive":"2026-01-01","events":total,"event_counts":dict(sorted(kinds.items())),"logical_sha256":digest,"hash_encoding":"sorted event_timestamp,event_id; canonical JSON plus newline","partitions":["event_month","event_name"],"files":inventory,"file_bytes":sum(f["bytes"] for f in inventory),"peak_batch_rows":peak_batch,"peak_social_input_rows":peak_server,"server_row_limit":server_row_limit,"duckdb_memory_limit_mb":256,"write_strategy":"sequential_month_event_type","max_open_partition_writers":1,"partition_count":partition_count,"peak_partition_rows":peak_partition_rows,"batch_size":batch_size,"elapsed_seconds":round(time.perf_counter()-started,3),"limitations":"Private candidate; batch event lists and whole single-server social input bounded by configuration, DuckDB memory setting is not process RSS limit. Full scale not certified."}
         (dest/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
         verify_parquet(dest,digest)
         if out.exists():raise FileExistsError(out)

@@ -17,6 +17,8 @@ def main():
         full=build(root/"full",300,202601,batch_size=50,reverse=True)
         assert full["logical_sha256"]==evidence["logical_sha256"]
         assert full["events"]==evidence["events"] and full["event_counts"]==evidence["event_counts"]
+        assert full["write_strategy"]=="sequential_month_event_type" and full["max_open_partition_writers"]==1
+        assert full["partition_count"]==len(full["files"]) and full["duckdb_memory_limit_mb"]==256
         # Changed batch boundary and traversal with the same complete population.
         small=build(root/"small",60,202601,batch_size=13)
         other=build(root/"other",60,202601,batch_size=37,reverse=True)
@@ -39,6 +41,6 @@ def main():
         except RuntimeError as e:assert "row budget" in str(e)
         else:raise AssertionError("server budget not enforced")
         assert not (root/"failed").exists() and not list(root.glob(".gamelens-*"))
-        report={"status":"PASS","universe":full["universe"],"players":300,"events":full["events"],"logical_sha256":full["logical_sha256"],"parquet_files":len(full["files"]),"parquet_bytes":full["file_bytes"],"peak_batch_rows":full["peak_batch_rows"],"peak_social_input_rows":full["peak_social_input_rows"],"duckdb_memory_limit_mb":full["duckdb_memory_limit_mb"],"full_reference_equivalence":True,"batch_boundary_equivalence":True,"overwrite_rejected":True,"corruption_rejected":True,"failed_build_cleaned":True,"elapsed_seconds":round(time.perf_counter()-start,3),"limitations":"SMOKE only. Per-batch and per-server Python lists; no measured process RSS, incremental append, resume, late arrivals or scale certification."}
+        report={"status":"PASS","universe":full["universe"],"players":300,"events":full["events"],"logical_sha256":full["logical_sha256"],"parquet_files":len(full["files"]),"parquet_bytes":full["file_bytes"],"peak_batch_rows":full["peak_batch_rows"],"peak_social_input_rows":full["peak_social_input_rows"],"duckdb_memory_limit_mb":full["duckdb_memory_limit_mb"],"write_strategy":full["write_strategy"],"max_open_partition_writers":full["max_open_partition_writers"],"peak_partition_rows":full["peak_partition_rows"],"full_reference_equivalence":True,"batch_boundary_equivalence":True,"overwrite_rejected":True,"corruption_rejected":True,"failed_build_cleaned":True,"elapsed_seconds":round(time.perf_counter()-start,3),"limitations":"SMOKE only. Per-batch and per-server Python lists; no measured process RSS, incremental append, resume, late arrivals or scale certification."}
     out=evidence_path.parent/"partitioned_evidence.json";out.write_text(json.dumps(report,indent=2)+"\n");print(json.dumps(report,indent=2))
 if __name__=="__main__":main()
