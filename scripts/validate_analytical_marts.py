@@ -7,6 +7,7 @@ import duckdb
 from analytical_marts import build_marts
 from measure_metrics import evaluate,coverage
 from canonical_config import read
+from validate_payback import focused as payback_focused,from_db as payback_reference
 from validate_forecast_baseline import validate as validate_forecast
 
 QUALIFIED={"level_started","level_completed","level_failed","level_abandoned","xp_earned","player_level_up","equipment_upgraded","mission_completed","coop_completed"}
@@ -64,7 +65,7 @@ def validate(db,reference,core):
         expected["rolling_d7_to_d30"]=ratio(sum(any(7<=(x-registered[p]).days<=30 for x in active[p]) for p in eligible),len(eligible))
         vals=evaluate(c,start,end)
         known={x["metric_id"] for x in read("contracts/metric_calculations_phase0c.json")}
-        assert len(vals)==98 and set(vals)<=known and "network_error_rate" not in vals
+        assert len(vals)==99 and set(vals)<=known and "network_error_rate" not in vals
         active_players=set(active);active_players={p for p in active_players if active[p]}
         orders=c.execute("SELECT player_id,gross_minor,sku_id FROM fact_purchase").fetchall()
         payer_gross=Counter()
@@ -172,6 +173,10 @@ def validate(db,reference,core):
         expected["progression_milestone_d14"]=ratio(sum(b is not None and a<=b<a+timedelta(days=14) for a,b in mature),len(mature))
         assert vals["guild_leave_rate"] is None  # no memberships before calendar start
         assert scalar("SELECT count(*) FROM feature_anchor_detail WHERE first_use_at<eligible_at")==0
+        assert payback_focused()
+        expected["payback_day"]=payback_reference(c,start,end,stop)
+        for window_start,window_end in ((start,start+timedelta(days=30)),(date(2025,7,1),date(2025,9,30)),(end,end)):
+            close(evaluate(c,window_start,window_end)["payback_day"],payback_reference(c,window_start,window_end,stop),"payback independent window")
         for key,v in expected.items():close(vals[key],v,key)
         cov=coverage(c,start,end)
         assert cov["ftue_registrations"]==len(registered) and cov["latency_sampled_sessions"]<=cov["latency_eligible_sessions"]
