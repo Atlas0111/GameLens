@@ -199,6 +199,12 @@ def validate(db,reference,core):
         sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"case_studies/C04"))
         from liveops_analysis import validate as validate_c04
         report["case_c04"]=validate_c04(c,vals,start,stop)
+        sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"case_studies/C05"))
+        from economy_analysis import validate as validate_c05
+        report["case_c05"]=validate_c05(c,vals,end)
+        sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"case_studies/C06"))
+        from growth_analysis import validate as validate_c06
+        report["case_c06"]=validate_c06(c,vals,stop)
         report["forecast_baseline"]=validate_forecast(c)
         report.update(status="PASS",candidate_metrics=len(vals),independent_metric_comparisons=len(expected),independent_metric_ids=sorted(expected),metric_ids=sorted(vals),pending_metric_ids=sorted(known-set(vals)),full_window_metrics=vals,coverage=cov,metric_window={"start":start.isoformat(),"end_inclusive":end.isoformat(),"as_of_exclusive":stop.isoformat(),"sku_id":"cosmetic_basic","currency_id":"gold","item_id":"cosmetic_basic","step_id":"movement","feature_id":"store"},inactive_player_days=scalar("SELECT count(*) FROM mart_player_daily WHERE NOT active"),qualified_player_days=len(actual),mature_retention_null_edges=True,limitations="18 candidate marts; all-market fixed observation vintage, no public export, no arbitrary segmentation. Metric execution is not production validation. Source lacks network error telemetry and feedback; feature use is an explicitly mapped candidate. One mart and remaining metrics blocked; no prediction results, dbt migration or full-scale acceptance.")
     return report
