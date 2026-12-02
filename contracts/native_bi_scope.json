@@ -1,0 +1,75 @@
+{
+  "version": "1.0.0",
+  "decision": "ADR-0005",
+  "status": "owner_approved_scope_runtime_unverified",
+  "report_count": 1,
+  "power_bi_service_required": false,
+  "web_domain_count": 12,
+  "publication": "private_only",
+  "source_contract": "contracts/static_query_phase0c.json",
+  "pages": [
+    {
+      "id": "executive",
+      "title": "Executive Overview",
+      "queries": [
+        "executive_daily"
+      ],
+      "metrics": [
+        "dau",
+        "gross_bookings",
+        "net_receipts",
+        "arpdau"
+      ]
+    },
+    {
+      "id": "monetization",
+      "title": "Monetization",
+      "queries": [
+        "revenue_daily"
+      ],
+      "metrics": [
+        "gross_bookings",
+        "refunds",
+        "tax_net",
+        "platform_fees_net",
+        "net_receipts"
+      ]
+    },
+    {
+      "id": "retention",
+      "title": "Retention",
+      "queries": [
+        "retention_cohort"
+      ],
+      "metrics": [
+        "d1_retention",
+        "d3_retention",
+        "d7_retention",
+        "d14_retention",
+        "d30_retention"
+      ]
+    },
+    {
+      "id": "product",
+      "title": "Product Analytics",
+      "queries": [
+        "activity_daily",
+        "activity_period"
+      ],
+      "metrics": [
+        "sessions",
+        "playtime_minutes",
+        "minutes_per_active",
+        "active_days_per_player"
+      ],
+      "limitation": "Pilot activity proxy only; add verified FTUE and progression extracts before final report acceptance."
+    }
+  ],
+  "runtime_acceptance": [
+    "local Power BI Desktop report opens and refreshes",
+    "Power Query imports approved exact-grain data",
+    "single-direction one-to-many dimensions; no fact-to-fact joins",
+    "DAX null and single-slice guards reconcile to SQL",
+    "four pages reviewed with synthetic label and as-of metadata"
+  ]
+}

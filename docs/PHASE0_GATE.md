@@ -21,3 +21,6 @@ See `PHASE0B_FEASIBILITY.md` for partial gate progress and two STANDARD recruitm
 
 ## Phase 0C review update
 See `PHASE0C_ACCEPTANCE_REVIEW.md` and `contracts/phase0_acceptance.json` for verified pilot evidence and current per-gate blockers. Original gate requirements remain in force; no formal freeze, Phase 1 entry or release approval.
+
+## Native BI scope update (2026-12-01)
+ADR-0005 narrows F07 to one four-page local report and SQL reconciliation; F07 remains open. Web remains the primary public surface. All other gates remain unchanged.

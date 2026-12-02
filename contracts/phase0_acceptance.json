@@ -100,11 +100,11 @@
     {
       "id": "F07",
       "status": "open",
-      "verified": "Power BI reference design only.",
+      "verified": "Owner approved compact native BI scope on 2026-12-01; existing isolated pilot export verified. Native report not yet executed.",
       "blockers": [
-        "No verified Power BI Desktop environment, import model, DAX measures or reconciliation."
+        "No verified Power BI Desktop environment, four-page report, Power Query import, relationships, DAX execution or SQL reconciliation."
       ],
-      "closure": "Validate local Power BI feasibility and approved extract, or obtain explicit owner-approved scope change."
+      "closure": "Validate one four-page local Power BI report (Executive, Monetization, Retention, Product Analytics) against the approved private extract, including guarded exact-grain measures. No Power BI Service deployment or twelve-domain native report required."
     },
     {
       "id": "F08",
@@ -126,5 +126,12 @@
       "Representative STANDARD resource and environment evidence; public suppression tests",
       "Power BI and Cloudflare prerequisites; ADR and owner acceptance"
     ]
+  },
+  "scope_revision": {
+    "id": "ADR-0005",
+    "date": "2026-12-01",
+    "native_bi_report_count": 1,
+    "public_primary_surface": "web",
+    "formal_acceptance_unchanged": true
   }
 }

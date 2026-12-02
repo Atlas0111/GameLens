@@ -1,0 +1,14 @@
+// Candidate measure definitions; validate in Power BI Desktop before acceptance.
+// JSON query assets are imported as tables of the same name.
+// ALL rows overlap detail rows. Never SUM across precomputed slice rows.
+
+DAU Exact = IF(COUNTROWS(executive_daily) = 1, SELECTEDVALUE(executive_daily[dau]), BLANK())
+Net Receipts USD Exact = IF(COUNTROWS(executive_daily) = 1, DIVIDE(SELECTEDVALUE(executive_daily[net_receipts]), 100), BLANK())
+ARPDAU USD Exact = IF(COUNTROWS(executive_daily) = 1, DIVIDE(SELECTEDVALUE(executive_daily[net_receipts]), 100 * SELECTEDVALUE(executive_daily[dau])), BLANK())
+
+Market Net Receipts USD Exact = IF(COUNTROWS(revenue_daily) = 1, DIVIDE(SELECTEDVALUE(revenue_daily[net_receipts]), 100), BLANK())
+
+Retention Exact = IF(COUNTROWS(retention_cohort) = 1 && SELECTEDVALUE(retention_cohort[mature]) = TRUE(), DIVIDE(SELECTEDVALUE(retention_cohort[numerator]), SELECTEDVALUE(retention_cohort[denominator])), BLANK())
+
+Minutes Per Active Exact = IF(COUNTROWS(activity_period) = 1, DIVIDE(SELECTEDVALUE(activity_period[playtime_minutes]), SELECTEDVALUE(activity_period[distinct_active_players])), BLANK())
+Active Days Per Player Exact = IF(COUNTROWS(activity_period) = 1, DIVIDE(SELECTEDVALUE(activity_period[active_player_days]), SELECTEDVALUE(activity_period[eligible_players])), BLANK())
