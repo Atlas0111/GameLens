@@ -27,7 +27,7 @@ jobs:
       - run: python scripts/validate_design.py
       - run: python scripts/validate_phase0_acceptance.py
       - name: Validate web design catalog (no npm install)
-        run: node --test frontend/scripts/catalog.test.mjs frontend/scripts/preview.test.mjs
+        run: node --test frontend/scripts/catalog.test.mjs frontend/scripts/preview.test.mjs frontend/scripts/case-model.test.mjs
       - name: Detect changed frontend files
         id: web-changes
         if: github.event_name == 'pull_request'
