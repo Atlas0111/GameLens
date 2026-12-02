@@ -1,0 +1,5 @@
+# Web presentation contract and Power BI showcase
+
+The owner approved a Web-first portfolio with a dedicated Power BI showcase on 2026-12-02. The showcase starts in fallback-only mode: four planned report pages, model/measure notes, no invented screenshots, no PBIX download and no live iframe. A reviewed Power BI Service public embed may be added only after verifying native runtime, tenant permission, the full underlying public dataset and model/hidden fields, and a release review. A future iframe must use the approved HTTPS app.powerbi.com/view URL, never an arbitrary user URL. Power BI Service remains optional.
+
+The private pilot adapter converts the five existing validated query assets to exact-grain presentation rows. It preserves genuine zero, undefined and immature states; displays USD from minor units; rejects incomplete, unknown and ambiguous slice requests. This is a UI-facing data contract, not a live API or public export. Existing legacy CI validates all converted rows and retains only a digest in bi_export_evidence.json. No new simulation, dependency or artifact. React/TypeScript/ECharts runtime and charts follow separately.

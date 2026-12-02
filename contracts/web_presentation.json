@@ -1,0 +1,47 @@
+{
+  "version": "1.0.0",
+  "decision": "ADR-0005",
+  "primary_surface": "web",
+  "power_bi_showcase": {
+    "route": "/power-bi",
+    "mode": "fallback_only",
+    "embed_url": null,
+    "approved_release_id": null,
+    "allowed_embed_origin": "https://app.powerbi.com",
+    "allowed_embed_path": "/view",
+    "fallback": {
+      "report_pages": [
+        "Executive Overview",
+        "Monetization",
+        "Retention",
+        "Product Analytics"
+      ],
+      "screenshots": [],
+      "report_download": null,
+      "show_model_and_measure_notes": true,
+      "status": "runtime_unverified"
+    },
+    "required_before_embed": [
+      "native_report_runtime_verified",
+      "approved_public_aggregate_dataset",
+      "report_model_and_hidden_fields_reviewed",
+      "tenant_publish_to_web_permission_verified",
+      "release_review_recorded"
+    ]
+  },
+  "private_preview": {
+    "source": "contracts/static_query_phase0c.json",
+    "publication": "private_only",
+    "queries": [
+      "executive_daily",
+      "activity_daily",
+      "activity_period",
+      "revenue_daily",
+      "retention_cohort"
+    ],
+    "unsupported_slice": "reject",
+    "null_state": "undefined_or_immature",
+    "money_display": "USD_minor_divide_by_100",
+    "aggregation": "exact_slice_only"
+  }
+}

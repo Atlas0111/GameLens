@@ -146,6 +146,8 @@ def main():
     first=export(db,dest);result=validate(dest)
     second=export(db,dest);assert first==second
     assert result==validate(dest)
+    from presentation_preview import validate as validate_presentation
+    result["presentation_preview"]=validate_presentation(dest)
     write(OUT/"bi_export_evidence.json",result)
     print(json.dumps(result,indent=2))
 if __name__=="__main__":main()
