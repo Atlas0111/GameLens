@@ -9,3 +9,6 @@ F07 remains open until native execution and reconciliation are recorded. The ini
 
 ## Consequences
 Reuse current exact-grain aggregate exports. No new CI artifacts, dependencies or simulator workload. The local native report must be built/tested in Power BI Desktop; static DAX and M are not a PBIX or proof of runtime execution. Public data still requires release review.
+
+## Presentation addendum (2026-12-02)
+Owner approved a dedicated Web Power BI Showcase: reviewed public iframe if permissions and release requirements are satisfied, otherwise approved screenshots/model/DAX notes and optional reviewed report download. Default fallback-only with no published assets. Service remains optional; F07 and release gates unchanged.

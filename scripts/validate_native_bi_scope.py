@@ -15,3 +15,10 @@ def validate_scope(scope,source,acceptance,metrics):
     assert next(g for g in acceptance["gates"] if g["id"]=="F07")["status"]=="open"
     assert acceptance["scope_revision"]["formal_acceptance_unchanged"] is True
     assert len(scope["runtime_acceptance"])==5
+
+    from pathlib import Path
+    import json,sys
+    root=Path(__file__).resolve().parents[1]
+    sys.path.insert(0,str(root/"publishing"))
+    from presentation_preview import validate_showcase
+    validate_showcase(json.loads((root/"contracts/web_presentation.json").read_text()),scope)
