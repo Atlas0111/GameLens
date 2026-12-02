@@ -15,6 +15,8 @@ npm run dev
 
 Catalog tests use built-in Node only. Browser routing uses normal anchors and path URLs; hosting must provide SPA fallback for direct navigation. Runtime/build and accessibility validation are outstanding. ECharts is deferred until reviewed chart contracts are ready. No changes to existing CI workload, no build artifacts uploaded, release remains blocked.
 
+CI preflight builds only PRs changing frontend files. If the reviewed lock is absent, it resolves a candidate lock, emits its JSON chunks into job logs (no artifact), attempts the build, and deliberately fails until the lock is committed. Normal backend PRs do not install npm dependencies. Production release remains blocked.
+
 ## Local private dashboard preview
 
 After generating and validating the existing isolated pilot export (`python publishing/export_pilot.py` from the repository root), run `python publishing/export_local_preview.py`. The command refuses stale evidence or an existing output and writes only ignored `build/phase0c/private_presentation_preview.json`. Start Vite bound to localhost and visit `/local-preview`; select that file. The route is development-only and restricted to loopback hostnames. The public design catalog never imports the preview JSON. The browser validates schema and slice coverage, not authenticity; do not serve the dev server publicly. KPI cards, ECharts daily trends, retention heatmap, exact period and region/market/platform filters, and table alternatives are candidates. ECharts 5.6.0 is pinned provisionally; npm lock, full build and browser test still required. No new CI artifact or simulation. No revenue bridge yet (separate case evidence contract needed).

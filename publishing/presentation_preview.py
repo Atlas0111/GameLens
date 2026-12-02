@@ -1,5 +1,6 @@
 """Exact-grain presentation adapter for private verified pilot assets."""
 import hashlib,json,math
+from datetime import date
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -21,10 +22,22 @@ def validate_showcase(config,scope):
     require(len(set(b["required_before_embed"]))==5,"embed prerequisites incomplete")
 
 def presentation_rows(contract,query,payload):
-    require(payload["query_id"]==query["id"],"query mismatch")
+    require(set(payload)=={"query_id","rows"} and payload["query_id"]==query["id"] and isinstance(payload["rows"],list),"query mismatch")
     grain=query["grain"];metrics=query["metrics"]
+    allowed_fields=set(grain)|set(metrics)|set(query.get("support",[]))
+    if query["id"]=="retention_cohort":
+        allowed_fields=set(grain)|{"metric_id","mature","numerator","denominator","value"}
+    start=date.fromisoformat(contract["start"]);end=date.fromisoformat(contract["as_of"])
     seen=set();out=[]
     for row in payload["rows"]:
+        require(isinstance(row,dict) and set(row)==allowed_fields,"unexpected source fields")
+        for k in set(grain)&{"date","registration_date","start","end"}:
+            require(type(row[k]) is str,"invalid date type")
+            day=date.fromisoformat(row[k])
+            require(start<=day<=end and day.isoformat()==row[k],"observation date outside vintage")
+        if query["id"]=="retention_cohort":
+            require(type(row["age_day"]) is int and type(row["mature"]) is bool,"invalid maturity fields")
+            require(row["metric_id"]==f"d{row['age_day']}_retention","cohort metric identity mismatch")
         key=tuple(row[k] for k in grain)
         require(key not in seen,"ambiguous exact slice")
         seen.add(key)
@@ -41,6 +54,8 @@ def presentation_rows(contract,query,payload):
                 raw=row[metric];state="undefined" if raw is None else "observed"
             require(raw is None or (type(raw) in (int,float) and math.isfinite(raw)),"invalid metric value")
             unit=contract["metric_units"][metric]
+            require(raw is None or unit!="ratio" or 0<=raw<=1,"ratio outside bounds")
+            require(raw is None or unit!="count" or (type(raw) is int and raw>=0),"invalid count")
             display=raw/100 if raw is not None and unit=="USD_minor" else raw
             values[metric]={"value":display,"unit":"USD" if unit=="USD_minor" else unit,"state":state}
         require(bool(values),"no recognized metric")
@@ -70,6 +85,12 @@ def validate_preview(dest,contract,config):
                 if expected is not None and contract["metric_units"][metric]=="USD_minor":expected/=100
                 require(v["value"]==expected,"display conversion mismatch")
         payloads[qid]=p
+        if source["rows"]:
+            original=source["rows"][0]
+            for bad in (dict(source,rows=[dict(original,player_id="not_allowed")]),dict(source,rows=[original,original])):
+                try:presentation_rows(contract,q,bad)
+                except ValueError:pass
+                else:raise AssertionError("invalid source shape accepted")
     for invalid in ({},{"date":"2024-02-01","platform":"PC"}):
         try:exact_slice(payloads["executive_daily"],invalid)
         except ValueError:pass
