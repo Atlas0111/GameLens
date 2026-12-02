@@ -91,6 +91,8 @@ def main():
         m["case_"+cid.lower()]["linked_experiment_decisions"]=[r for r in matrix["rows"] if cid in r["cases"]]
     from generate_case_delivery import verify_candidate
     m["case_delivery_generation"]=verify_candidate(m,read("contracts/cases.json"),out)
+    from validate_advanced_analytics import validate as validate_advanced_analytics
+    m["advanced_analytics_review"]=validate_advanced_analytics(m,accept)
     tmp=path.with_suffix(".tmp");tmp.write_text(json.dumps(m,indent=2,allow_nan=False)+"\n");tmp.replace(path)
     print(json.dumps({k:v for k,v in out.items() if k!="metrics"},indent=2))
 def self_test():
