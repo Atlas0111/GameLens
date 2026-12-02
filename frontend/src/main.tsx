@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { StrictMode, lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import catalog from './generated/catalog.json';
 import './styles.css';
@@ -10,6 +10,7 @@ const cases = catalog.cases;
 const path = window.location.pathname.replace(/\/+$/, '') || '/';
 const selectedDomain = domains.find(d => domainPath(d.id) === path);
 const selectedCase = cases.find(c => casePath(c.id) === path);
+const PrivatePreview = import.meta.env.DEV && ['localhost','127.0.0.1','[::1]'].includes(window.location.hostname) ? lazy(() => import('./PrivatePreview')) : null;
 const isActive = (href: string) => href === path ? 'page' as const : undefined;
 
 function LinkCard({ href, id, title, description }: { href: string; id: string; title: string; description: string }) {
@@ -25,6 +26,7 @@ function CaseGrid() {
   return <div className="card-grid">{cases.map(c => <LinkCard key={c.id} href={casePath(c.id)} id={c.id} title={c.title} description={c.question}/>)}</div>;
 }
 function Content() {
+  if (path === '/local-preview' && PrivatePreview) return <Suspense fallback={<p>Loading local preview…</p>}><PrivatePreview/></Suspense>;
   if (path === '/') return <>
     <section className="hero"><span className="eyebrow">PROJECT AETHER / SYNTHETIC GAME ANALYTICS</span><h1>Game Product & Commercial Intelligence</h1><p>Explore the analytical design of a fictional cross-platform live-service RPG. From player lifecycle to commercial performance and experimentation.</p><div className="actions"><a className="primary" href="/domains">Explore business domains</a><a className="secondary" href="/cases">Flagship case studies</a></div></section>
     <div className="scope-grid">{[[domains.length,'Business domains'],[cases.length,'Flagship cases'],[catalog.powerBi.pages.length,'Planned BI pages']].map(([n,t]) => <div className="scope" key={t}><b>{n}</b><span>{t}</span></div>)}</div>
