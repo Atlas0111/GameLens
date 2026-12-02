@@ -20,6 +20,7 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.12.16'
@@ -27,6 +28,41 @@ jobs:
       - run: python scripts/validate_phase0_acceptance.py
       - name: Validate web design catalog (no npm install)
         run: node --test frontend/scripts/catalog.test.mjs
+      - name: Detect changed frontend files
+        id: web-changes
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          test "$(git rev-parse HEAD^1)" = "$BASE_SHA"
+          if git diff --quiet "$BASE_SHA" HEAD -- frontend/; then
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        if: steps.web-changes.outputs.changed == 'true'
+        with:
+          node-version: '22.16.0'
+      - name: Frontend reproducibility and build gate
+        if: steps.web-changes.outputs.changed == 'true'
+        working-directory: frontend
+        run: |
+          set -euo pipefail
+          node --version
+          npm --version
+          generated=false
+          if [ ! -f package-lock.json ]; then
+            npm install --package-lock-only --ignore-scripts --no-audit --no-fund --fetch-retries=1 --fetch-timeout=15000
+            python -c 'import json; s=json.dumps(json.load(open("package-lock.json")),ensure_ascii=True,separators=(",",":")); print("GAME_LENS_LOCK_BEGIN"); [print("GAME_LENS_LOCK_CHUNK "+s[i:i+1000]) for i in range(0,len(s),1000)]; print("GAME_LENS_LOCK_END")'
+            generated=true
+          fi
+          npm ci --ignore-scripts --no-audit --no-fund --fetch-retries=1 --fetch-timeout=15000
+          npm run build
+          if [ "$generated" = true ]; then
+            echo "Commit and review the generated lock before merge."
+            exit 1
+          fi
       - run: python -m compileall -q scripts simulator pilot publishing
       - name: Install locked runtime
         if: github.event_name == 'pull_request'
