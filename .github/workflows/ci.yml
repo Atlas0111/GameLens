@@ -25,6 +25,8 @@ jobs:
           python-version: '3.12.16'
       - run: python scripts/validate_design.py
       - run: python scripts/validate_phase0_acceptance.py
+      - name: Validate web design catalog (no npm install)
+        run: node --test frontend/scripts/catalog.test.mjs
       - run: python -m compileall -q scripts simulator pilot publishing
       - name: Install locked runtime
         if: github.event_name == 'pull_request'
