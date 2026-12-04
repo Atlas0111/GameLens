@@ -26,6 +26,7 @@ jobs:
           python-version: '3.12.16'
       - run: python scripts/validate_design.py
       - run: python scripts/validate_phase0_acceptance.py
+      - run: python scripts/audit_current_acceptance.py --self-test
       - run: python scripts/validate_native_bi_blueprint.py
       - name: Validate web design catalog (no npm install)
         run: node --test frontend/scripts/catalog.test.mjs frontend/scripts/preview.test.mjs frontend/scripts/case-model.test.mjs frontend/scripts/extended-case-model.test.mjs frontend/scripts/scope.test.mjs frontend/scripts/domain-snapshot.test.mjs frontend/scripts/metric-presentation.test.mjs frontend/scripts/workspace.test.mjs frontend/scripts/product-evidence.test.mjs frontend/scripts/catalog-search.test.mjs frontend/scripts/production-guard.test.mjs frontend/scripts/release-manifest.test.mjs
@@ -299,6 +300,8 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
       - run: python scripts/validate_measurement_coverage.py
         if: github.event_name != 'push'
+      - run: python scripts/audit_current_acceptance.py
+        if: github.event_name == 'pull_request'
       - run: python scripts/validate_artifact_budget.py
         if: github.event_name == 'pull_request'
       - run: python scripts/ci_evidence_shards.py --self-test
@@ -423,4 +426,4 @@ jobs:
             build/phase0c/warehouse_pilot_evidence.json
             build/phase0c/bi_export_evidence.json
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 3
