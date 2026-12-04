@@ -19,3 +19,5 @@ pilot/dbt/.user.yml
 warehouse/pilot_dbt/target/
 warehouse/pilot_dbt/logs/
 warehouse/pilot_dbt/.user.yml
+
+frontend/src/generated/
