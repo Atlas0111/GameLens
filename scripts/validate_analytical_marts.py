@@ -221,6 +221,8 @@ def validate(db,reference,core):
         sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"case_studies/C07"))
         from experience_analysis import validate as validate_c07
         report["case_c07"]=validate_c07(c,vals)
+        from experience_scenario import from_db as validate_experience_scenario
+        report["experience_observation_fixture"]=validate_experience_scenario(c,active,end,report["universe"])
         report["forecast_baseline"]=validate_forecast(c)
         from forecast_candidate import validate as validate_candidate_forecast
         report["forecast_candidate"]=validate_candidate_forecast(c,report["forecast_baseline"])

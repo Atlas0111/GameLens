@@ -10,7 +10,8 @@ export function parseSnapshot(raw,domains){
  const seen=new Set();
  for(const r of raw.rows){
   need(r&&Object.keys(r).sort().join()==="contexts,domain,id,independent,state,value"&&expected.get(r.id)===r.domain&&!seen.has(r.id)&&typeof r.independent==="boolean","Unexpected metric row");seen.add(r.id);
-  need(Array.isArray(r.contexts)&&new Set(r.contexts).size===r.contexts.length&&r.contexts.every(x=>["integrated_private_sql","forecast_holdout_fixture","E01_observed_fixture","E07_observed_fixture"].includes(x)),"Invalid execution context");
+  need(Array.isArray(r.contexts)&&new Set(r.contexts).size===r.contexts.length&&r.contexts.every(x=>["integrated_private_sql","forecast_holdout_fixture","E01_observed_fixture","E07_observed_fixture","experience_observation_fixture"].includes(x)),"Invalid execution context");
+  if(r.contexts.includes("experience_observation_fixture"))need(r.domain==="M10"&&["network_error_rate","support_ticket_rate","survey_rating_mean","survey_response_rate"].includes(r.id)&&r.contexts.length===1,"Invalid experience context ownership");
   const sql=r.contexts.includes("integrated_private_sql");
   if(sql){need(r.contexts.length===1&&((r.state==="observed"&&typeof r.value==="number"&&Number.isFinite(r.value))||(r.state==="undefined"&&r.value===null)),"Invalid SQL value")}
   else need(r.value===null&&r.state===(r.contexts.length?"separate_context":"not_executed")&&(r.contexts.length>0||r.independent===false),"Invalid absent metric");

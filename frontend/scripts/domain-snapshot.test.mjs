@@ -14,3 +14,7 @@ test('reject duplicated or wrongly owned metrics and invalid vintage',()=>{
  const b=fixture();b.rows[0].domain='M99';assert.throws(()=>parseSnapshot(b,domains),/metric row/);
  const c=fixture();c.window.as_of_exclusive=c.window.end_inclusive;assert.throws(()=>parseSnapshot(c,domains),/vintage/);
 });
+
+test('experience scenario never masquerades as integrated SQL',()=>{
+ const f=fixture(),r=f.rows.find(r=>r.id==='network_error_rate');Object.assign(r,{state:'separate_context',contexts:['experience_observation_fixture'],independent:true});assert.doesNotThrow(()=>parseSnapshot(f,domains));r.value=.25;assert.throws(()=>parseSnapshot(f,domains),/absent metric/);r.value=null;const wrong=f.rows.find(r=>r.id==='dau');Object.assign(wrong,{state:'separate_context',contexts:['experience_observation_fixture']});assert.throws(()=>parseSnapshot(f,domains),/experience context ownership/);
+});
