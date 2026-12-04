@@ -15,7 +15,7 @@ export function checkEnvelope(raw){
  if(!raw||raw.schema!=="private_workspace_v1"||raw.synthetic!==true||raw.publication!=="private_only"||Object.keys(raw).sort().join()!=="cases,publication,schema,snapshot,source_sha256,synthetic")throw Error("Invalid workspace envelope");
  const h=raw.source_sha256;
  if(!h||Object.keys(h).sort().join()!=="E01,E07,marts"||!Object.values(h).every(x=>typeof x==="string"&&/^[a-f0-9]{64}$/.test(x)))throw Error("Invalid evidence provenance");
- if(raw.cases?.schema!=="private_case_charts_v2")throw Error("Workspace requires v2 case charts");
+ if(!["private_case_charts_v2","private_case_charts_v3"].includes(raw.cases?.schema))throw Error("Workspace requires v2 or v3 case charts");
  return raw;
 }
 export function parseWorkspace(raw,domains){
