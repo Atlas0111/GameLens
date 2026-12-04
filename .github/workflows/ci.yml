@@ -77,6 +77,7 @@ jobs:
         if: github.event_name == 'pull_request'
       - run: python scripts/validate_sql_preflight.py
         if: github.event_name == 'pull_request'
+      - run: python scripts/validate_public_candidate_review.py
       - run: python scripts/validate_retention_suppression.py
         if: github.event_name == 'pull_request'
       - run: python scripts/validate_experiment_measurement.py
@@ -193,6 +194,7 @@ jobs:
       - run: python scripts/validate_warehouse_pilot.py
       - run: python publishing/export_pilot.py
       - run: python scripts/validate_native_bi_blueprint.py --reconcile
+      - run: python publishing/public_candidate_review.py
       - run: python scripts/ci_evidence_shards.py --stage legacy
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -290,6 +292,7 @@ jobs:
         if: github.event_name == 'pull_request'
       - run: python publishing/export_pilot.py
       - run: python scripts/validate_native_bi_blueprint.py --reconcile
+      - run: python publishing/public_candidate_review.py
         if: github.event_name == 'pull_request'
       - run: python scripts/benchmark_phase0c.py
         if: github.event_name == 'workflow_dispatch'
