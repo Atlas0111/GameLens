@@ -3,9 +3,10 @@ import {resolve,relative,join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {verifyFiles} from './production-guard.mjs';
-const root=fileURLToPath(new URL('../dist/',import.meta.url));
-const files={},manifest=[];
+export function inspectDist(root=fileURLToPath(new URL('../dist/',import.meta.url))){
+const files=Object.create(null),manifest=[];
 let total=0;
+if(lstatSync(root).isSymbolicLink())throw Error('Symlink production root');
 function walk(dir){
  for(const name of readdirSync(dir).sort()){
   const full=join(dir,name),s=lstatSync(full);
@@ -18,4 +19,8 @@ function walk(dir){
  }
 }
 walk(root);verifyFiles(files);
-console.log(JSON.stringify({status:'PASS',scope:'design_only_not_approved',files:manifest.length,bytes:total,manifest_sha256:createHash('sha256').update(JSON.stringify(manifest)).digest('hex'),deployment_authorized:false}));
+return {files:manifest,bytes:total,manifest_sha256:createHash('sha256').update(JSON.stringify(manifest)).digest('hex')};
+}
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+ const result=inspectDist();console.log(JSON.stringify({status:'PASS',scope:'design_only_not_approved',files:result.files.length,bytes:result.bytes,manifest_sha256:result.manifest_sha256,deployment_authorized:false}));
+}

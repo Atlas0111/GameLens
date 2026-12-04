@@ -14,7 +14,8 @@
     "preview": "vite preview",
     "test:catalog": "node --test scripts/catalog.test.mjs",
     "test:preview": "node --test scripts/preview.test.mjs",
-    "verify:dist": "node scripts/verify-dist.mjs"
+    "verify:dist": "node scripts/verify-dist.mjs",
+    "review:manifest": "node scripts/review-manifest.mjs"
   },
   "dependencies": {
     "react": "^19.2.0",
