@@ -52,7 +52,7 @@ jobs:
           node --version
           npm --version
           generated=false
-          if [ ! -f package-lock.json ]; then
+          if ! node -e 'const fs=require("node:fs");const p=require("./package.json");const l=fs.existsSync("package-lock.json")?require("./package-lock.json").packages?.[""]:null;const eq=(a,b)=>JSON.stringify(Object.entries(a||{}).sort())===JSON.stringify(Object.entries(b||{}).sort());process.exit(l&&eq(p.dependencies,l.dependencies)&&eq(p.devDependencies,l.devDependencies)?0:1)'; then
             npm install --package-lock-only --ignore-scripts --no-audit --no-fund --fetch-retries=1 --fetch-timeout=15000
             python -c 'import json; s=json.dumps(json.load(open("package-lock.json")),ensure_ascii=True,separators=(",",":")); print("GAME_LENS_LOCK_BEGIN"); [print("GAME_LENS_LOCK_CHUNK "+s[i:i+1000]) for i in range(0,len(s),1000)]; print("GAME_LENS_LOCK_END")'
             generated=true
