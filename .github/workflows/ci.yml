@@ -27,7 +27,7 @@ jobs:
       - run: python scripts/validate_design.py
       - run: python scripts/validate_phase0_acceptance.py
       - name: Validate web design catalog (no npm install)
-        run: node --test frontend/scripts/catalog.test.mjs frontend/scripts/preview.test.mjs frontend/scripts/case-model.test.mjs frontend/scripts/extended-case-model.test.mjs frontend/scripts/scope.test.mjs frontend/scripts/domain-snapshot.test.mjs frontend/scripts/metric-presentation.test.mjs
+        run: node --test frontend/scripts/catalog.test.mjs frontend/scripts/preview.test.mjs frontend/scripts/case-model.test.mjs frontend/scripts/extended-case-model.test.mjs frontend/scripts/scope.test.mjs frontend/scripts/domain-snapshot.test.mjs frontend/scripts/metric-presentation.test.mjs frontend/scripts/workspace.test.mjs
       - name: Detect changed frontend files
         id: web-changes
         if: github.event_name == 'pull_request'
@@ -383,6 +383,9 @@ jobs:
       - name: Verify domain snapshot against existing metric evidence (no export)
         if: github.event_name == 'pull_request'
         run: python scripts/export_domain_snapshot.py --verify
+      - name: Verify unified private workspace (no export)
+        if: github.event_name == 'pull_request'
+        run: python scripts/export_workspace.py --verify
       - run: python scripts/validate_artifact_budget.py
         if: github.event_name == 'pull_request'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
