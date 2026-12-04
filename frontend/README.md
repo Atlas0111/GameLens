@@ -38,3 +38,7 @@ The design catalog now exposes explicitly allowlisted registry methods, decision
 ## Twelve-domain metric snapshots
 
 Run `python scripts/export_domain_snapshot.py` after existing validated CI evidence is available locally. Select the ignored `build/phase0c/private_domain_snapshot.json` at `/local-domain-snapshot?domain=M01` (all M01–M12 supported). Uses the full registered metric partition and fixed integrated SQL vintage; forecast/experiment values remain in their separate chart contexts. Observed zero, undefined, separate and unexecuted states are distinct. Known monetary inputs display USD and confirmed ratios display percentages; remaining numeric values retain source units. The design job verifies against existing evidence over stdin without creating artifacts. No public release, segmentation or browser validation implied.
+
+## Metric display dictionary
+
+All 119 registry IDs have explicit presentation-unit metadata. Integrated SQL monetary outputs are converted from minor USD units once; fractions are shown as percentages, ROAS and source/sink ratios as multiples, durations in defined units. Context-specific forecast/experiment estimands are not converted without a target-specific definition. Search, evidence-state filters and independent-comparison filters change table visibility only, never metric populations or KPI values. Definition, mart, aggregation and registry version are available per metric. No added dependency or artifact.
