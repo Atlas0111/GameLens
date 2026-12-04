@@ -13,3 +13,5 @@ main{min-width:0;padding:clamp(20px,4vw,54px);max-width:1500px;width:100%;margin
 .design-detail{margin-top:20px}.design-detail h2{margin:0 0 6px;font-size:1.15rem}.metric-tags{display:flex;flex-wrap:wrap;gap:8px}.metric-tags code{padding:4px 8px;border:1px solid var(--border);border-radius:5px;color:var(--blue);font-size:.76rem;overflow-wrap:anywhere;max-width:100%}.design-detail p strong{color:#e8edf6}.design-detail .actions{margin-top:12px}
 
 .snapshot-value{font-size:clamp(1rem,2vw,1.6rem)!important;overflow-wrap:anywhere;margin:8px 0}.snapshot-table{overflow:auto;max-height:620px}
+
+.independent-filter{display:flex;align-items:center;gap:6px;font-size:.85rem}.preview-filter input{background:#10151e;color:inherit;border:1px solid #52617a;border-radius:5px;padding:8px;max-width:100%}.snapshot-table details p{max-width:340px;white-space:normal;font-size:.8rem}
