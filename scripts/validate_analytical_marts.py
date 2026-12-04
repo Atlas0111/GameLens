@@ -9,6 +9,7 @@ from measure_metrics import evaluate,coverage
 from canonical_config import read
 from validate_payback import focused as payback_focused,from_db as payback_reference
 from validate_forecast_baseline import validate as validate_forecast
+from independent_fact_metrics import reference as independent_fact_reference
 
 QUALIFIED={"level_started","level_completed","level_failed","level_abandoned","xp_earned","player_level_up","equipment_upgraded","mission_completed","coop_completed"}
 def close(a,b,label):
@@ -177,6 +178,9 @@ def validate(db,reference,core):
         expected["payback_day"]=payback_reference(c,start,end,stop)
         for window_start,window_end in ((start,start+timedelta(days=30)),(date(2025,7,1),date(2025,9,30)),(end,end)):
             close(evaluate(c,window_start,window_end)["payback_day"],payback_reference(c,window_start,window_end,stop),"payback independent window")
+        extra=independent_fact_reference(c,registered,active,start,end)
+        assert not set(extra)&set(expected) and set(extra)<=set(vals)
+        expected.update(extra)
         for key,v in expected.items():close(vals[key],v,key)
         cov=coverage(c,start,end)
         assert cov["ftue_registrations"]==len(registered) and cov["latency_sampled_sessions"]<=cov["latency_eligible_sessions"]
