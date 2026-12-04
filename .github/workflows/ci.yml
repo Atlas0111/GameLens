@@ -28,7 +28,7 @@ jobs:
       - run: python scripts/validate_phase0_acceptance.py
       - run: python scripts/validate_native_bi_blueprint.py
       - name: Validate web design catalog (no npm install)
-        run: node --test frontend/scripts/catalog.test.mjs frontend/scripts/preview.test.mjs frontend/scripts/case-model.test.mjs frontend/scripts/extended-case-model.test.mjs frontend/scripts/scope.test.mjs frontend/scripts/domain-snapshot.test.mjs frontend/scripts/metric-presentation.test.mjs frontend/scripts/workspace.test.mjs frontend/scripts/product-evidence.test.mjs frontend/scripts/catalog-search.test.mjs
+        run: node --test frontend/scripts/catalog.test.mjs frontend/scripts/preview.test.mjs frontend/scripts/case-model.test.mjs frontend/scripts/extended-case-model.test.mjs frontend/scripts/scope.test.mjs frontend/scripts/domain-snapshot.test.mjs frontend/scripts/metric-presentation.test.mjs frontend/scripts/workspace.test.mjs frontend/scripts/product-evidence.test.mjs frontend/scripts/catalog-search.test.mjs frontend/scripts/production-guard.test.mjs
       - name: Detect changed frontend files
         id: web-changes
         if: github.event_name == 'pull_request'
@@ -36,7 +36,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           test "$(git rev-parse HEAD^1)" = "$BASE_SHA"
-          if git diff --quiet "$BASE_SHA" HEAD -- frontend/; then
+          if git diff --quiet "$BASE_SHA" HEAD -- frontend/ contracts/domains.json contracts/cases.json contracts/web_presentation.json contracts/native_bi_blueprint.json contracts/static_query_phase0c.json contracts/metrics.json contracts/metric_presentation_units.json; then
             echo 'changed=false' >> "$GITHUB_OUTPUT"
           else
             echo 'changed=true' >> "$GITHUB_OUTPUT"
