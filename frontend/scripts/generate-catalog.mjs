@@ -17,6 +17,7 @@ export function catalog(domains, cases, presentation) {
     require(Array.isArray(a) && a.length > 0 && new Set(a).size === a.length && a.every(x => known.has(x)), 'Invalid catalog links');
     return a;
   };
+  const metrics = a => { require(Array.isArray(a) && a.length > 0 && new Set(a).size === a.length && a.every(x => typeof x === 'string' && /^[a-z][a-z0-9_]*$/.test(x)), 'Invalid metric IDs'); return a; };
   const b = presentation.power_bi_showcase;
   require(b.mode === 'fallback_only' && b.embed_url === null && b.approved_release_id === null, 'Public embed not reviewed');
   require(b.fallback.status === 'runtime_unverified' && b.fallback.screenshots.length === 0 && b.fallback.report_download === null, 'Unapproved showcase asset');
@@ -25,8 +26,8 @@ export function catalog(domains, cases, presentation) {
   // Explicit allowlist: no results, private evidence, raw identifiers or arbitrary URLs.
   return {
     schema: 'design_catalog_v1', synthetic: true, release: 'not_approved',
-    domains: domains.map(x => ({ id: x.id, title: text(x.title), decision: text(x.decision), cases: links(x.cases, c) })),
-    cases: cases.map(x => ({ id: x.id, title: text(x.title), question: text(x.question), domains: links(x.domains, d) })),
+    domains: domains.map(x => ({ id: x.id, title: text(x.title), decision: text(x.decision), cases: links(x.cases, c), metrics: metrics(x.metrics), visuals: text(x.visuals), filters: text(x.filters), acceptance: text(x.acceptance) })),
+    cases: cases.map(x => ({ id: x.id, title: text(x.title), question: text(x.question), domains: links(x.domains, d), stakeholder: text(x.stakeholder), methods: text(x.methods), validation: text(x.validation), decision: text(x.decision), metrics: metrics(x.metrics) })),
     powerBi: { pages, status: 'runtime_unverified' }
   };
 }

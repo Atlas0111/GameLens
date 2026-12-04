@@ -30,3 +30,7 @@ After running the existing data/design validation with final advanced analytics 
 The v2 local case export adds C04 matched windows, C05 currency stress, C06 mature D90 ROAS and budget stress, C07 reliability/coverage and C08 matched MAE comparisons. Separate metric units and exact slices; no public release or model promotion. Existing v1 exports still display C01–C03 and M12. Regenerate the ignored local export after removing the previous file. No new dependencies or CI artifacts.
 
 The existing design job runs `python scripts/export_local_case_charts.py --verify` against its validated analytical evidence. It passes the private bundle to Node over stdin and checks converted panel counts and finite/null values without creating preview files or changing artifact storage. This tests data transformation, not browser rendering.
+
+## Case and domain navigation
+
+The design catalog now exposes explicitly allowlisted registry methods, decision standards, validation criteria and metric IDs (not observations). Local development links target selected case charts or the three existing pilot dashboard scopes (M01, M02, M05). M12 has its own experimental evidence scope. Other domains link related private case previews; that is not full dashboard coverage. Invalid or duplicate scope parameters are rejected; input files remain in memory and must be selected again after route navigation. File read races are ignored. Production builds retain design-only pages and no local-preview links. No new dependency or artifact.
