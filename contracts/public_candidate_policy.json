@@ -1,0 +1,31 @@
+{
+  "schema": "public_candidate_policy_v1",
+  "status": "candidate_not_approved",
+  "publication_allowed": false,
+  "source_contract": "contracts/static_query_phase0c.json",
+  "universe": "aether-phase0c-pilot-v1",
+  "start": "2024-02-01",
+  "as_of": "2024-02-21",
+  "allowed_queries": [
+    {
+      "id": "retention_d7_all",
+      "source": "retention_cohort",
+      "metric_id": "d7_retention",
+      "registration_region": "ALL",
+      "age_day": 7,
+      "grain": [
+        "registration_date"
+      ],
+      "minimum_cell_size": 20,
+      "rounding_percentage_points": 5,
+      "fields": [
+        "registration_date",
+        "value",
+        "status"
+      ]
+    }
+  ],
+  "cross_query_policy": "deny_all_other_queries_totals_subgroups_ages",
+  "history_policy": "deny_candidate_if_prior_release_same_universe_or_history_unverified",
+  "limitations": "Fixed vintage, one outcome and disjoint registration cohorts only. No public release, no claim of immunity to external linkage, no approval of additional data."
+}
