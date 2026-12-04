@@ -54,3 +54,7 @@ Case chart v3 adds reconciled mutually exclusive D1 outcomes, distinct-denominat
 ## Responsive navigation and chart presentation
 
 Search the domain/case catalog by ID, title, decision text or metric ID. Compact screens use a keyboard-accessible menu, with local-only links still restricted to the development environment. Chart and table layout adapts to narrow widths, and the pilot ECharts instance is retained across option updates. Search only filters design metadata; no data recomputation. Browser viewport and keyboard checks remain required; no native runtime or release approval.
+
+## Production build isolation
+
+`npm run build` now inspects the rendered Vite module graph and checks the final static output. Only explicit design modules, React runtime and compiled HTML/CSS/JS plus the exact Pages security headers are allowed. The verifier prints counts and a manifest digest, creates no artifact, and rejects private payload markers and source maps. See `docs/CLOUDFLARE_PAGES_READINESS.md`. Release remains blocked; no deploy has been performed.
