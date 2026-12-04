@@ -21,6 +21,14 @@ def main():
           "revenue":{"before_minor":c1["before"]["gross_minor"],"after_minor":c1["after"]["gross_minor"],"bridge":c1["bridge"]},
           "survival":c2["first_churn_survival"],"funnel":c3["ordered_funnel"],
           "experiments":[{k:r[k] for k in ("experiment","primary_metric","randomized_unit","observed_fixture_available","effect","ci","ship_eligible")} for r in matrix["rows"]]}
+    data["schema"]="private_case_charts_v2"
+    data["extended"]={
+        "liveops":m["case_c04"]["mature_nonempty_event_windows"],
+        "economy":m["case_c05"]["currency_flow_sensitivity"]["scenarios"],
+        "acquisition":m["case_c06"]["channel_age_economics"],
+        "budget":m["case_c06"]["budget_scenarios"]["universe_scenarios"],
+        "reliability":m["case_c07"]["reliability_segments"],
+        "forecast":m["case_c08"]["forecast_candidate_comparison"]}
     path=base/"private_case_charts.json"
     with path.open("x",encoding="utf-8") as f:f.write(encode(data))
     print("Private chart payload written under ignored build/; never publish or upload.")
