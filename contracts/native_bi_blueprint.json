@@ -1,0 +1,397 @@
+{
+  "schema": "native_bi_blueprint_v1",
+  "status": "runtime_unverified",
+  "publication": "private_only",
+  "report_count": 1,
+  "service_required": false,
+  "relationships": "one_to_many_single_direction",
+  "facts": [
+    {
+      "id": "executive_daily",
+      "grain": [
+        "date"
+      ],
+      "fields": {
+        "date": "date",
+        "dau": "int64",
+        "gross_bookings": "int64",
+        "refunds": "int64",
+        "net_receipts": "int64",
+        "arpdau": "number"
+      },
+      "derived": []
+    },
+    {
+      "id": "activity_daily",
+      "grain": [
+        "date",
+        "registration_region"
+      ],
+      "fields": {
+        "date": "date",
+        "registration_region": "text",
+        "dau": "int64",
+        "sessions": "int64",
+        "playtime_minutes": "number"
+      },
+      "derived": []
+    },
+    {
+      "id": "activity_period",
+      "grain": [
+        "start",
+        "end",
+        "registration_region"
+      ],
+      "fields": {
+        "start": "date",
+        "end": "date",
+        "registration_region": "text",
+        "sessions": "int64",
+        "playtime_minutes": "number",
+        "minutes_per_active": "number",
+        "active_days_per_player": "number",
+        "distinct_active_players": "int64",
+        "eligible_players": "int64",
+        "active_player_days": "int64"
+      },
+      "derived": [
+        "period"
+      ]
+    },
+    {
+      "id": "revenue_daily",
+      "grain": [
+        "date",
+        "market",
+        "platform"
+      ],
+      "fields": {
+        "date": "date",
+        "market": "text",
+        "platform": "text",
+        "gross_bookings": "int64",
+        "refunds": "int64",
+        "tax_net": "int64",
+        "platform_fees_net": "int64",
+        "net_receipts": "int64"
+      },
+      "derived": []
+    },
+    {
+      "id": "retention_cohort",
+      "grain": [
+        "registration_date",
+        "registration_region",
+        "age_day"
+      ],
+      "fields": {
+        "registration_date": "date",
+        "registration_region": "text",
+        "age_day": "int64",
+        "metric_id": "text",
+        "mature": "logical",
+        "numerator": "int64",
+        "denominator": "int64",
+        "value": "number"
+      },
+      "derived": []
+    }
+  ],
+  "dimensions": [
+    {
+      "id": "DimDate",
+      "key": "date",
+      "type": "date",
+      "source": "executive_daily",
+      "column": "date",
+      "targets": [
+        [
+          "executive_daily",
+          "date"
+        ],
+        [
+          "activity_daily",
+          "date"
+        ],
+        [
+          "revenue_daily",
+          "date"
+        ]
+      ]
+    },
+    {
+      "id": "DimCohortDate",
+      "key": "registration_date",
+      "type": "date",
+      "source": "retention_cohort",
+      "column": "registration_date",
+      "targets": [
+        [
+          "retention_cohort",
+          "registration_date"
+        ]
+      ]
+    },
+    {
+      "id": "DimRegistrationRegion",
+      "key": "registration_region",
+      "type": "text",
+      "source": "activity_daily",
+      "column": "registration_region",
+      "targets": [
+        [
+          "activity_daily",
+          "registration_region"
+        ],
+        [
+          "activity_period",
+          "registration_region"
+        ],
+        [
+          "retention_cohort",
+          "registration_region"
+        ]
+      ]
+    },
+    {
+      "id": "DimMarket",
+      "key": "market",
+      "type": "text",
+      "source": "revenue_daily",
+      "column": "market",
+      "targets": [
+        [
+          "revenue_daily",
+          "market"
+        ]
+      ]
+    },
+    {
+      "id": "DimPlatform",
+      "key": "platform",
+      "type": "text",
+      "source": "revenue_daily",
+      "column": "platform",
+      "targets": [
+        [
+          "revenue_daily",
+          "platform"
+        ]
+      ]
+    },
+    {
+      "id": "DimAge",
+      "key": "age_day",
+      "type": "int64",
+      "source": "retention_cohort",
+      "column": "age_day",
+      "targets": [
+        [
+          "retention_cohort",
+          "age_day"
+        ]
+      ]
+    },
+    {
+      "id": "DimPeriod",
+      "key": "period",
+      "type": "text",
+      "source": "activity_period",
+      "column": "period",
+      "targets": [
+        [
+          "activity_period",
+          "period"
+        ]
+      ]
+    }
+  ],
+  "measures": [
+    {
+      "table": "executive_daily",
+      "name": "DAU Exact",
+      "field": "dau",
+      "unit": "count"
+    },
+    {
+      "table": "executive_daily",
+      "name": "Gross Bookings USD Exact",
+      "field": "gross_bookings",
+      "unit": "money"
+    },
+    {
+      "table": "executive_daily",
+      "name": "Refunds USD Exact",
+      "field": "refunds",
+      "unit": "money"
+    },
+    {
+      "table": "executive_daily",
+      "name": "Net Receipts USD Exact",
+      "field": "net_receipts",
+      "unit": "money"
+    },
+    {
+      "table": "executive_daily",
+      "name": "ARPDAU USD Exact",
+      "field": "arpdau",
+      "unit": "money",
+      "numerator": "net_receipts",
+      "denominator": "dau"
+    },
+    {
+      "table": "revenue_daily",
+      "name": "Market Gross Bookings USD Exact",
+      "field": "gross_bookings",
+      "unit": "money"
+    },
+    {
+      "table": "revenue_daily",
+      "name": "Market Refunds USD Exact",
+      "field": "refunds",
+      "unit": "money"
+    },
+    {
+      "table": "revenue_daily",
+      "name": "Market Tax USD Exact",
+      "field": "tax_net",
+      "unit": "money"
+    },
+    {
+      "table": "revenue_daily",
+      "name": "Market Platform Fees USD Exact",
+      "field": "platform_fees_net",
+      "unit": "money"
+    },
+    {
+      "table": "revenue_daily",
+      "name": "Market Net Receipts USD Exact",
+      "field": "net_receipts",
+      "unit": "money"
+    },
+    {
+      "table": "retention_cohort",
+      "name": "Retention Exact",
+      "field": "value",
+      "unit": "ratio",
+      "numerator": "numerator",
+      "denominator": "denominator"
+    },
+    {
+      "table": "activity_daily",
+      "name": "Daily Sessions Exact",
+      "field": "sessions",
+      "unit": "count"
+    },
+    {
+      "table": "activity_daily",
+      "name": "Daily Playtime Minutes Exact",
+      "field": "playtime_minutes",
+      "unit": "number"
+    },
+    {
+      "table": "activity_daily",
+      "name": "Daily DAU Exact",
+      "field": "dau",
+      "unit": "count"
+    },
+    {
+      "table": "activity_period",
+      "name": "Period Sessions Exact",
+      "field": "sessions",
+      "unit": "count"
+    },
+    {
+      "table": "activity_period",
+      "name": "Period Playtime Minutes Exact",
+      "field": "playtime_minutes",
+      "unit": "number"
+    },
+    {
+      "table": "activity_period",
+      "name": "Minutes Per Active Exact",
+      "field": "minutes_per_active",
+      "unit": "number",
+      "numerator": "playtime_minutes",
+      "denominator": "distinct_active_players"
+    },
+    {
+      "table": "activity_period",
+      "name": "Active Days Per Player Exact",
+      "field": "active_days_per_player",
+      "unit": "number",
+      "numerator": "active_player_days",
+      "denominator": "eligible_players"
+    }
+  ],
+  "pages": [
+    {
+      "id": "executive",
+      "title": "Executive Overview",
+      "visuals": [
+        "DAU / net receipts daily lines",
+        "Exact-date KPI cards: DAU, gross, net, ARPDAU"
+      ],
+      "slicers": [
+        "DimDate[date]"
+      ],
+      "note": "Cards require one date; no period DAU or ratio rollup.",
+      "tables": [
+        "executive_daily"
+      ]
+    },
+    {
+      "id": "monetization",
+      "title": "Monetization",
+      "visuals": [
+        "Gross, refund, tax and fee exact-day matrix",
+        "Net receipts trend by one market/platform"
+      ],
+      "slicers": [
+        "DimDate[date]",
+        "DimMarket[market]",
+        "DimPlatform[platform]"
+      ],
+      "note": "ALL is a literal exported member, never select ALL and details together.",
+      "tables": [
+        "revenue_daily"
+      ]
+    },
+    {
+      "id": "retention",
+      "title": "Retention",
+      "visuals": [
+        "Cohort × age heatmap matrix",
+        "Maturity-aware exact-cell retention"
+      ],
+      "slicers": [
+        "DimCohortDate[registration_date]",
+        "DimAge[age_day]",
+        "DimRegistrationRegion[registration_region]"
+      ],
+      "note": "One cohort, age and region per cell; immature or zero denominator blank.",
+      "tables": [
+        "retention_cohort"
+      ]
+    },
+    {
+      "id": "product",
+      "title": "Product Analytics",
+      "visuals": [
+        "Daily sessions and playtime trends",
+        "Exact-period minutes per active and active days per player"
+      ],
+      "slicers": [
+        "DimDate[date]",
+        "DimPeriod[period]",
+        "DimRegistrationRegion[registration_region]"
+      ],
+      "note": "Daily dates and exported periods are independent roles. Activity proxy only; FTUE/progression extracts still required.",
+      "tables": [
+        "activity_daily",
+        "activity_period"
+      ]
+    }
+  ]
+}

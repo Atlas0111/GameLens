@@ -26,6 +26,7 @@ jobs:
           python-version: '3.12.16'
       - run: python scripts/validate_design.py
       - run: python scripts/validate_phase0_acceptance.py
+      - run: python scripts/validate_native_bi_blueprint.py
       - name: Validate web design catalog (no npm install)
         run: node --test frontend/scripts/catalog.test.mjs frontend/scripts/preview.test.mjs frontend/scripts/case-model.test.mjs frontend/scripts/extended-case-model.test.mjs frontend/scripts/scope.test.mjs frontend/scripts/domain-snapshot.test.mjs frontend/scripts/metric-presentation.test.mjs frontend/scripts/workspace.test.mjs
       - name: Detect changed frontend files
@@ -191,6 +192,7 @@ jobs:
       - run: python scripts/validate_event_pilot.py
       - run: python scripts/validate_warehouse_pilot.py
       - run: python publishing/export_pilot.py
+      - run: python scripts/validate_native_bi_blueprint.py --reconcile
       - run: python scripts/ci_evidence_shards.py --stage legacy
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -287,6 +289,7 @@ jobs:
       - run: python scripts/validate_warehouse_pilot.py
         if: github.event_name == 'pull_request'
       - run: python publishing/export_pilot.py
+      - run: python scripts/validate_native_bi_blueprint.py --reconcile
         if: github.event_name == 'pull_request'
       - run: python scripts/benchmark_phase0c.py
         if: github.event_name == 'workflow_dispatch'
