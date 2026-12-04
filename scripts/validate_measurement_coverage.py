@@ -2,14 +2,45 @@
 from pathlib import Path
 from collections import Counter,defaultdict
 from hashlib import sha256
-import json,sys,os
+import json,sys,os,math
 R=Path(__file__).resolve().parents[1];sys.path.insert(0,str(R/"simulator"))
 from canonical_config import read
 FORECAST={"forecast_mae","forecast_rmse","forecast_wape","forecast_bias","forecast_interval_coverage"}
-EXPERIMENT={"experiment_itt_effect","experiment_ci_lower","experiment_ci_upper","experiment_srm_p","experiment_exposure_rate"}
+BASE_EXPERIMENT={"experiment_itt_effect","experiment_ci_lower","experiment_ci_upper","experiment_srm_p","experiment_exposure_rate"}
+E07_DESCRIPTIVE={"experiment_net_receipts_per_eligible","experiment_active_days"}
+EXPERIMENT=BASE_EXPERIMENT|E07_DESCRIPTIVE
 
 def require(condition,message):
     if not condition:raise ValueError(message)
+
+def check_descriptives(eid,report):
+    """Reconcile unit adapter against independently counted observed fixture arms."""
+    u=report["unit_measurement"];outer=report["arms"];arms=u["arms"]
+    require(set(arms)==set(outer)=={"control","treatment"},"experiment arm scope mismatch")
+    def equal(a,b):
+        return a is None and b is None or type(a) in (int,float) and type(b) in (int,float) and math.isclose(a,b,rel_tol=1e-10,abs_tol=1e-10)
+    def ratio(n,d):return n/d if d else None
+    total=exposed=players=net=days=0
+    for arm,r in outer.items():
+        a=arms[arm]
+        n=r["assigned"] if eid=="E01" else r["servers"]
+        x=r["exposed"] if eid=="E01" else r["exposed_servers"]
+        p=n if eid=="E01" else r["frozen_players"]
+        require(all(type(v) is int and v>=0 for v in (n,x,p)) and x<=n and a["assigned_units"]==a["mature_units"]==n and a["exposed_mature_units"]==x and a["mature_players"]==p,"observed assignment/exposure counts mismatch")
+        total+=n;exposed+=x;players+=p
+        if eid=="E07":
+            require(type(r["net_receipts_minor"]) is int and type(r["qualified_active_days"]) is int and 0<=r["qualified_active_days"]<=28*p,"invalid observed outcome support")
+            require(equal(a["mean"],ratio(r["net_receipts_minor"]/100,p)),"net receipts mismatch")
+            require(u["supplemental_metrics"]["arms"][arm]["qualified_active_days"]==r["qualified_active_days"],"active days mismatch")
+            net+=r["net_receipts_minor"];days+=r["qualified_active_days"]
+    require(equal(u["experiment_exposure_rate"],ratio(exposed,total)),"unit exposure mismatch")
+    if eid=="E07":
+        s=u["supplemental_metrics"]
+        require(s["net_receipts_unit"]=="USD_per_eligible_player" and s["activity_unit"]=="days_per_eligible_player","supplemental units mismatch")
+        require(equal(s["experiment_net_receipts_per_eligible"],ratio(net/100,players)) and equal(s["experiment_active_days"],ratio(days,players)),"supplemental value mismatch")
+        return {k:s[k] for k in E07_DESCRIPTIVE}
+    require("supplemental_metrics" not in u,"unexpected supplemental context")
+    return {}
 
 def coverage(marts,experiments,registry,calculations,legacy,acceptance):
     definitions={r["id"]:r for r in registry}
@@ -38,13 +69,16 @@ def coverage(marts,experiments,registry,calculations,legacy,acceptance):
         u=report["unit_measurement"]
         require(u["experiment"]==eid and u["status"]=="candidate_fixture_only" and u["decision"]=="inconclusive_candidate_not_approved","experiment scope mismatch")
         require(u["observed_event_sha256"]==report.get("observed_sha256",report.get("event_sha256")),"experiment provenance mismatch")
-        for k in EXPERIMENT:
-            value=u["srm"][k] if k=="experiment_srm_p" else u[k]
+        extra=check_descriptives(eid,report)
+        for k in BASE_EXPERIMENT|set(extra):
+            value=extra[k] if k in extra else u["srm"][k] if k=="experiment_srm_p" else u[k]
             sources[k].append(eid+"_observed_fixture")
             nonnull[k]|=value is not None
         # Existing E01 independent ITT comparison and E07 arm mean comparisons
         # do not establish independent CI/SRM/exposure procedure validation.
         if eid=="E01":verified["experiment_itt_effect"]=True
+        verified["experiment_exposure_rate"]=True
+        for k in extra:verified[k]=True
     executed=frozenset(k for k,contexts in sources.items() if contexts)
     require(executed<=known,"unregistered executed metric")
     require(executed==sql|FORECAST|EXPERIMENT,"coverage context mismatch")
@@ -105,7 +139,7 @@ def self_test():
     accept=read("contracts/phase0_acceptance.json")
     known={r["id"] for r in registry}
     sql_ids=sorted(known-FORECAST-EXPERIMENT)
-    assert len(sql_ids)==109
+    assert len(sql_ids)==107
     # Cover sparse, current-size, expanded-size and full SQL populations.
     for size in (0,1,98,99,len(sql_ids)):
         sql=set(sql_ids[:size])
@@ -115,28 +149,43 @@ def self_test():
         m={"status":"PASS","metric_ids":sorted(sql),"candidate_metrics":size,"full_window_metrics":values,"independent_metric_ids":independent,"independent_metric_comparisons":len(independent),"pending_metric_ids":sorted(known-sql),"forecast_baseline":{"status":"PASS","candidate_forecast_metrics":len(FORECAST),"independent_comparisons":20,"summaries":groups}}
         e={}
         for eid in ("E01","E07"):
-            u={k:None for k in EXPERIMENT if k!="experiment_srm_p"}
+            u={k:None for k in BASE_EXPERIMENT if k!="experiment_srm_p"}
             u.update(experiment=eid,status="candidate_fixture_only",decision="inconclusive_candidate_not_approved",observed_event_sha256="fixture-"+eid,srm={"experiment_srm_p":None})
-            e[eid]={"status":"PASS","experiment":eid,"event_sha256":"fixture-"+eid,"unit_measurement":u}
+            u["arms"]={a:{"assigned_units":0,"mature_units":0,"exposed_mature_units":0,"mature_players":0,"mean":None} for a in ("control","treatment")}
+            outer={a:{"assigned":0,"exposed":0} if eid=="E01" else {"servers":0,"exposed_servers":0,"frozen_players":0,"net_receipts_minor":0,"qualified_active_days":0} for a in u["arms"]}
+            if eid=="E07":u["supplemental_metrics"]={**{k:None for k in E07_DESCRIPTIVE},"arms":{a:{"qualified_active_days":0} for a in u["arms"]},"net_receipts_unit":"USD_per_eligible_player","activity_unit":"days_per_eligible_player"}
+            e[eid]={"status":"PASS","experiment":eid,"event_sha256":"fixture-"+eid,"unit_measurement":u,"arms":outer}
         result=coverage(m,e,registry,calc,legacy,accept)
         assert result["defined_metrics"]==119
-        assert result["candidate_executed_distinct"]==size+10
+        assert result["candidate_executed_distinct"]==size+12
         assert result["candidate_non_null_distinct"]==sum(v is not None for v in values.values())
         assert result["public_release_eligible"]==0
-        assert result["independently_compared_distinct"]==len(independent)+6
+        assert result["independently_compared_distinct"]==len(independent)+9
         rows={r["metric_id"]:r for r in result["metrics"]}
         assert {k for k,r in rows.items() if r["candidate_execution_contexts"]}==sql|FORECAST|EXPERIMENT
         for k in known-sql-FORECAST-EXPERIMENT:
             assert rows[k]["status"]=="not_executed_in_current_evidence"
             assert rows[k]["non_null_in_any_evidence_context"] is None
         assert all(rows[k]["non_null_in_any_evidence_context"] is False for k in FORECAST|EXPERIMENT)
-        assert sum(d["candidate_executed"] for d in result["by_domain"].values())==size+10
+        assert sum(d["candidate_executed"] for d in result["by_domain"].values())==size+12
+        assert all(rows[k]["candidate_execution_contexts"]==["E07_observed_fixture"] for k in E07_DESCRIPTIVE)
         if size:
             bad=dict(m,metric_ids=m["metric_ids"]+[m["metric_ids"][0]])
             try:coverage(bad,e,registry,calc,legacy,accept)
             except ValueError:pass
             else:raise AssertionError("duplicate executed ID accepted")
-    print("PASS: measurement coverage sparse/current/expanded/full populations, null versus missing, domain totals, duplicate IDs and closed release gate")
+    # Nonempty exposure fixture: player randomization and server randomization
+    # must not use the same exposure denominator.
+    u={"arms":{"control":{"assigned_units":2,"mature_units":2,"exposed_mature_units":1,"mature_players":2,"mean":None},
+               "treatment":{"assigned_units":3,"mature_units":3,"exposed_mature_units":2,"mature_players":3,"mean":None}},
+       "experiment_exposure_rate":.6}
+    report={"unit_measurement":u,"arms":{"control":{"assigned":2,"exposed":1},"treatment":{"assigned":3,"exposed":2}}}
+    assert check_descriptives("E01",report)=={}
+    u["experiment_exposure_rate"]=.5
+    try:check_descriptives("E01",report)
+    except ValueError:pass
+    else:raise AssertionError("incorrect exposure denominator accepted")
+    print("PASS: measurement coverage sparse/current/expanded/full populations, null versus missing, domain totals, duplicate IDs, observed exposure reconciliation and closed release gate")
 
 if __name__=="__main__":
     if sys.argv[1:]==["--self-test"]:self_test()

@@ -56,7 +56,7 @@ def main():
         if p not in plan.member_rows or not utc(ANCHOR)<=t<utc(STOP):continue
         if name=="purchase_completed":postings[p]+=v["gross_minor"]-v["tax_minor"]-v["fee_minor"]
         elif name=="purchase_refunded":postings[p]-=v["refund_minor"]-v["tax_reversal_minor"]-v["fee_reversal_minor"]
-        elif name=="level_started":active[p].add(t.date())
+        elif name in {"level_started","level_completed","level_failed","level_abandoned","xp_earned","player_level_up","equipment_upgraded","mission_completed","coop_completed"}:active[p].add(t.date())
     assert set(assigned)==set(plan.rows)
     assert set(plan.member_rows)<=set(s["player_id"] for s in states)
     arms={}
@@ -64,12 +64,14 @@ def main():
         clusters=[r for r in plan.rows.values() if r.variant==arm]
         members=[p for r in clusters for p in r.members]
         total=sum(postings[p] for p in members)
-        arms[arm]={"servers":len(clusters),"frozen_players":len(members),"exposed":sum(p in exposed for p in members),"net_receipts_minor":total,"player_weighted_mean_usd":total/100/len(members) if members else None,"mean_active_days":sum(len(active[p]) for p in members)/len(members) if members else None,"event_joins_all_server_members":sum(joins[r.unit] for r in clusters)}
+        arms[arm]={"servers":len(clusters),"frozen_players":len(members),"exposed":sum(p in exposed for p in members),"exposed_servers":len({servers[p] for p in members if p in exposed}),"qualified_active_days":sum(len(active[p]) for p in members),"net_receipts_minor":total,"player_weighted_mean_usd":total/100/len(members) if members else None,"mean_active_days":sum(len(active[p]) for p in members)/len(members) if members else None,"event_joins_all_server_members":sum(joins[r.unit] for r in clusters)}
     assert arms["control"]["event_joins_all_server_members"]==0
     report={"status":"PASS","experiment":"E07","universe":UNIVERSE,"players":n,"events":len(events),"arms":arms,"focused_mechanism":mechanics,"decision":"inconclusive_fixture_not_powered","event_sha256":hashlib.sha256(json.dumps(events,sort_keys=True,separators=(",",":")).encode()).hexdigest(),"limitations":"Frozen roster reconstructed from pre-event history; tiny clusters, no actual ICC/power/cluster confidence intervals or non-event receipts classification. No direct activity or purchase response; event rewards only. No raw roster uploaded."}
     report["unit_measurement"]=measure_observed(events,plan,seed)
     for arm in ("control","treatment"):
         actual=report["unit_measurement"]["arms"][arm]["mean"];expected=arms[arm]["player_weighted_mean_usd"]
         assert actual==expected or (actual is not None and expected is not None and abs(actual-expected)<1e-10)
+    from validate_measurement_coverage import check_descriptives
+    check_descriptives("E07",report)
     out=R/"build/phase0c/event_experiment_evidence.json";out.parent.mkdir(parents=True,exist_ok=True);out.write_text(json.dumps(report,indent=2)+"\n");print(json.dumps(report,indent=2))
 if __name__=="__main__":main()

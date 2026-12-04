@@ -95,4 +95,12 @@ def e07(events,plan,seed=202601):
             active[p].add(t.date())
     guard=[(u.variant,sum(len(active[p]) for p in u.members),len(u.members)) for u in units]
     report["decision_diagnostics"]=assess(report,units,{"experiment_active_days":guard})
+    # Descriptive assigned-player ratios, not ITT contrasts. USD already converted once.
+    mature=[u for u in units if u.mature]
+    players=sum(len(u.members) for u in mature)
+    report["supplemental_metrics"]={
+        "experiment_net_receipts_per_eligible":sum(u.numerator for u in mature)/players if players else None,
+        "experiment_active_days":sum(len(active[p]) for u in mature for p in u.members)/players if players else None,
+        "arms":{arm:{"qualified_active_days":sum(len(active[p]) for u in mature if u.variant==arm for p in u.members)} for arm in ("control","treatment")},
+        "net_receipts_unit":"USD_per_eligible_player","activity_unit":"days_per_eligible_player"}
     return trace(report,events,"frozen pre-anchor server roster; fixture extends observation to exact exclusive 28-day midnight")

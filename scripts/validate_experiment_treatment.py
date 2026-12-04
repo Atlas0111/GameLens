@@ -64,6 +64,8 @@ def main():
     out=R/"build/phase0c";out.mkdir(parents=True,exist_ok=True)
     evidence["unit_measurement"]=measure_observed(events)
     assert abs(evidence["unit_measurement"]["experiment_itt_effect"]-evidence["itt_risk_difference"])<1e-12
+    from validate_measurement_coverage import check_descriptives
+    check_descriptives("E01",evidence)
     (out/"experiment_treatment_evidence.json").write_text(json.dumps(evidence,indent=2)+"\n")
     truth=out/"private_truth";truth.mkdir(exist_ok=True)
     (truth/"e01_paired_aggregate.json").write_text(json.dumps({"status":"PRIVATE_SIMULATION_ONLY","assigned_population":n_assigned,"paired_risk_difference":sum(yt[p]-yc[p] for p in a)/n_assigned,"mechanism":"omit inventory tutorial step","not_for_analytic_features":True},indent=2)+"\n")
