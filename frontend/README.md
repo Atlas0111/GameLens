@@ -34,3 +34,7 @@ The existing design job runs `python scripts/export_local_case_charts.py --verif
 ## Case and domain navigation
 
 The design catalog now exposes explicitly allowlisted registry methods, decision standards, validation criteria and metric IDs (not observations). Local development links target selected case charts or the three existing pilot dashboard scopes (M01, M02, M05). M12 has its own experimental evidence scope. Other domains link related private case previews; that is not full dashboard coverage. Invalid or duplicate scope parameters are rejected; input files remain in memory and must be selected again after route navigation. File read races are ignored. Production builds retain design-only pages and no local-preview links. No new dependency or artifact.
+
+## Twelve-domain metric snapshots
+
+Run `python scripts/export_domain_snapshot.py` after existing validated CI evidence is available locally. Select the ignored `build/phase0c/private_domain_snapshot.json` at `/local-domain-snapshot?domain=M01` (all M01–M12 supported). Uses the full registered metric partition and fixed integrated SQL vintage; forecast/experiment values remain in their separate chart contexts. Observed zero, undefined, separate and unexecuted states are distinct. Known monetary inputs display USD and confirmed ratios display percentages; remaining numeric values retain source units. The design job verifies against existing evidence over stdin without creating artifacts. No public release, segmentation or browser validation implied.
