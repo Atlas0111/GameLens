@@ -1,3 +1,4 @@
+import {extended} from './extended-case-model.mjs';
 function need(ok,msg){if(!ok)throw Error(msg)}
 function numeric(n){return typeof n==="number"&&Number.isFinite(n)}
 function count(n){return Number.isSafeInteger(n)&&n>=0}
@@ -66,6 +67,6 @@ function experiments(rows){
   });
 }
 export function parseCaseCharts(raw){
-  need(raw&&raw.schema==="private_case_charts_v1"&&raw.publication==="private_only"&&raw.synthetic===true&&/^[a-f0-9]{64}$/.test(raw.manifest_sha256),"Invalid private chart envelope");
-  return {revenue:revenue(raw.revenue),survival:survival(raw.survival),funnel:funnel(raw.funnel),experiments:experiments(raw.experiments)};
+  need(raw&&["private_case_charts_v1","private_case_charts_v2"].includes(raw.schema)&&raw.publication==="private_only"&&raw.synthetic===true&&/^[a-f0-9]{64}$/.test(raw.manifest_sha256),"Invalid private chart envelope");
+  return {revenue:revenue(raw.revenue),survival:survival(raw.survival),funnel:funnel(raw.funnel),experiments:experiments(raw.experiments),panels:raw.schema==="private_case_charts_v2"?extended(raw.extended):[]};
 }

@@ -26,3 +26,7 @@ If dependencies change, the same frontend CI gate resolves a candidate lock from
 ## Local case charts
 
 After running the existing data/design validation with final advanced analytics review, run `python scripts/export_local_case_charts.py` at the repository root. Select the generated ignored `build/phase0c/private_case_charts.json` at `/local-case-preview` on a loopback Vite development server. This development-only route renders SVG waterfall, Kaplan–Meier steps, ordered FTUE completion and separate experiment interval plots plus tables. No fake findings, no public case data. The exporter checks the existing delivery digest; browser checks are structural, not authentication. No added npm dependency, runner, artifact or simulation.
+
+The v2 local case export adds C04 matched windows, C05 currency stress, C06 mature D90 ROAS and budget stress, C07 reliability/coverage and C08 matched MAE comparisons. Separate metric units and exact slices; no public release or model promotion. Existing v1 exports still display C01–C03 and M12. Regenerate the ignored local export after removing the previous file. No new dependencies or CI artifacts.
+
+The existing design job runs `python scripts/export_local_case_charts.py --verify` against its validated analytical evidence. It passes the private bundle to Node over stdin and checks converted panel counts and finite/null values without creating preview files or changing artifact storage. This tests data transformation, not browser rendering.
