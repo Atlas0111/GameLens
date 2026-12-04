@@ -1,14 +1,36 @@
-// Candidate measure definitions; validate in Power BI Desktop before acceptance.
-// JSON query assets are imported as tables of the same name.
-// ALL rows overlap detail rows. Never SUM across precomputed slice rows.
+// Candidate measures. Create individually in Desktop; no DAX runtime validation yet.
+DAU Exact = IF(COUNTROWS(executive_daily) = 1 && HASONEVALUE(DimDate[date]), SELECTEDVALUE(executive_daily[dau]), BLANK())
 
-DAU Exact = IF(COUNTROWS(executive_daily) = 1, SELECTEDVALUE(executive_daily[dau]), BLANK())
-Net Receipts USD Exact = IF(COUNTROWS(executive_daily) = 1, DIVIDE(SELECTEDVALUE(executive_daily[net_receipts]), 100), BLANK())
-ARPDAU USD Exact = IF(COUNTROWS(executive_daily) = 1, DIVIDE(SELECTEDVALUE(executive_daily[net_receipts]), 100 * SELECTEDVALUE(executive_daily[dau])), BLANK())
+Gross Bookings USD Exact = IF(COUNTROWS(executive_daily) = 1 && HASONEVALUE(DimDate[date]), DIVIDE(SELECTEDVALUE(executive_daily[gross_bookings]), 100), BLANK())
 
-Market Net Receipts USD Exact = IF(COUNTROWS(revenue_daily) = 1, DIVIDE(SELECTEDVALUE(revenue_daily[net_receipts]), 100), BLANK())
+Refunds USD Exact = IF(COUNTROWS(executive_daily) = 1 && HASONEVALUE(DimDate[date]), DIVIDE(SELECTEDVALUE(executive_daily[refunds]), 100), BLANK())
 
-Retention Exact = IF(COUNTROWS(retention_cohort) = 1 && SELECTEDVALUE(retention_cohort[mature]) = TRUE(), DIVIDE(SELECTEDVALUE(retention_cohort[numerator]), SELECTEDVALUE(retention_cohort[denominator])), BLANK())
+Net Receipts USD Exact = IF(COUNTROWS(executive_daily) = 1 && HASONEVALUE(DimDate[date]), DIVIDE(SELECTEDVALUE(executive_daily[net_receipts]), 100), BLANK())
 
-Minutes Per Active Exact = IF(COUNTROWS(activity_period) = 1, DIVIDE(SELECTEDVALUE(activity_period[playtime_minutes]), SELECTEDVALUE(activity_period[distinct_active_players])), BLANK())
-Active Days Per Player Exact = IF(COUNTROWS(activity_period) = 1, DIVIDE(SELECTEDVALUE(activity_period[active_player_days]), SELECTEDVALUE(activity_period[eligible_players])), BLANK())
+ARPDAU USD Exact = IF(COUNTROWS(executive_daily) = 1 && HASONEVALUE(DimDate[date]), DIVIDE(SELECTEDVALUE(executive_daily[net_receipts]), 100 * SELECTEDVALUE(executive_daily[dau])), BLANK())
+
+Market Gross Bookings USD Exact = IF(COUNTROWS(revenue_daily) = 1 && HASONEVALUE(DimDate[date]) && HASONEVALUE(DimMarket[market]) && HASONEVALUE(DimPlatform[platform]), DIVIDE(SELECTEDVALUE(revenue_daily[gross_bookings]), 100), BLANK())
+
+Market Refunds USD Exact = IF(COUNTROWS(revenue_daily) = 1 && HASONEVALUE(DimDate[date]) && HASONEVALUE(DimMarket[market]) && HASONEVALUE(DimPlatform[platform]), DIVIDE(SELECTEDVALUE(revenue_daily[refunds]), 100), BLANK())
+
+Market Tax USD Exact = IF(COUNTROWS(revenue_daily) = 1 && HASONEVALUE(DimDate[date]) && HASONEVALUE(DimMarket[market]) && HASONEVALUE(DimPlatform[platform]), DIVIDE(SELECTEDVALUE(revenue_daily[tax_net]), 100), BLANK())
+
+Market Platform Fees USD Exact = IF(COUNTROWS(revenue_daily) = 1 && HASONEVALUE(DimDate[date]) && HASONEVALUE(DimMarket[market]) && HASONEVALUE(DimPlatform[platform]), DIVIDE(SELECTEDVALUE(revenue_daily[platform_fees_net]), 100), BLANK())
+
+Market Net Receipts USD Exact = IF(COUNTROWS(revenue_daily) = 1 && HASONEVALUE(DimDate[date]) && HASONEVALUE(DimMarket[market]) && HASONEVALUE(DimPlatform[platform]), DIVIDE(SELECTEDVALUE(revenue_daily[net_receipts]), 100), BLANK())
+
+Retention Exact = IF(COUNTROWS(retention_cohort) = 1 && HASONEVALUE(DimCohortDate[registration_date]) && HASONEVALUE(DimRegistrationRegion[registration_region]) && HASONEVALUE(DimAge[age_day]) && SELECTEDVALUE(retention_cohort[mature]) = TRUE(), DIVIDE(SELECTEDVALUE(retention_cohort[numerator]), SELECTEDVALUE(retention_cohort[denominator])), BLANK())
+
+Daily Sessions Exact = IF(COUNTROWS(activity_daily) = 1 && HASONEVALUE(DimDate[date]) && HASONEVALUE(DimRegistrationRegion[registration_region]), SELECTEDVALUE(activity_daily[sessions]), BLANK())
+
+Daily Playtime Minutes Exact = IF(COUNTROWS(activity_daily) = 1 && HASONEVALUE(DimDate[date]) && HASONEVALUE(DimRegistrationRegion[registration_region]), SELECTEDVALUE(activity_daily[playtime_minutes]), BLANK())
+
+Daily DAU Exact = IF(COUNTROWS(activity_daily) = 1 && HASONEVALUE(DimDate[date]) && HASONEVALUE(DimRegistrationRegion[registration_region]), SELECTEDVALUE(activity_daily[dau]), BLANK())
+
+Period Sessions Exact = IF(COUNTROWS(activity_period) = 1 && HASONEVALUE(DimRegistrationRegion[registration_region]) && HASONEVALUE(DimPeriod[period]), SELECTEDVALUE(activity_period[sessions]), BLANK())
+
+Period Playtime Minutes Exact = IF(COUNTROWS(activity_period) = 1 && HASONEVALUE(DimRegistrationRegion[registration_region]) && HASONEVALUE(DimPeriod[period]), SELECTEDVALUE(activity_period[playtime_minutes]), BLANK())
+
+Minutes Per Active Exact = IF(COUNTROWS(activity_period) = 1 && HASONEVALUE(DimRegistrationRegion[registration_region]) && HASONEVALUE(DimPeriod[period]), DIVIDE(SELECTEDVALUE(activity_period[playtime_minutes]), SELECTEDVALUE(activity_period[distinct_active_players])), BLANK())
+
+Active Days Per Player Exact = IF(COUNTROWS(activity_period) = 1 && HASONEVALUE(DimRegistrationRegion[registration_region]) && HASONEVALUE(DimPeriod[period]), DIVIDE(SELECTEDVALUE(activity_period[active_player_days]), SELECTEDVALUE(activity_period[eligible_players])), BLANK())

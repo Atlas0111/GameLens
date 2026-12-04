@@ -1,0 +1,12 @@
+# Native Power BI assembly (candidate, runtime unverified)
+
+One local report only. No Power BI Service required. Do not publish the private pilot.
+
+1. Generate and validate the existing five JSON assets via the existing warehouse/publishing workflow. Set text parameter `PilotFolder` to the absolute local `build/phase0c/bi_export_pilot` directory.
+2. Create blank function query `fnPilotQuery` from `fnPilotQuery.pq`. Create five separate fact queries named `executive_daily`, `activity_daily`, `activity_period`, `revenue_daily`, `retention_cohort`, each invoking `fnPilotQuery("query_id")`. Disable load on the function. Import raw minor-unit values; do not convert in Power Query.
+3. Create seven dimension queries, one at a time, from `pilot_dimensions.pq`. Disable automatic relationship detection / auto date-time. Create relationships from the exact dimension and fact keys listed in `contracts/native_bi_blueprint.json`, active one-to-many, single direction. No fact-to-fact joins. Hide fact columns from report authors after measures are created; do not use automatic numeric summarization. Keep separate date, cohort and period roles.
+4. Create each measure in `pilot_measures.dax` separately. Set money format to USD, retention to percentage, counts to whole number, other quantities to decimal. Hide implicit aggregations. Use dimension keys for slicers and axes; market/platform/region selectors single select, including literal ALL. Do not combine literal ALL with detail. Totals intentionally blank if not a single exported row and dimension member.
+5. Build four pages from the blueprint. For Product Analytics, daily date and period slicers are different roles; no arbitrary rolling period. Add synthetic label, UTC date/vintage, source and limitation text to each page. FTUE/progression extracts are still required before final F07 acceptance.
+6. Run `python scripts/validate_native_bi_blueprint.py --reconcile` after export. This is Python reference reconciliation, not DAX runtime evidence. In Desktop verify exact one-day and one-period cards, null immature retention, multi-selection totals blank, market/region ALL isolation, refresh and all four pages. Record actual Desktop version, file hash, row counts, checked cells and screenshots privately. Do not record a pass until executed. Save .pbix privately, never commit pilot data or binary report without release review.
+
+No approved screenshots, PBIX or iframe. F07 remains open. Optional public embedding requires full model and data review, tenant permission and release approval.
