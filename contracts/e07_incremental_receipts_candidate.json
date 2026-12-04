@@ -1,0 +1,16 @@
+{
+  "schema": "e07_incremental_receipts_candidate_v1",
+  "status": "unapproved_candidate",
+  "experiment": "E07",
+  "universe": "aether-e07-fixture-v1",
+  "randomized_unit": "server",
+  "estimand_unit": "eligible_player",
+  "target_population": "frozen_treatment_eligible_players",
+  "window_start": "2025-01-10",
+  "window_end_exclusive": "2025-02-07",
+  "effect_unit": "USD_per_eligible_player",
+  "total_unit": "USD",
+  "formula": "player_weighted_itt_effect_times_frozen_treatment_eligible_players",
+  "non_event_attribution": "blocked_no_exclusive_event_sku_mapping",
+  "publication_allowed": false
+}
