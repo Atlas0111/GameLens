@@ -15,3 +15,5 @@ Target remains a Pages Direct Upload project, with static files only. Do not con
 4. After authorized deployment, verify /, /domains/m01, /cases/c03, /power-bi, unknown and local-only routes, CSP/security headers, no exposed private data, mobile/keyboard behavior, and rollback. A static guard is not a penetration test or runtime validation.
 
 Official references: https://developers.cloudflare.com/pages/get-started/direct-upload/ ; https://developers.cloudflare.com/pages/configuration/serving-pages/ ; https://developers.cloudflare.com/pages/configuration/headers/
+
+See `docs/RELEASE_CANDIDATE_MANIFEST.md` for commit-bound review manifests and rollback rehearsal requirements. Deployment is still disabled.

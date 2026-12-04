@@ -28,7 +28,7 @@ jobs:
       - run: python scripts/validate_phase0_acceptance.py
       - run: python scripts/validate_native_bi_blueprint.py
       - name: Validate web design catalog (no npm install)
-        run: node --test frontend/scripts/catalog.test.mjs frontend/scripts/preview.test.mjs frontend/scripts/case-model.test.mjs frontend/scripts/extended-case-model.test.mjs frontend/scripts/scope.test.mjs frontend/scripts/domain-snapshot.test.mjs frontend/scripts/metric-presentation.test.mjs frontend/scripts/workspace.test.mjs frontend/scripts/product-evidence.test.mjs frontend/scripts/catalog-search.test.mjs frontend/scripts/production-guard.test.mjs
+        run: node --test frontend/scripts/catalog.test.mjs frontend/scripts/preview.test.mjs frontend/scripts/case-model.test.mjs frontend/scripts/extended-case-model.test.mjs frontend/scripts/scope.test.mjs frontend/scripts/domain-snapshot.test.mjs frontend/scripts/metric-presentation.test.mjs frontend/scripts/workspace.test.mjs frontend/scripts/product-evidence.test.mjs frontend/scripts/catalog-search.test.mjs frontend/scripts/production-guard.test.mjs frontend/scripts/release-manifest.test.mjs
       - name: Detect changed frontend files
         id: web-changes
         if: github.event_name == 'pull_request'
@@ -64,6 +64,7 @@ jobs:
             echo "Commit and review the generated lock before merge."
             exit 1
           fi
+          npm run review:manifest
       - run: python -m compileall -q scripts simulator pilot publishing
       - name: Install locked runtime
         if: github.event_name == 'pull_request'
