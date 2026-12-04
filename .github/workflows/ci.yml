@@ -52,7 +52,7 @@ jobs:
           node --version
           npm --version
           generated=false
-          if [ ! -f package-lock.json ]; then
+          if ! node -e 'const fs=require("node:fs");const p=require("./package.json");const l=fs.existsSync("package-lock.json")?require("./package-lock.json").packages?.[""]:null;const eq=(a,b)=>JSON.stringify(Object.entries(a||{}).sort())===JSON.stringify(Object.entries(b||{}).sort());process.exit(l&&eq(p.dependencies,l.dependencies)&&eq(p.devDependencies,l.devDependencies)?0:1)'; then
             npm install --package-lock-only --ignore-scripts --no-audit --no-fund --fetch-retries=1 --fetch-timeout=15000
             python -c 'import json; s=json.dumps(json.load(open("package-lock.json")),ensure_ascii=True,separators=(",",":")); print("GAME_LENS_LOCK_BEGIN"); [print("GAME_LENS_LOCK_CHUNK "+s[i:i+1000]) for i in range(0,len(s),1000)]; print("GAME_LENS_LOCK_END")'
             generated=true
@@ -377,6 +377,9 @@ jobs:
         if: github.event_name == 'pull_request'
       - run: python scripts/validate_measurement_coverage.py
         if: github.event_name == 'pull_request'
+      - name: Verify case chart conversion against existing evidence (no export)
+        if: github.event_name == 'pull_request'
+        run: python scripts/export_local_case_charts.py --verify
       - run: python scripts/validate_artifact_budget.py
         if: github.event_name == 'pull_request'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
