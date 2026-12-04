@@ -184,7 +184,18 @@ def self_test():
             try:coverage(bad,e,registry,calc,legacy,accept)
             except ValueError:pass
             else:raise AssertionError("duplicate executed ID accepted")
-    print("PASS: measurement coverage sparse/current/expanded/full populations, null versus missing, domain totals, duplicate IDs and closed release gate")
+    # Nonempty exposure fixture: player randomization and server randomization
+    # must not use the same exposure denominator.
+    u={"arms":{"control":{"assigned_units":2,"mature_units":2,"exposed_mature_units":1,"mature_players":2,"mean":None},
+               "treatment":{"assigned_units":3,"mature_units":3,"exposed_mature_units":2,"mature_players":3,"mean":None}},
+       "experiment_exposure_rate":.6}
+    report={"unit_measurement":u,"arms":{"control":{"assigned":2,"exposed":1},"treatment":{"assigned":3,"exposed":2}}}
+    assert check_descriptives("E01",report)=={}
+    u["experiment_exposure_rate"]=.5
+    try:check_descriptives("E01",report)
+    except ValueError:pass
+    else:raise AssertionError("incorrect exposure denominator accepted")
+    print("PASS: measurement coverage sparse/current/expanded/full populations, null versus missing, domain totals, duplicate IDs, observed exposure reconciliation and closed release gate")
 
 if __name__=="__main__":
     if sys.argv[1:]==["--self-test"]:self_test()
