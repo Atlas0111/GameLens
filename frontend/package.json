@@ -12,11 +12,13 @@
     "typecheck": "npm run catalog && tsc --noEmit",
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
-    "test:catalog": "node --test scripts/catalog.test.mjs"
+    "test:catalog": "node --test scripts/catalog.test.mjs",
+    "test:preview": "node --test scripts/preview.test.mjs"
   },
   "dependencies": {
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "echarts": "5.6.0"
   },
   "devDependencies": {
     "@types/react": "^19.2.0",
