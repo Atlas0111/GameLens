@@ -15,3 +15,63 @@ main{min-width:0;padding:clamp(20px,4vw,54px);max-width:1500px;width:100%;margin
 .snapshot-value{font-size:clamp(1rem,2vw,1.6rem)!important;overflow-wrap:anywhere;margin:8px 0}.snapshot-table{overflow:auto;max-height:620px}
 
 .independent-filter{display:flex;align-items:center;gap:6px;font-size:.85rem}.preview-filter input{background:#10151e;color:inherit;border:1px solid #52617a;border-radius:5px;padding:8px;max-width:100%}.snapshot-table details p{max-width:340px;white-space:normal;font-size:.8rem}
+
+/* Analytics layout and keyboard/compact screen refinements. */
+:root{color-scheme:dark;--panel-radius:12px;--focus-ring:#75dac7}
+.topbar{position:sticky;top:0;z-index:10}
+.header-actions{display:flex;align-items:center;gap:10px;min-width:0}
+.nav-toggle{display:none;cursor:pointer;color:inherit;background:transparent;white-space:nowrap}
+.sidebar{position:sticky;top:68px;height:calc(100dvh - 68px);overflow-y:auto;align-self:start}
+.skip{z-index:30}
+input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--focus-ring);outline-offset:3px}
+button,input,select{font:inherit}
+button.secondary{background:transparent;color:inherit;cursor:pointer}
+.link-card,.scope,.pending{border-radius:var(--panel-radius)}
+.scope{min-width:0}
+.scope b{font-variant-numeric:tabular-nums}
+.scope span,.link-card p,.funnel-row span,.signed-row span,.snapshot-table td{overflow-wrap:anywhere}
+.catalog-toolbar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-top:20px}
+.catalog-toolbar label{display:grid;gap:5px;flex:1;min-width:min(220px,100%);font-size:.82rem;color:var(--muted)}
+.catalog-toolbar input{padding:10px 12px;background:var(--surface);color:inherit;border:1px solid var(--border);border-radius:8px;width:100%;min-width:0}
+.catalog-toolbar [role=status]{color:var(--muted);font-size:.8rem;align-self:center;margin-left:auto}
+.empty-state{padding:20px;margin-top:16px;border:1px dashed var(--border);border-radius:8px}
+.preview-controls>*,.preview-filter{min-width:0;max-width:100%}
+.preview-filter select,.preview-filter input{width:100%}
+.link-card:has(table){overflow-x:auto}
+.snapshot-table{overscroll-behavior:contain}
+th{background:var(--surface);color:#d8e2f2;position:sticky;top:0;z-index:1}
+td{font-variant-numeric:tabular-nums}
+.preview-chart{height:clamp(260px,38vw,380px)}
+.case-figures .link-card>h2{margin-bottom:4px}
+.funnel-row,.signed-row{min-width:0}
+@media(max-width:850px){
+ .topbar{height:auto;min-height:64px;padding:10px 16px;gap:10px}
+ .header-actions{justify-content:flex-end;flex-wrap:wrap}
+ .nav-toggle{display:inline-flex;padding:8px 11px;font-size:.8rem}
+ .sidebar{position:static;height:auto;display:none;padding:12px 14px}
+ .sidebar.nav-open{display:block;max-height:65dvh;overflow:auto}
+ .sidebar.nav-open nav[aria-label="Primary navigation"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sidebar.nav-open .domain-nav{display:grid;margin-top:12px}
+ .sidebar a{padding:11px 10px}
+ main{padding:18px}
+ .scope-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+ .scope{display:block;padding:14px}
+ .scope b{font-size:clamp(1.1rem,4vw,1.7rem)}
+ .link-card,.pending{padding:15px}
+ .funnel-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px 10px}
+ .funnel-row .funnel-track{grid-row:2;grid-column:1/-1}
+ .funnel-row span:last-child{text-align:right}
+ .signed-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 8px}
+ .signed-track{grid-row:2;grid-column:1/-1}
+ .signed-row span:last-child{grid-row:1;grid-column:2}
+}
+@media(max-width:420px){
+ .status{max-width:100px;white-space:normal;text-align:center;line-height:1.2;padding:4px 6px}
+ .brand{font-size:1.25rem}
+ main{padding:14px}
+ .scope-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .catalog-toolbar [role=status]{margin-left:0}
+ .preview-controls{gap:10px}
+ .preview-controls>.preview-filter{flex:1 1 100%}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:0.01ms!important;transition-duration:0.01ms!important}}

@@ -1,8 +1,9 @@
-import { StrictMode, lazy, Suspense } from 'react';
+import { StrictMode, lazy, Suspense, useState, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import catalog from './generated/catalog.json';
 import './styles.css';
 import PowerBIShowcase from './PowerBIShowcase';
+import CatalogExplorer from './CatalogExplorer';
 import {scope,caseScopes,pilotScopes} from './preview/scope.mjs';
 
 const domainPath = (id: string) => '/domains/' + id.toLowerCase();
@@ -26,10 +27,10 @@ function Pending({ children }: { children: string }) {
   return <section className="pending" aria-label="Evidence availability"><strong>Evidence not published</strong><p>{children}</p></section>;
 }
 function DomainGrid() {
-  return <div className="card-grid">{domains.map(d => <LinkCard key={d.id} href={domainPath(d.id)} id={d.id} title={d.title} description={d.decision}/>)}</div>;
+  return <CatalogExplorer label="Business domains" items={domains.map(d=>({...d,description:d.decision,href:domainPath(d.id)}))}/>;
 }
 function CaseGrid() {
-  return <div className="card-grid">{cases.map(c => <LinkCard key={c.id} href={casePath(c.id)} id={c.id} title={c.title} description={c.question}/>)}</div>;
+  return <CatalogExplorer label="Flagship cases" items={cases.map(c=>({...c,description:c.question,href:casePath(c.id)}))}/>;
 }
 function DesignMetrics({ids}:{ids:string[]}) {return <section className="link-card design-detail"><h2>Registered metric scope</h2><p>Definitions in the design registry; values and availability are not implied.</p><div className="metric-tags">{ids.map(id=><code key={id}>{id}</code>)}</div></section>}
 function LocalCaseLink({id}:{id:string}) {return local&&caseScopes.includes(id)?<a className="secondary" href={'/local-case-preview?case='+id}>Open private {id} chart preview</a>:null;}
@@ -52,6 +53,7 @@ function Content() {
   return <><h1>Page not found</h1><p className="lede">This route is not in the current portfolio catalog.</p><a className="primary" href="/">Return to overview</a></>;
 }
 function App() {
-  return <><a className="skip" href="#main">Skip to content</a><header className="topbar"><a className="brand" href="/">Game<span>Lens</span><small>INTELLIGENCE</small></a><span className="status">Design preview · Synthetic</span></header><div className="layout"><aside className="sidebar"><nav aria-label="Primary navigation">{[['/','Overview'],['/domains','Business domains'],['/cases','Case studies'],['/power-bi','Power BI Showcase'],['/methodology','Methodology']].map(([href,label]) => <a key={href} href={href} aria-current={isActive(href)}>{label}</a>)}</nav>{local&&<nav aria-label="Local development previews" className="domain-nav"><span className="eyebrow">LOCAL ONLY</span><a href="/local-workspace">Unified workspace</a><a href="/local-domain-snapshot">Domain metrics</a><a href="/local-preview">Pilot dashboard</a><a href="/local-case-preview">Case charts</a></nav>}<nav className="domain-nav" aria-label="Business domains"><span className="eyebrow">BUSINESS DOMAINS</span>{domains.map(d => <a key={d.id} href={domainPath(d.id)} aria-current={isActive(domainPath(d.id))}><small>{d.id}</small> {d.title}</a>)}</nav></aside><main id="main" tabIndex={-1}><Content/><footer>GameLens · Fictional Project Aether · Design metadata only. Public analytical release not approved.</footer></main></div></>;
+  const [navOpen,setNavOpen]=useState(false);const navToggle=useRef<HTMLButtonElement>(null);
+  return <><a className="skip" href="#main">Skip to content</a><header className="topbar"><a className="brand" href="/">Game<span>Lens</span><small>INTELLIGENCE</small></a><div className="header-actions"><span className="status">Design preview · Synthetic</span><button className="nav-toggle secondary" ref={navToggle} type="button" aria-expanded={navOpen} aria-controls="sidebar-nav" onClick={()=>setNavOpen(v=>!v)}>{navOpen?'Close menu':'Menu'}</button></div></header><div className="layout"><aside id="sidebar-nav" className={'sidebar'+(navOpen?' nav-open':'')} onKeyDown={e=>{if(e.key==='Escape'&&navOpen){setNavOpen(false);navToggle.current?.focus()}}}><nav aria-label="Primary navigation">{[['/','Overview'],['/domains','Business domains'],['/cases','Case studies'],['/power-bi','Power BI Showcase'],['/methodology','Methodology']].map(([href,label]) => <a key={href} href={href} aria-current={isActive(href)}>{label}</a>)}</nav>{local&&<nav aria-label="Local development previews" className="domain-nav"><span className="eyebrow">LOCAL ONLY</span><a href="/local-workspace">Unified workspace</a><a href="/local-domain-snapshot">Domain metrics</a><a href="/local-preview">Pilot dashboard</a><a href="/local-case-preview">Case charts</a></nav>}<nav className="domain-nav" aria-label="Business domains"><span className="eyebrow">BUSINESS DOMAINS</span>{domains.map(d => <a key={d.id} href={domainPath(d.id)} aria-current={isActive(domainPath(d.id))}><small>{d.id}</small> {d.title}</a>)}</nav></aside><main id="main" tabIndex={-1}><Content/><footer>GameLens · Fictional Project Aether · Design metadata only. Public analytical release not approved.</footer></main></div></>;
 }
 createRoot(document.getElementById('root')!).render(<StrictMode><App/></StrictMode>);

@@ -50,3 +50,7 @@ Run `python scripts/export_workspace.py` from the repository root with existing 
 Power BI Showcase now displays the candidate model and four-page blueprint; see `bi/native/ASSEMBLY.md`. Typed M queries, single-direction dimensions, exact-slice DAX and Python reference reconciliation are implemented. Desktop execution and public approval remain pending; no PBIX, screenshots or embed.
 
 Case chart v3 adds reconciled mutually exclusive D1 outcomes, distinct-denominator product KPIs and attempt-weighted level/version diagnostics. Existing v1/v2 case exports remain supported. Native Product Analytics supplement is a separate integrated evidence file and must not be joined to the pilot facts. Desktop execution pending.
+
+## Responsive navigation and chart presentation
+
+Search the domain/case catalog by ID, title, decision text or metric ID. Compact screens use a keyboard-accessible menu, with local-only links still restricted to the development environment. Chart and table layout adapts to narrow widths, and the pilot ECharts instance is retained across option updates. Search only filters design metadata; no data recomputation. Browser viewport and keyboard checks remain required; no native runtime or release approval.

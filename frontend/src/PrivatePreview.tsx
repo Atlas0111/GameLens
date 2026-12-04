@@ -11,18 +11,18 @@ const periods=contract.queries.find(q=>q.id==='activity_period')!.filters.period
 const fmt=(c:Cell)=>c.value===null?c.state:c.unit==='USD'?new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(c.value):c.unit==='ratio'?new Intl.NumberFormat('en-US',{style:'percent',maximumFractionDigits:1}).format(c.value):new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(c.value);
 const axis={axisLabel:{color:'#a7b4c9'},axisLine:{lineStyle:{color:'#52617a'}},splitLine:{lineStyle:{color:'#303c50'}}};
 function Chart({option,label}:{option:EChartsOption;label:string}){
-  const ref=useRef<HTMLDivElement>(null);
+  const ref=useRef<HTMLDivElement>(null),instance=useRef<echarts.ECharts|null>(null);
   useEffect(()=>{
     if(!ref.current)return;
-    const chart=echarts.init(ref.current,undefined,{renderer:'canvas'});
-    chart.setOption(option);
+    const chart=echarts.init(ref.current,undefined,{renderer:'canvas'});instance.current=chart;
     const observer=new ResizeObserver(()=>chart.resize());observer.observe(ref.current);
-    return()=>{observer.disconnect();chart.dispose()};
-  },[option]);
+    return()=>{observer.disconnect();instance.current=null;chart.dispose()};
+  },[]);
+  useEffect(()=>{instance.current?.setOption(option,{notMerge:true})},[option]);
   return <div ref={ref} className="preview-chart" role="img" aria-label={label}/>;
 }
 function Trend({title,points}:{title:string;points:(Cell&{label:string})[]}){
-  const option:EChartsOption={animation:false,aria:{enabled:true},color:['#75dac7'],grid:{left:65,right:18,top:16,bottom:40},tooltip:{trigger:'axis',renderMode:'richText'},xAxis:{type:'category',data:points.map(p=>p.label),...axis},yAxis:{type:'value',...axis},series:[{type:'line',connectNulls:false,data:points.map(p=>p.value),showSymbol:false}]};
+  const option:EChartsOption={animation:false,aria:{enabled:true},color:['#75dac7'],grid:{left:65,right:18,top:16,bottom:48,containLabel:true},tooltip:{trigger:'axis',renderMode:'richText'},xAxis:{type:'category',data:points.map(p=>p.label),...axis,axisLabel:{...axis.axisLabel,hideOverlap:true}},yAxis:{type:'value',...axis},series:[{type:'line',connectNulls:false,data:points.map(p=>p.value),showSymbol:false}]};
   return <section className="link-card"><h2>{title}</h2><Chart option={option} label={title+'; exact daily slices, missing values are gaps'}/><details><summary>Data table</summary><table><thead><tr><th>Date</th><th>Value</th></tr></thead><tbody>{points.map(p=><tr key={p.label}><td>{p.label}</td><td>{fmt(p)}</td></tr>)}</tbody></table></details></section>;
 }
 function Heatmap({cells}:{cells:ReturnType<typeof retention>}){
