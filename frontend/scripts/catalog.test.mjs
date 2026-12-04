@@ -8,7 +8,8 @@ test('design-only catalog contains 12 domains, 8 cases and 4 BI pages', () => {
   const c = fromContracts();
   assert.equal(c.domains.length, 12); assert.equal(c.cases.length, 8);
   assert.equal(c.powerBi.pages.length, 4); assert.equal(c.release, 'not_approved');
-  assert.deepEqual(Object.keys(c.domains[0]).sort(), ['cases', 'decision', 'id', 'title']);
+  assert.deepEqual(Object.keys(c.domains[0]).sort(), ['acceptance', 'cases', 'decision', 'filters', 'id', 'metrics', 'title', 'visuals']);
+  assert.deepEqual(Object.keys(c.cases[0]).sort(), ['decision','domains','id','methods','metrics','question','stakeholder','title','validation']);
   assert.deepEqual(c, fromContracts());
 });
 test('reject embed, unreviewed assets and invalid registry IDs', () => {
