@@ -8,7 +8,8 @@ from canonical_config import read
 FORECAST={"forecast_mae","forecast_rmse","forecast_wape","forecast_bias","forecast_interval_coverage"}
 BASE_EXPERIMENT={"experiment_itt_effect","experiment_ci_lower","experiment_ci_upper","experiment_srm_p","experiment_exposure_rate"}
 E07_DESCRIPTIVE={"experiment_net_receipts_per_eligible","experiment_active_days"}
-EXPERIMENT=BASE_EXPERIMENT|E07_DESCRIPTIVE
+E07_INCREMENTAL={"event_incremental_receipts"}
+EXPERIMENT=BASE_EXPERIMENT|E07_DESCRIPTIVE|E07_INCREMENTAL
 EXPERIENCE={"network_error_rate","support_ticket_rate","survey_rating_mean","survey_response_rate"}
 
 def require(condition,message):
@@ -39,8 +40,9 @@ def check_descriptives(eid,report):
         s=u["supplemental_metrics"]
         require(s["net_receipts_unit"]=="USD_per_eligible_player" and s["activity_unit"]=="days_per_eligible_player","supplemental units mismatch")
         require(equal(s["experiment_net_receipts_per_eligible"],ratio(net/100,players)) and equal(s["experiment_active_days"],ratio(days,players)),"supplemental value mismatch")
-        return {k:s[k] for k in E07_DESCRIPTIVE}
-    require("supplemental_metrics" not in u,"unexpected supplemental context")
+        from e07_incremental_receipts import reconcile
+        return {**{k:s[k] for k in E07_DESCRIPTIVE},"event_incremental_receipts":reconcile(u,outer)}
+    require("supplemental_metrics" not in u and "incremental_receipts" not in u,"unexpected supplemental context")
     return {}
 
 def coverage(marts,experiments,registry,calculations,legacy,acceptance):
@@ -145,7 +147,7 @@ def self_test():
     accept=read("contracts/phase0_acceptance.json")
     known={r["id"] for r in registry}
     sql_ids=sorted(known-FORECAST-EXPERIMENT-EXPERIENCE)
-    assert len(sql_ids)==103
+    assert len(sql_ids)==102
     # Cover sparse, current-size, expanded-size and full SQL populations.
     for size in (0,1,98,99,len(sql_ids)):
         sql=set(sql_ids[:size])
@@ -163,27 +165,33 @@ def self_test():
             u["arms"]={a:{"assigned_units":0,"mature_units":0,"exposed_mature_units":0,"mature_players":0,"mean":None} for a in ("control","treatment")}
             outer={a:{"assigned":0,"exposed":0} if eid=="E01" else {"servers":0,"exposed_servers":0,"frozen_players":0,"net_receipts_minor":0,"qualified_active_days":0} for a in u["arms"]}
             if eid=="E07":u["supplemental_metrics"]={**{k:None for k in E07_DESCRIPTIVE},"arms":{a:{"qualified_active_days":0} for a in u["arms"]},"net_receipts_unit":"USD_per_eligible_player","activity_unit":"days_per_eligible_player"}
+            if eid=="E07":
+                from e07_incremental_receipts import build
+                u.update(universe="aether-e07-fixture-v1",randomized_unit="server",as_of_exclusive="2025-02-07",outcome_id="experiment_net_receipts_per_eligible",censored_units=0)
+                u["incremental_receipts"]=build(u)
             e[eid]={"status":"PASS","experiment":eid,"event_sha256":"fixture-"+eid,"unit_measurement":u,"arms":outer}
         result=coverage(m,e,registry,calc,legacy,accept)
         assert result["defined_metrics"]==119
-        assert result["candidate_executed_distinct"]==size+16
+        assert result["candidate_executed_distinct"]==size+17
         assert result["candidate_non_null_distinct"]==sum(v is not None for v in values.values())
         assert result["public_release_eligible"]==0
-        assert result["independently_compared_distinct"]==len(independent)+13
+        assert result["independently_compared_distinct"]==len(independent)+14
         rows={r["metric_id"]:r for r in result["metrics"]}
         assert {k for k,r in rows.items() if r["candidate_execution_contexts"]}==sql|FORECAST|EXPERIMENT|EXPERIENCE
         for k in known-sql-FORECAST-EXPERIMENT-EXPERIENCE:
             assert rows[k]["status"]=="not_executed_in_current_evidence"
             assert rows[k]["non_null_in_any_evidence_context"] is None
         assert all(rows[k]["non_null_in_any_evidence_context"] is False for k in FORECAST|EXPERIMENT|EXPERIENCE)
-        assert sum(d["candidate_executed"] for d in result["by_domain"].values())==size+16
-        assert all(rows[k]["candidate_execution_contexts"]==["E07_observed_fixture"] for k in E07_DESCRIPTIVE)
+        assert sum(d["candidate_executed"] for d in result["by_domain"].values())==size+17
+        assert all(rows[k]["candidate_execution_contexts"]==["E07_observed_fixture"] for k in E07_DESCRIPTIVE|E07_INCREMENTAL)
         assert all(rows[k]["candidate_execution_contexts"]==["experience_observation_fixture"] for k in EXPERIENCE)
         if size:
             bad=dict(m,metric_ids=m["metric_ids"]+[m["metric_ids"][0]])
             try:coverage(bad,e,registry,calc,legacy,accept)
             except ValueError:pass
             else:raise AssertionError("duplicate executed ID accepted")
+    from e07_incremental_receipts import focused as incremental_focused
+    incremental_focused()
     # Nonempty exposure fixture: player randomization and server randomization
     # must not use the same exposure denominator.
     u={"arms":{"control":{"assigned_units":2,"mature_units":2,"exposed_mature_units":1,"mature_players":2,"mean":None},

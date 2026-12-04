@@ -103,4 +103,6 @@ def e07(events,plan,seed=202601):
         "experiment_active_days":sum(len(active[p]) for u in mature for p in u.members)/players if players else None,
         "arms":{arm:{"qualified_active_days":sum(len(active[p]) for u in mature if u.variant==arm for p in u.members)} for arm in ("control","treatment")},
         "net_receipts_unit":"USD_per_eligible_player","activity_unit":"days_per_eligible_player"}
+    from e07_incremental_receipts import build as build_incremental
+    report["incremental_receipts"]=build_incremental(report)
     return trace(report,events,"frozen pre-anchor server roster; fixture extends observation to exact exclusive 28-day midnight")
