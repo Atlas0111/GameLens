@@ -1,0 +1,27 @@
+"""Local-only case chart export, after existing case delivery verification."""
+import json,sys
+from pathlib import Path
+from generate_case_delivery import render,encode,digest,ROOT,require
+sys.path.insert(0,str(ROOT/"simulator"))
+from canonical_config import read
+
+def main():
+    base=ROOT/"build/phase0c"
+    m=json.loads((base/"analytical_marts_evidence.json").read_text())
+    files=render(m,read("contracts/cases.json"),m["measurement_coverage"])
+    manifest=digest(encode({k:digest(v) for k,v in files.items()}))
+    require(m["case_delivery_generation"]["manifest_sha256"]==manifest,"stale case delivery")
+    require(m["advanced_analytics_review"]["formal_acceptance"] is False,"release scope changed")
+    matrix=m["experiment_decision_matrix"]
+    require(matrix["ship_eligible"]==0 and len(matrix["rows"])==12,"unsafe experiment matrix")
+    # Explicit chart allowlist; no full case payload, raw records or identifiers.
+    c1=m["case_c01"];c2=m["case_c02"];c3=m["case_c03"]
+    data={"schema":"private_case_charts_v1","publication":"private_only","synthetic":True,
+          "manifest_sha256":manifest,
+          "revenue":{"before_minor":c1["before"]["gross_minor"],"after_minor":c1["after"]["gross_minor"],"bridge":c1["bridge"]},
+          "survival":c2["first_churn_survival"],"funnel":c3["ordered_funnel"],
+          "experiments":[{k:r[k] for k in ("experiment","primary_metric","randomized_unit","observed_fixture_available","effect","ci","ship_eligible")} for r in matrix["rows"]]}
+    path=base/"private_case_charts.json"
+    with path.open("x",encoding="utf-8") as f:f.write(encode(data))
+    print("Private chart payload written under ignored build/; never publish or upload.")
+if __name__=="__main__":main()
