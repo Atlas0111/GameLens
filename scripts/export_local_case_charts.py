@@ -19,7 +19,8 @@ def build(m):
           "revenue":{"before_minor":c1["before"]["gross_minor"],"after_minor":c1["after"]["gross_minor"],"bridge":c1["bridge"]},
           "survival":c2["first_churn_survival"],"funnel":c3["ordered_funnel"],
           "experiments":[{k:r[k] for k in ("experiment","primary_metric","randomized_unit","observed_fixture_available","effect","ci","ship_eligible")} for r in matrix["rows"]]}
-    data["schema"]="private_case_charts_v2"
+    data["schema"]="private_case_charts_v3"
+    data["product"]={"mature_population":c3["mature_population"],"outcomes":c3["mutually_exclusive_d1_outcomes"],"difficulty":c3["level_version_difficulty"],"metrics":{k:c3[k] for k in ("time_to_value_24h","d7_retention","progression_milestone_d14")}}
     data["extended"]={
         "liveops":m["case_c04"]["mature_nonempty_event_windows"],
         "economy":m["case_c05"]["currency_flow_sensitivity"]["scenarios"],

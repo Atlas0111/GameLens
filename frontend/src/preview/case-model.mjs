@@ -1,3 +1,4 @@
+import {product} from './product-evidence.mjs';
 import {extended} from './extended-case-model.mjs';
 function need(ok,msg){if(!ok)throw Error(msg)}
 function numeric(n){return typeof n==="number"&&Number.isFinite(n)}
@@ -55,6 +56,7 @@ function experiments(rows){
     if(expected)need(r.primary_metric===expected[0]&&r.randomized_unit===expected[1],"Estimand mismatch");
     if(!observed)need(r.effect===null&&r.ci===null,"Unobserved result must be null");
     const scale=r.experiment==="E01"?100:1;
+    need(r.effect===null||numeric(r.effect),"Invalid estimate type");
     const effect=r.effect===null?null:r.effect*scale;
     need(effect===null||numeric(effect),"Invalid estimate");
     let interval=null;
@@ -67,6 +69,7 @@ function experiments(rows){
   });
 }
 export function parseCaseCharts(raw){
-  need(raw&&["private_case_charts_v1","private_case_charts_v2"].includes(raw.schema)&&raw.publication==="private_only"&&raw.synthetic===true&&/^[a-f0-9]{64}$/.test(raw.manifest_sha256),"Invalid private chart envelope");
-  return {revenue:revenue(raw.revenue),survival:survival(raw.survival),funnel:funnel(raw.funnel),experiments:experiments(raw.experiments),panels:raw.schema==="private_case_charts_v2"?extended(raw.extended):[]};
+  need(raw&&["private_case_charts_v1","private_case_charts_v2","private_case_charts_v3"].includes(raw.schema)&&raw.publication==="private_only"&&raw.synthetic===true&&/^[a-f0-9]{64}$/.test(raw.manifest_sha256),"Invalid private chart envelope");
+  const f=funnel(raw.funnel);
+  return {revenue:revenue(raw.revenue),survival:survival(raw.survival),funnel:f,experiments:experiments(raw.experiments),panels:raw.schema==="private_case_charts_v1"?[]:extended(raw.extended),product:raw.schema==="private_case_charts_v3"?product(raw.product,f):null};
 }

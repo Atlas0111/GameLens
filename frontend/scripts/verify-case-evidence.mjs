@@ -3,10 +3,13 @@ import {readFileSync} from 'node:fs';
 import {parseCaseCharts} from '../src/preview/case-model.mjs';
 // Actual validated private evidence piped from Python, never written to dist or artifacts.
 const raw=JSON.parse(readFileSync(0,'utf8'));
-assert.equal(raw.schema,'private_case_charts_v2');
+assert.equal(raw.schema,'private_case_charts_v3');
 const charts=parseCaseCharts(raw);
 assert.equal(charts.experiments.length,12);
 assert.equal(charts.funnel.length,raw.funnel.length);
+assert.equal(charts.product.population,raw.product.mature_population);
+assert.equal(charts.product.difficulty.length,raw.product.difficulty.length);
+assert.equal(charts.product.outcomes.reduce((s,r)=>s+r.count,0),raw.product.mature_population);
 assert.equal(charts.survival.length,raw.survival.curve.length);
 assert.equal(charts.panels.filter(p=>p.id==='C08').length,4);
 assert.equal(charts.panels.filter(p=>p.id==='C04').length,raw.extended.liveops.length);

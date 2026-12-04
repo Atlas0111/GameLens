@@ -1,0 +1,7 @@
+// Candidate supplemental measures; use separate disconnected tables, never join to pilot.
+Ordered Completed Exact = IF(COUNTROWS(ftue_ordered)=1, SELECTEDVALUE(ftue_ordered[ordered_completed]), BLANK())
+Ordered Transition Exact = IF(COUNTROWS(ftue_ordered)=1, DIVIDE(SELECTEDVALUE(ftue_ordered[ordered_completed]),SELECTEDVALUE(ftue_ordered[prior_ordered_completed])),BLANK())
+D1 Outcome Players Exact = IF(COUNTROWS(ftue_outcomes)=1,SELECTEDVALUE(ftue_outcomes[players]),BLANK())
+Level Win Rate Exact = IF(COUNTROWS(level_difficulty)=1,DIVIDE(SELECTEDVALUE(level_difficulty[wins]),SELECTEDVALUE(level_difficulty[terminal])),BLANK())
+Level Fail Rate Exact = IF(COUNTROWS(level_difficulty)=1,DIVIDE(SELECTEDVALUE(level_difficulty[fails]),SELECTEDVALUE(level_difficulty[terminal])),BLANK())
+Level Abandon Rate Exact = IF(COUNTROWS(level_difficulty)=1,DIVIDE(SELECTEDVALUE(level_difficulty[abandons]),SELECTEDVALUE(level_difficulty[terminal])),BLANK())
