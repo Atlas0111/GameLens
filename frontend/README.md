@@ -42,3 +42,7 @@ Run `python scripts/export_domain_snapshot.py` after existing validated CI evide
 ## Metric display dictionary
 
 All 119 registry IDs have explicit presentation-unit metadata. Integrated SQL monetary outputs are converted from minor USD units once; fractions are shown as percentages, ROAS and source/sink ratios as multiples, durations in defined units. Context-specific forecast/experiment estimands are not converted without a target-specific definition. Search, evidence-state filters and independent-comparison filters change table visibility only, never metric populations or KPI values. Definition, mart, aggregation and registry version are available per metric. No added dependency or artifact.
+
+## Unified private analytics workspace
+
+Run `python scripts/export_workspace.py` from the repository root with existing complete validated evidence. Load the ignored `build/phase0c/private_workspace.json` at `/local-workspace?domain=M01` on a loopback development server. One file supports all twelve domain views and their registered linked case charts, retaining distinct analysis contexts. The export reuses validated builders and records source fingerprints; browser validation is structural, not authentication. Domain and case selection stay in memory, without reloading the source file. Existing standalone previews remain available. The design job verifies the combined payload over stdin without new artifacts. Production has no workspace data or route access. Full browser runtime remains to be verified.
