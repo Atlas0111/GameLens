@@ -11,6 +11,7 @@ E07_DESCRIPTIVE={"experiment_net_receipts_per_eligible","experiment_active_days"
 E07_INCREMENTAL={"event_incremental_receipts"}
 EXPERIMENT=BASE_EXPERIMENT|E07_DESCRIPTIVE|E07_INCREMENTAL
 EXPERIENCE={"network_error_rate","support_ticket_rate","survey_rating_mean","survey_response_rate"}
+PLANNING={"experiment_power"}
 
 def require(condition,message):
     if not condition:raise ValueError(message)
@@ -56,7 +57,7 @@ def coverage(marts,experiments,registry,calculations,legacy,acceptance):
     sql=set(marts["metric_ids"]);independent=set(marts["independent_metric_ids"])
     require(sql==set(marts["full_window_metrics"]) and len(sql)==len(marts["metric_ids"])==marts["candidate_metrics"] and independent<=sql and len(independent)==len(marts["independent_metric_ids"])==marts["independent_metric_comparisons"] and sql<=known,"metric evidence inconsistent")
     require(set(marts["pending_metric_ids"])==known-sql,"pending metric evidence mismatch")
-    require(not sql&(FORECAST|EXPERIMENT|EXPERIENCE),"metric context overlap")
+    require(not sql&(FORECAST|EXPERIMENT|EXPERIENCE|PLANNING),"metric context overlap")
     sources=defaultdict(list);nonnull=defaultdict(bool);verified=defaultdict(bool)
     for k in sql:
         sources[k].append("integrated_private_sql");nonnull[k]=marts["full_window_metrics"][k] is not None;verified[k]=k in independent
@@ -87,9 +88,12 @@ def coverage(marts,experiments,registry,calculations,legacy,acceptance):
     require(experience["source_universe"]==marts["universe"],"experience source universe mismatch")
     for k,value in validate_report(experience).items():
         sources[k].append("experience_observation_fixture");nonnull[k]=value is not None;verified[k]=True
+    from planned_experiment_power import validate_report as validate_power,CONTEXT
+    power_values=validate_power(marts["experiment_power_plan"],read("contracts/experiments.json"))
+    sources["experiment_power"].append(CONTEXT);nonnull["experiment_power"]=bool(power_values);verified["experiment_power"]=True
     executed=frozenset(k for k,contexts in sources.items() if contexts)
     require(executed<=known,"unregistered executed metric")
-    require(executed==sql|FORECAST|EXPERIMENT|EXPERIENCE,"coverage context mismatch")
+    require(executed==sql|FORECAST|EXPERIMENT|EXPERIENCE|PLANNING,"coverage context mismatch")
     rows=[]
     for k in sorted(known):
         evidence=list(sources.get(k, ()))
@@ -98,13 +102,15 @@ def coverage(marts,experiments,registry,calculations,legacy,acceptance):
     by_domain=defaultdict(Counter)
     for r in rows:
         d=by_domain[r["domain"]];d["defined"]+=1;d["candidate_executed"]+=bool(r["candidate_execution_contexts"]);d["independently_compared"]+=r["independent_comparison_in_current_evidence"]
-    return {"status":"PASS","defined_metrics":len(rows),"candidate_executed_distinct":len(executed),"integrated_sql_metrics":len(sql),"forecast_fixture_metrics":len(FORECAST),"experiment_fixture_metrics":len(EXPERIMENT),"experience_fixture_metrics":len(EXPERIENCE),"independently_compared_distinct":sum(r["independent_comparison_in_current_evidence"] for r in rows),"candidate_non_null_distinct":sum(r["non_null_in_any_evidence_context"] is True for r in rows),"public_release_eligible":0,"acceptance_flags":{k:acceptance[k] for k in ("formal_freeze","phase1_formal_entry","production_release")},"by_domain":dict(sorted(by_domain.items())),"metrics":rows,"limitations":"Execution coverage is not production validation. Nulls may reflect missing denominator or insufficient sample. Contexts are not interchangeable. Legacy 13 fixture statuses remain unchanged. No public query, suppression validation, power or phase freeze."}
+    return {"status":"PASS","defined_metrics":len(rows),"candidate_executed_distinct":len(executed),"integrated_sql_metrics":len(sql),"forecast_fixture_metrics":len(FORECAST),"experiment_fixture_metrics":len(EXPERIMENT),"experience_fixture_metrics":len(EXPERIENCE),"planning_assumption_metrics":len(PLANNING),"independently_compared_distinct":sum(r["independent_comparison_in_current_evidence"] for r in rows),"candidate_non_null_distinct":sum(r["non_null_in_any_evidence_context"] is True for r in rows),"public_release_eligible":0,"acceptance_flags":{k:acceptance[k] for k in ("formal_freeze","phase1_formal_entry","production_release")},"by_domain":dict(sorted(by_domain.items())),"metrics":rows,"limitations":"Execution coverage is not production validation. Nulls may reflect missing denominator or insufficient sample. Contexts are not interchangeable. Legacy 13 fixture statuses remain unchanged. No public query, suppression validation, actual/guardrail power or phase freeze."}
 
 def main():
     base=R/"build/phase0c";path=base/"analytical_marts_evidence.json"
     m=json.loads(path.read_text())
     e={eid:json.loads((base/name).read_text()) for eid,name in (("E01","experiment_treatment_evidence.json"),("E07","event_experiment_evidence.json"))}
     registry=read("contracts/metrics.json");calc=read("contracts/metric_calculations_phase0c.json");legacy=read("contracts/metric_implementation_status.json");accept=read("contracts/phase0_acceptance.json")
+    from planned_experiment_power import build as build_power
+    m["experiment_power_plan"]=build_power(read("contracts/experiments.json"))
     out=coverage(m,e,registry,calc,legacy,accept)
     # Focused negative path: reject a forged execution status or inconsistent ID.
     bad=dict(m,status="FAILED")
@@ -116,7 +122,7 @@ def main():
     except ValueError:pass
     else:raise AssertionError("unregistered metric accepted")
     require(out["public_release_eligible"]==0 and len(out["metrics"])==119,"unsafe release coverage")
-    require(out["candidate_executed_distinct"]==len(set(m["metric_ids"])|FORECAST|EXPERIMENT|EXPERIENCE),"coverage union mismatch")
+    require(out["candidate_executed_distinct"]==len(set(m["metric_ids"])|FORECAST|EXPERIMENT|EXPERIENCE|PLANNING),"coverage union mismatch")
     out["registry_sha256"]=sha256((R/"contracts/metrics.json").read_bytes()).hexdigest()
     from validate_case_evidence import validate as validate_cases
     m["case_evidence_inventory"]=validate_cases(m,read("contracts/cases.json"),out)
@@ -146,8 +152,11 @@ def self_test():
     legacy=read("contracts/metric_implementation_status.json")
     accept=read("contracts/phase0_acceptance.json")
     known={r["id"] for r in registry}
-    sql_ids=sorted(known-FORECAST-EXPERIMENT-EXPERIENCE)
-    assert len(sql_ids)==102
+    sql_ids=sorted(known-FORECAST-EXPERIMENT-EXPERIENCE-PLANNING)
+    assert len(sql_ids)==101
+    from planned_experiment_power import build as build_power,focused as power_focused,CONTEXT
+    power_focused()
+    plan=build_power(read("contracts/experiments.json"))
     # Cover sparse, current-size, expanded-size and full SQL populations.
     for size in (0,1,98,99,len(sql_ids)):
         sql=set(sql_ids[:size])
@@ -157,6 +166,7 @@ def self_test():
         m={"status":"PASS","metric_ids":sorted(sql),"candidate_metrics":size,"full_window_metrics":values,"independent_metric_ids":independent,"independent_metric_comparisons":len(independent),"pending_metric_ids":sorted(known-sql),"forecast_baseline":{"status":"PASS","candidate_forecast_metrics":len(FORECAST),"independent_comparisons":20,"summaries":groups}}
         from experience_scenario import COVERAGE,DEN
         m["universe"]="constructed-test"
+        m["experiment_power_plan"]=plan
         m["experience_observation_fixture"]={"status":"PASS","context":"experience_observation_fixture","synthetic":True,"canonical_telemetry":False,"publication_allowed":False,"source_universe":m["universe"],"coverage":COVERAGE,"metrics":{k:None for k in EXPERIENCE},"numerators":{k:0 for k in EXPERIENCE},"denominators":{k:0 for k in DEN.values()},"independent_metric_ids":sorted(EXPERIENCE)}
         e={}
         for eid in ("E01","E07"):
@@ -172,19 +182,20 @@ def self_test():
             e[eid]={"status":"PASS","experiment":eid,"event_sha256":"fixture-"+eid,"unit_measurement":u,"arms":outer}
         result=coverage(m,e,registry,calc,legacy,accept)
         assert result["defined_metrics"]==119
-        assert result["candidate_executed_distinct"]==size+17
-        assert result["candidate_non_null_distinct"]==sum(v is not None for v in values.values())
+        assert result["candidate_executed_distinct"]==size+18
+        assert result["candidate_non_null_distinct"]==sum(v is not None for v in values.values())+1
         assert result["public_release_eligible"]==0
-        assert result["independently_compared_distinct"]==len(independent)+14
+        assert result["independently_compared_distinct"]==len(independent)+15
         rows={r["metric_id"]:r for r in result["metrics"]}
-        assert {k for k,r in rows.items() if r["candidate_execution_contexts"]}==sql|FORECAST|EXPERIMENT|EXPERIENCE
-        for k in known-sql-FORECAST-EXPERIMENT-EXPERIENCE:
+        assert {k for k,r in rows.items() if r["candidate_execution_contexts"]}==sql|FORECAST|EXPERIMENT|EXPERIENCE|PLANNING
+        for k in known-sql-FORECAST-EXPERIMENT-EXPERIENCE-PLANNING:
             assert rows[k]["status"]=="not_executed_in_current_evidence"
             assert rows[k]["non_null_in_any_evidence_context"] is None
         assert all(rows[k]["non_null_in_any_evidence_context"] is False for k in FORECAST|EXPERIMENT|EXPERIENCE)
-        assert sum(d["candidate_executed"] for d in result["by_domain"].values())==size+17
+        assert sum(d["candidate_executed"] for d in result["by_domain"].values())==size+18
         assert all(rows[k]["candidate_execution_contexts"]==["E07_observed_fixture"] for k in E07_DESCRIPTIVE|E07_INCREMENTAL)
         assert all(rows[k]["candidate_execution_contexts"]==["experience_observation_fixture"] for k in EXPERIENCE)
+        assert rows["experiment_power"]["candidate_execution_contexts"]==[CONTEXT] and rows["experiment_power"]["non_null_in_any_evidence_context"] is True
         if size:
             bad=dict(m,metric_ids=m["metric_ids"]+[m["metric_ids"][0]])
             try:coverage(bad,e,registry,calc,legacy,accept)

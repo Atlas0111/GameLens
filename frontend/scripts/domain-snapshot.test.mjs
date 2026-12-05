@@ -18,3 +18,7 @@ test('reject duplicated or wrongly owned metrics and invalid vintage',()=>{
 test('experience scenario never masquerades as integrated SQL',()=>{
  const f=fixture(),r=f.rows.find(r=>r.id==='network_error_rate');Object.assign(r,{state:'separate_context',contexts:['experience_observation_fixture'],independent:true});assert.doesNotThrow(()=>parseSnapshot(f,domains));r.value=.25;assert.throws(()=>parseSnapshot(f,domains),/absent metric/);r.value=null;const wrong=f.rows.find(r=>r.id==='dau');Object.assign(wrong,{state:'separate_context',contexts:['experience_observation_fixture']});assert.throws(()=>parseSnapshot(f,domains),/experience context ownership/);
 });
+
+test('registered power assumptions stay outside the observed SQL vintage',()=>{
+ const f=fixture(),r=f.rows.find(r=>r.id==='experiment_power');Object.assign(r,{state:'separate_context',contexts:['experiment_planning_assumptions'],independent:true});assert.doesNotThrow(()=>parseSnapshot(f,domains));r.value=.8;assert.throws(()=>parseSnapshot(f,domains),/absent metric/);r.value=null;const wrong=f.rows.find(r=>r.id==='dau');Object.assign(wrong,{state:'separate_context',contexts:['experiment_planning_assumptions']});assert.throws(()=>parseSnapshot(f,domains),/planning context ownership/);
+});
