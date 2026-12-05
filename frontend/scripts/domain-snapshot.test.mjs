@@ -22,3 +22,7 @@ test('experience scenario never masquerades as integrated SQL',()=>{
 test('registered power assumptions stay outside the observed SQL vintage',()=>{
  const f=fixture(),r=f.rows.find(r=>r.id==='experiment_power');Object.assign(r,{state:'separate_context',contexts:['experiment_planning_assumptions'],independent:true});assert.doesNotThrow(()=>parseSnapshot(f,domains));r.value=.8;assert.throws(()=>parseSnapshot(f,domains),/absent metric/);r.value=null;const wrong=f.rows.find(r=>r.id==='dau');Object.assign(wrong,{state:'separate_context',contexts:['experiment_planning_assumptions']});assert.throws(()=>parseSnapshot(f,domains),/planning context ownership/);
 });
+
+test('E09 constructed optout stays separate from canonical outcomes',()=>{
+ const f=fixture(),r=f.rows.find(r=>r.id==='experiment_optout_rate');Object.assign(r,{state:'separate_context',contexts:['E09_optout_observation_fixture'],independent:true});assert.doesNotThrow(()=>parseSnapshot(f,domains));r.value=.125;assert.throws(()=>parseSnapshot(f,domains),/absent metric/);r.value=null;const wrong=f.rows.find(r=>r.id==='experiment_power');Object.assign(wrong,{state:'separate_context',contexts:['E09_optout_observation_fixture']});assert.throws(()=>parseSnapshot(f,domains),/optout context ownership/);
+});
